@@ -1,0 +1,333 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
+import { formatDistance, format } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/AuthContext";
+import {
+  Calendar,
+  User,
+  Eye,
+  ThumbsUp,
+  MessageSquare,
+  Clock,
+  ChevronLeft,
+  Lock,
+  Users
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface JournalDetailProps {
+  id: string;
+}
+
+const JournalDetail = ({ id }: JournalDetailProps) => {
+  const { t } = useTranslation();
+  const { isAuthenticated, user } = useAuth();
+  const { toast } = useToast();
+  const [commentText, setCommentText] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Fetch journal details
+  const { data: journal, isLoading: isLoadingJournal } = useQuery({
+    queryKey: [`/api/journals/${id}`],
+  });
+
+  // Fetch comments
+  const { data: comments, isLoading: isLoadingComments } = useQuery({
+    queryKey: [`/api/comments?targetType=journal&targetId=${id}`],
+  });
+
+  // Handle submitting a comment
+  const handleSubmitComment = async () => {
+    if (!commentText.trim()) return;
+    
+    setIsSubmitting(true);
+    try {
+      await apiRequest("POST", "/api/comments", {
+        content: commentText,
+        targetType: "journal",
+        targetId: parseInt(id)
+      });
+      
+      // Clear comment text and refetch comments
+      setCommentText("");
+      queryClient.invalidateQueries({ queryKey: [`/api/comments?targetType=journal&targetId=${id}`] });
+      
+      toast({
+        title: "Comment posted",
+        description: "Your comment has been successfully posted.",
+      });
+    } catch (error) {
+      let message = "Failed to post comment. Please try again.";
+      if (error instanceof Error) {
+        message = error.message;
+      }
+      
+      toast({
+        title: "Error",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Format date in a readable format
+  const formatDate = (dateString: string) => {
+    return format(new Date(dateString), 'PPP');
+  };
+
+  // Format relative time (e.g., "2 days ago")
+  const formatRelativeTime = (dateString: string) => {
+    return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
+  };
+
+  if (isLoadingJournal) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center mb-6">
+          <Button variant="ghost" size="sm" asChild className="mr-4">
+            <Link href="/journals">
+              <ChevronLeft className="mr-1 h-4 w-4" />
+              Back to Journals
+            </Link>
+          </Button>
+        </div>
+        
+        <div className="space-y-4 animate-pulse">
+          <Skeleton className="h-10 w-3/4" />
+          
+          <div className="flex items-center space-x-4">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <Skeleton className="h-6 w-40" />
+          </div>
+          
+          <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+          
+          <Separator />
+          
+          <div className="space-y-4">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!journal) {
+    return (
+      <div className="text-center py-10">
+        <h2 className="text-2xl font-heading font-bold mb-2">Journal not found</h2>
+        <p className="text-muted-foreground mb-6">The journal you're looking for doesn't exist or has been removed.</p>
+        <Button asChild>
+          <Link href="/journals">Back to Journals</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center mb-6">
+        <Button variant="ghost" size="sm" asChild className="mr-4">
+          <Link href="/journals">
+            <ChevronLeft className="mr-1 h-4 w-4" />
+            Back to Journals
+          </Link>
+        </Button>
+        
+        <Badge variant={
+          journal.visibility === "public" ? "default" : 
+          journal.visibility === "private" ? "outline" : 
+          "secondary"
+        } className="flex items-center">
+          {journal.visibility === "public" ? (
+            <Eye className="mr-1 h-3 w-3" />
+          ) : journal.visibility === "private" ? (
+            <Lock className="mr-1 h-3 w-3" />
+          ) : (
+            <Users className="mr-1 h-3 w-3" />
+          )}
+          {t(`journal.visibility.${journal.visibility}`)}
+        </Badge>
+      </div>
+      
+      <div>
+        <h1 className="text-3xl font-heading font-bold mb-4">
+          {journal.title}
+        </h1>
+        
+        <div className="flex items-center mb-4">
+          <Avatar className="h-10 w-10 mr-2">
+            <AvatarFallback>
+              {journal.author?.charAt(0)?.toUpperCase() || "U"}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <div className="font-medium">
+              {journal.author || "Anonymous"}
+            </div>
+            <div className="text-sm text-muted-foreground">
+              <time dateTime={journal.createdAt}>
+                {formatDate(journal.createdAt)}
+              </time>
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-6">
+          <div className="flex items-center">
+            <Eye className="mr-1 h-4 w-4" />
+            <span>{journal.views} views</span>
+          </div>
+          <div className="flex items-center">
+            <ThumbsUp className="mr-1 h-4 w-4" />
+            <span>{journal.likes} likes</span>
+          </div>
+          <div className="flex items-center">
+            <MessageSquare className="mr-1 h-4 w-4" />
+            <span>{comments?.length || 0} comments</span>
+          </div>
+          <div className="flex items-center">
+            <Clock className="mr-1 h-4 w-4" />
+            <span>{formatRelativeTime(journal.createdAt)}</span>
+          </div>
+        </div>
+        
+        <Separator className="my-6" />
+        
+        {/* Journal content */}
+        <div className="prose prose-sm sm:prose lg:prose-lg dark:prose-invert max-w-none">
+          {journal.content.split('\n').map((paragraph: string, index: number) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </div>
+        
+        {journal.tags && journal.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-6">
+            {journal.tags.map((tag: string, index: number) => (
+              <Badge key={index} variant="secondary">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        )}
+      </div>
+      
+      <Separator className="my-8" />
+      
+      {/* Comments section */}
+      <div>
+        <h2 className="text-xl font-heading font-semibold mb-4">
+          {t("journal.detail.commentsTitle")}
+        </h2>
+        
+        {isAuthenticated ? (
+          <div className="mb-6 space-y-4">
+            <Textarea 
+              placeholder={t("journal.detail.commentInputPlaceholder")}
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              className="min-h-[100px]"
+            />
+            <div className="flex justify-end">
+              <Button onClick={handleSubmitComment} disabled={isSubmitting || !commentText.trim()}>
+                {isSubmitting ? "Posting..." : t("journal.detail.commentButton")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Card className="mb-6">
+            <CardContent className="py-4 text-center">
+              <p className="text-muted-foreground mb-2">
+                Please log in to post a comment
+              </p>
+              <Button asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+        
+        {isLoadingComments ? (
+          // Loading state for comments
+          <div className="space-y-4">
+            {Array(3).fill(0).map((_, i) => (
+              <Card key={i}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center space-x-2 animate-pulse">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <div className="space-y-1">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="animate-pulse">
+                  <Skeleton className="h-4 w-full mb-2" />
+                  <Skeleton className="h-4 w-5/6 mb-2" />
+                  <Skeleton className="h-4 w-4/6" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : comments && comments.length > 0 ? (
+          <div className="space-y-4">
+            {comments.map((comment: any) => (
+              <Card key={comment.id}>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center space-x-2">
+                    <Avatar className="h-10 w-10">
+                      <AvatarFallback>
+                        {comment.author?.charAt(0)?.toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="font-medium">
+                        {comment.author || "Anonymous"}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {formatRelativeTime(comment.createdAt)}
+                      </div>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p>{comment.content}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card>
+            <CardContent className="py-8 text-center">
+              <p className="text-muted-foreground">
+                {t("journal.detail.noComments")}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default JournalDetail;

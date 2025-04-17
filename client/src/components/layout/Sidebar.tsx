@@ -1,0 +1,143 @@
+import { Link, useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
+import {
+  Home,
+  BookOpen,
+  HelpCircle,
+  FileText,
+  Users,
+  Bookmark,
+  User
+} from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface SidebarLink {
+  path: string;
+  label: string;
+  icon: React.ReactNode;
+}
+
+const Sidebar = () => {
+  const [location] = useLocation();
+  // Add error handling for i18n
+  let t = (key: string) => key;
+  
+  try {
+    const { t: translation } = useTranslation();
+    t = translation;
+  } catch (error) {
+    console.error("Translation context error in Sidebar:", error);
+  }
+  // Add error handling for auth context
+  let isAuthenticated = false;
+  let user = null;
+  
+  try {
+    const auth = useAuth();
+    isAuthenticated = auth.isAuthenticated;
+    user = auth.user;
+  } catch (error) {
+    console.error("Auth context error in Sidebar:", error);
+  }
+
+  const links: SidebarLink[] = [
+    { path: "/", label: t("nav.home"), icon: <Home className="mr-2 h-4 w-4" /> },
+    { path: "/journals", label: t("nav.journals"), icon: <BookOpen className="mr-2 h-4 w-4" /> },
+    { path: "/qa", label: t("nav.qa"), icon: <HelpCircle className="mr-2 h-4 w-4" /> },
+    { path: "/articles", label: t("nav.articles"), icon: <FileText className="mr-2 h-4 w-4" /> },
+    { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
+    { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
+  ];
+
+  const isActive = (path: string) => {
+    return location === path || 
+           (path !== "/" && location.startsWith(path));
+  };
+
+  return (
+    <aside className="hidden md:block w-60 shrink-0 border-r border-border">
+      <div className="h-full py-6 px-3 flex flex-col">
+        <div className="space-y-1">
+          {links.map((link) => (
+            <Link 
+              key={link.path} 
+              href={link.path}
+              className="block"
+            >
+              <Button
+                variant={isActive(link.path) ? "secondary" : "ghost"}
+                className={cn(
+                  "w-full justify-start",
+                  isActive(link.path) ? "bg-secondary" : ""
+                )}
+              >
+                {link.icon}
+                {link.label}
+              </Button>
+            </Link>
+          ))}
+        </div>
+
+        {isAuthenticated && (
+          <div className="mt-8">
+            <h3 className="px-4 text-sm font-medium text-muted-foreground mb-2">
+              {t("sidebar.personal")}
+            </h3>
+            <div className="space-y-1">
+              <Link 
+                href={`/profile/${user?.username}`}
+                className="block"
+              >
+                <Button
+                  variant={isActive(`/profile/${user?.username}`) ? "secondary" : "ghost"}
+                  className="w-full justify-start"
+                >
+                  <User className="mr-2 h-4 w-4" />
+                  {t("sidebar.profile")}
+                </Button>
+              </Link>
+              <Link 
+                href="/saved"
+                className="block"
+              >
+                <Button
+                  variant={isActive("/saved") ? "secondary" : "ghost"}
+                  className="w-full justify-start"
+                >
+                  <Bookmark className="mr-2 h-4 w-4" />
+                  {t("sidebar.saved")}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-auto pt-4">
+          {!isAuthenticated ? (
+            <div className="space-y-1">
+              <Button asChild variant="outline" className="w-full">
+                <Link href="/login">{t("auth.login")}</Link>
+              </Button>
+              <Button asChild className="w-full">
+                <Link href="/register">{t("auth.register")}</Link>
+              </Button>
+            </div>
+          ) : (
+            <div className="px-4 py-2 bg-muted rounded-lg">
+              <p className="text-sm text-muted-foreground mb-1">
+                {t("sidebar.loggedInAs")}
+              </p>
+              <p className="font-medium truncate">
+                {user?.fullName || user?.username}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;

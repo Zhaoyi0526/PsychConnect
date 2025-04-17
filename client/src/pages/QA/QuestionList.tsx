@@ -1,0 +1,221 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { formatDistance } from "date-fns";
+import {
+  MessageSquare,
+  ThumbsUp,
+  ThumbsDown,
+  Eye,
+  CheckCircle2,
+  AlertCircle,
+  Search,
+  Plus
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthContext";
+
+const QuestionList = () => {
+  const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("newest");
+
+  // Fetch questions
+  const { data: questions, isLoading } = useQuery({
+    queryKey: ['/api/questions'],
+  });
+
+  // Format date relative to now
+  const formatDate = (dateString: string) => {
+    return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
+  };
+
+  // Filter and sort questions based on active tab and search
+  const filteredQuestions = questions && questions.length > 0
+    ? questions
+        .filter((q: any) => 
+          !search ||
+          q.title.toLowerCase().includes(search.toLowerCase()) || 
+          (q.content && q.content.toLowerCase().includes(search.toLowerCase()))
+        )
+        .sort((a: any, b: any) => {
+          if (activeTab === "newest") {
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+          } else if (activeTab === "popular") {
+            return b.upvotes - a.upvotes;
+          } else if (activeTab === "unanswered") {
+            return (b.answers || 0) - (a.answers || 0);
+          }
+          return 0;
+        })
+    : [];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-heading font-bold">{t("qa.title")}</h1>
+        {isAuthenticated && (
+          <Button asChild>
+            <Link href="/qa/ask">
+              <Plus className="mr-2 h-4 w-4" />
+              {t("qa.askButton")}
+            </Link>
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-4 justify-between">
+        <Tabs defaultValue="newest" onValueChange={setActiveTab} className="w-full md:w-auto">
+          <TabsList>
+            <TabsTrigger value="newest">{t("qa.newestTab")}</TabsTrigger>
+            <TabsTrigger value="popular">{t("qa.popularTab")}</TabsTrigger>
+            <TabsTrigger value="unanswered">{t("qa.unansweredTab")}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        
+        <div className="relative w-full md:w-80">
+          <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input 
+            placeholder={t("qa.search")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-8"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {isLoading ? (
+          // Loading state
+          Array(5).fill(0).map((_, i) => (
+            <Card key={i} className="animate-pulse">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  <div className="space-y-1">
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                  <Skeleton className="h-6 w-16" />
+                </div>
+              </CardHeader>
+              <CardContent className="pb-2">
+                <Skeleton className="h-4 w-full mb-2" />
+                <Skeleton className="h-4 w-5/6" />
+              </CardContent>
+              <CardFooter className="pt-2 flex justify-between">
+                <div className="flex space-x-4">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-20" />
+                </div>
+                <Skeleton className="h-4 w-24" />
+              </CardFooter>
+            </Card>
+          ))
+        ) : filteredQuestions.length > 0 ? (
+          filteredQuestions.map((question: any) => (
+            <Card key={question.id} className="hover:shadow-md transition-shadow">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle className="text-xl font-heading">
+                      <Link href={`/qa/${question.id}`} className="hover:text-primary">
+                        {question.title}
+                      </Link>
+                    </CardTitle>
+                    <CardDescription>
+                      {question.isAnonymous ? "Anonymous" : question.author || "Anonymous"} asked {formatDate(question.createdAt)}
+                    </CardDescription>
+                  </div>
+                  <Badge 
+                    variant={
+                      question.status === "open" ? "default" : 
+                      question.status === "solved" ? "success" : 
+                      "secondary"
+                    }
+                    className="flex items-center"
+                  >
+                    {question.status === "solved" ? (
+                      <CheckCircle2 className="mr-1 h-3 w-3" />
+                    ) : question.status === "closed" ? (
+                      <AlertCircle className="mr-1 h-3 w-3" />
+                    ) : null}
+                    {t(`qa.statusLabels.${question.status}`)}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="pb-2">
+                <p className="text-muted-foreground line-clamp-2">
+                  {question.content}
+                </p>
+                
+                {question.tags && question.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-3">
+                    {question.tags.map((tag: string, index: number) => (
+                      <Badge key={index} variant="outline" className="text-xs">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter className="pt-2 flex justify-between">
+                <div className="flex space-x-4 text-sm text-muted-foreground">
+                  <div className="flex items-center">
+                    <Eye className="mr-1 h-4 w-4" />
+                    <span>{question.views}</span>
+                  </div>
+                  <div className="flex items-center">
+                    <ThumbsUp className="mr-1 h-4 w-4" />
+                    <span>{question.upvotes}</span>
+                  </div>
+                  <div className="flex items-center">
+                    <ThumbsDown className="mr-1 h-4 w-4" />
+                    <span>{question.downvotes}</span>
+                  </div>
+                  <div className="flex items-center">
+                    <MessageSquare className="mr-1 h-4 w-4" />
+                    <span>{question.answers || 0} {t("qa.detail.answerCount")}</span>
+                  </div>
+                </div>
+                
+                <Button asChild size="sm" variant="ghost">
+                  <Link href={`/qa/${question.id}`}>
+                    View Question
+                  </Link>
+                </Button>
+              </CardFooter>
+            </Card>
+          ))
+        ) : (
+          <Card>
+            <CardContent className="py-10 text-center">
+              <p className="text-muted-foreground mb-4">
+                {search ? "No questions match your search." : t("qa.noQuestions")}
+              </p>
+              {isAuthenticated && (
+                <Button asChild>
+                  <Link href="/qa/ask">
+                    <Plus className="mr-2 h-4 w-4" />
+                    {t("qa.askButton")}
+                  </Link>
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default QuestionList;
