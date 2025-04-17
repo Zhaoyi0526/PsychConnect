@@ -72,8 +72,8 @@ const JournalListWrapper = () => {
     tags?: string[];
   }
 
-  // Fetch journals
-  const { data: journals = [] as Journal[], isLoading } = useQuery<Journal[]>({
+  // Fetch journals with refetch function for manual refreshing
+  const { data: journals = [] as Journal[], isLoading, refetch } = useQuery<Journal[]>({
     queryKey: ['/api/journals'],
   });
 
@@ -225,8 +225,10 @@ const JournalListWrapper = () => {
                                   })
                                   .then(res => {
                                     if (res.ok) {
-                                      // Refresh journals list
-                                      queryClient.invalidateQueries({queryKey: ['/api/journals']});
+                                      // Refresh journals list directly
+                                      setTimeout(() => {
+                                        refetch();
+                                      }, 300); // Small delay to ensure server has processed the delete
                                     } else {
                                       throw new Error("Failed to delete journal");
                                     }
@@ -348,8 +350,10 @@ const JournalListWrapper = () => {
                                 })
                                 .then(res => {
                                   if (res.ok) {
-                                    // Refresh journals list
-                                    queryClient.invalidateQueries({queryKey: ['/api/journals']});
+                                    // Refresh journals list directly
+                                    setTimeout(() => {
+                                      refetch();
+                                    }, 300); // Small delay to ensure server has processed the delete
                                   } else {
                                     throw new Error("Failed to delete journal");
                                   }
