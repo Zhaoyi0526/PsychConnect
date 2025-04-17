@@ -42,8 +42,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         title: "Login successful",
         description: `Welcome back, ${user.username}!`,
       });
-      // Force a data refresh to trigger redirects
-      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+
+      // Handle redirect directly from login success
+      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      console.log("Login success, redirecting to:", redirectPath || "/");
+      
+      // Short timeout to ensure state is fully updated
+      setTimeout(() => {
+        if (redirectPath) {
+          sessionStorage.removeItem('redirectAfterLogin');
+          window.location.href = redirectPath;
+        } else {
+          window.location.href = "/";
+        }
+      }, 500);
     },
     onError: (error: Error) => {
       toast({
@@ -65,8 +77,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         title: "Registration successful",
         description: `Welcome, ${user.username}!`,
       });
-      // Force a data refresh to trigger redirects
-      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      
+      // Handle redirect directly from registration success
+      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      console.log("Registration success, redirecting to:", redirectPath || "/");
+      
+      // Short timeout to ensure state is fully updated
+      setTimeout(() => {
+        if (redirectPath) {
+          sessionStorage.removeItem('redirectAfterLogin');
+          window.location.href = redirectPath;
+        } else {
+          window.location.href = "/";
+        }
+      }, 500);
     },
     onError: (error: Error) => {
       toast({
