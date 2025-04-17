@@ -93,14 +93,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       
       // Read the response
-      const responseText = await response.text();
       let userData;
-      
       try {
-        userData = JSON.parse(responseText);
-        console.log("Login successful, user data:", userData);
+        userData = await response.json();
+        console.log("Login successful, redirecting:", userData);
       } catch (e) {
-        console.error("Failed to parse user data:", responseText);
+        console.error("Failed to parse user data:", e);
         throw new Error("Failed to parse user data from response");
       }
       
@@ -120,6 +118,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: `Welcome back, ${userData.username}!`,
       });
       
+      // Redirect to stored path or homepage after successful login
+      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      if (redirectPath) {
+        console.log("Redirecting to:", redirectPath);
+        sessionStorage.removeItem('redirectAfterLogin');
+        window.location.href = redirectPath;
+      } else {
+        console.log("Redirecting to homepage");
+        window.location.href = "/";
+      }
+      
       return userData;
     } catch (err) {
       console.error("Error during login:", err);
@@ -136,6 +145,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Register function
   const register = async (userData: InsertUser) => {
     try {
+      console.log("Attempting registration with:", userData.username);
+      
       const response = await fetch("/api/register", {
         method: "POST",
         headers: {
@@ -146,32 +157,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "Registration failed");
+        let errorMessage;
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData?.message || `Registration failed with status: ${response.status}`;
+        } catch (e) {
+          errorMessage = `Registration failed with status: ${response.status}`;
+        }
+        throw new Error(errorMessage);
       }
       
       const userResponse = await response.json();
+      console.log("Registration successful, user data:", userResponse);
       
       // Update the cache
       queryClient.setQueryData(["/api/user"], userResponse);
+      
+      // Trigger a refetch to ensure we have the latest user data
+      await refetch();
       
       toast({
         title: "Registration successful",
         description: `Welcome, ${userResponse.username}!`,
       });
       
-      // Handle redirect
+      // Redirect to stored path or homepage after successful registration
       const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      if (redirectPath) {
+        console.log("Redirecting to:", redirectPath);
+        sessionStorage.removeItem('redirectAfterLogin');
+        window.location.href = redirectPath;
+      } else {
+        console.log("Redirecting to homepage");
+        window.location.href = "/";
+      }
       
-      setTimeout(() => {
-        if (redirectPath) {
-          sessionStorage.removeItem('redirectAfterLogin');
-          window.location.href = redirectPath;
-        } else {
-          window.location.href = "/";
-        }
-      }, 500);
+      return userResponse;
     } catch (err) {
+      console.error("Error during registration:", err);
       setError(err instanceof Error ? err : new Error("Unknown error during registration"));
       toast({
         title: "Registration failed",
