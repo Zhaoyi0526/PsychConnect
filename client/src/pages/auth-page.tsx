@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Redirect, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { insertUserSchema } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
@@ -37,8 +36,8 @@ const registerSchema = insertUserSchema.extend({
 const AuthPage = () => {
   const { t } = useTranslation();
   const [mode, setMode] = useState<FormMode>("login");
-  const { user, loginMutation, registerMutation } = useAuth();
-  const [, setLocation] = useLocation();
+  const { user, login, register: registerUser } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -59,13 +58,30 @@ const AuthPage = () => {
     },
   });
 
-  const onLoginSubmit = (data: z.infer<typeof loginSchema>) => {
-    loginMutation.mutate(data);
+  const onLoginSubmit = async (data: z.infer<typeof loginSchema>) => {
+    try {
+      setIsSubmitting(true);
+      await login(data.username, data.password);
+      // The login function handles redirects
+    } catch (error) {
+      console.error("Login error:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const onRegisterSubmit = (data: z.infer<typeof registerSchema>) => {
-    const { confirmPassword, ...userData } = data;
-    registerMutation.mutate(userData);
+  const onRegisterSubmit = async (data: z.infer<typeof registerSchema>) => {
+    try {
+      setIsSubmitting(true);
+      // Remove confirmPassword as it's not needed in the API call
+      const { confirmPassword, ...userData } = data;
+      await registerUser(userData);
+      // The register function handles redirects
+    } catch (error) {
+      console.error("Registration error:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Handle redirection after successful authentication
@@ -122,8 +138,8 @@ const AuthPage = () => {
 
   return (
     <div className="flex min-h-screen">
-      {/* Centered Form Section */}
-      <div className="w-full flex items-center justify-center p-4">
+      {/* Auth form section */}
+      <div className="w-full md:w-1/2 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-card rounded-xl shadow-lg p-8 space-y-8 border border-border">
           <div className="text-center">
             <div className="flex justify-center">
@@ -177,9 +193,9 @@ const AuthPage = () => {
                   <Button 
                     type="submit" 
                     className="w-full mt-6"
-                    disabled={loginMutation.isPending}
+                    disabled={isSubmitting}
                   >
-                    {loginMutation.isPending ? t("auth.loggingIn") : t("auth.login")}
+                    {isSubmitting ? t("auth.loggingIn") : t("auth.login")}
                   </Button>
                 </form>
               </Form>
@@ -277,14 +293,44 @@ const AuthPage = () => {
                   <Button 
                     type="submit" 
                     className="w-full mt-6"
-                    disabled={registerMutation.isPending}
+                    disabled={isSubmitting}
                   >
-                    {registerMutation.isPending ? t("auth.registering") : t("auth.register")}
+                    {isSubmitting ? t("auth.registering") : t("auth.register")}
                   </Button>
                 </form>
               </Form>
             </TabsContent>
           </Tabs>
+        </div>
+      </div>
+      
+      {/* Hero section - only shown on wider screens */}
+      <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-primary/10 to-secondary/10 flex-col items-center justify-center p-12 text-center">
+        <div className="max-w-md">
+          <h1 className="text-4xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            {t("auth.welcomeToPlatform")}
+          </h1>
+          <p className="text-lg mb-8 text-muted-foreground">
+            {t("auth.platformDescription")}
+          </p>
+          <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto">
+            <div className="bg-card p-4 rounded-lg border border-border">
+              <h3 className="font-semibold">{t("auth.feature1Title")}</h3>
+              <p className="text-sm text-muted-foreground">{t("auth.feature1Description")}</p>
+            </div>
+            <div className="bg-card p-4 rounded-lg border border-border">
+              <h3 className="font-semibold">{t("auth.feature2Title")}</h3>
+              <p className="text-sm text-muted-foreground">{t("auth.feature2Description")}</p>
+            </div>
+            <div className="bg-card p-4 rounded-lg border border-border">
+              <h3 className="font-semibold">{t("auth.feature3Title")}</h3>
+              <p className="text-sm text-muted-foreground">{t("auth.feature3Description")}</p>
+            </div>
+            <div className="bg-card p-4 rounded-lg border border-border">
+              <h3 className="font-semibold">{t("auth.feature4Title")}</h3>
+              <p className="text-sm text-muted-foreground">{t("auth.feature4Description")}</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
