@@ -73,11 +73,15 @@ const AuthPage = () => {
     if (user) {
       // Check if there's a stored redirect path
       const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      console.log("Auth page redirect check:", { redirectPath, user });
+      
       if (redirectPath) {
+        console.log("Redirecting to:", redirectPath);
         sessionStorage.removeItem('redirectAfterLogin'); // Clear it after use
         setLocation(redirectPath);
       } else {
         // Default to home page if no redirect path was stored
+        console.log("No redirect path, going to homepage");
         setLocation("/");
       }
     }

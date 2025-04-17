@@ -26,7 +26,10 @@ export function ProtectedRoute({
       <Route path={path}>
         {() => {
           // Store the current path for redirection after login
-          sessionStorage.setItem('redirectAfterLogin', path);
+          // We need to make sure we're storing the exact current location, not just the route pattern
+          const currentPath = window.location.pathname;
+          console.log("Storing path for redirect:", currentPath);
+          sessionStorage.setItem('redirectAfterLogin', currentPath);
           return <Redirect to="/auth" />;
         }}
       </Route>

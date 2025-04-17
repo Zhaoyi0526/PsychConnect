@@ -83,6 +83,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/user"], null);
+      // Force a full refresh to ensure UI state is updated
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      window.location.href = "/"; // Force full page reload to ensure clean state
       toast({
         title: "Logged out",
         description: "You have been successfully logged out.",
