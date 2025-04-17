@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useRoute } from "wouter";
+import { Link, useRoute, useParams } from "wouter";
 import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/AuthContext";
-import { Journal, Comment } from "../../../shared/schema";
+import { useAuth } from "@/hooks/use-auth";
+import { Journal, Comment } from "@shared/schema";
 import {
   Calendar,
   User,

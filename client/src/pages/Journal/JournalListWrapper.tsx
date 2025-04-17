@@ -139,6 +139,18 @@ const JournalListWrapper = () => {
                       <p className="text-muted-foreground line-clamp-3 mb-4">
                         {stripHtml(journal.content).substring(0, 150)}...
                       </p>
+                      
+                      {/* Show tags if available */}
+                      {journal.tags && journal.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {journal.tags.map((tag, idx) => (
+                            <Badge key={idx} variant="outline" className="text-xs">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      
                       <div className="flex items-center">
                         <Avatar className="h-8 w-8 mr-2">
                           <AvatarFallback>

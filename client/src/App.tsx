@@ -87,7 +87,7 @@ const UserProfileWrapper = () => {
 
 function App() {
   return (
-    <AuthProvider>
+    <>
       <Switch>
         {/* Auth route */}
         <Route path="/auth">
@@ -208,7 +208,7 @@ function App() {
         </Route>
       </Switch>
       <Toaster />
-    </AuthProvider>
+    </>
   );
 }
 
