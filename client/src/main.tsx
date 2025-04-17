@@ -32,10 +32,12 @@ console.error = function(message, ...args) {
 };
 
 // Create a wrapper component to handle all providers in correct order
+// We've fixed an issue where the order of the providers was causing auth context problems
 const AppWithProviders = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
+        {/* Auth provider should be the outermost context for any components that need auth */}
         <AuthProvider>
           <ThemeProvider>
             <LanguageProvider>

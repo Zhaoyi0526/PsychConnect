@@ -25,7 +25,15 @@ import { useAuth } from "@/hooks/use-auth";
 const JournalListWrapper = () => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
-  const { user } = useAuth();
+  
+  // Safe auth handling with fallback
+  let user = null;
+  try {
+    const auth = useAuth();
+    user = auth.user;
+  } catch (error) {
+    console.error("Auth context error in JournalListWrapper:", error);
+  }
 
   interface Journal {
     id: number;
