@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Label } from "@/components/ui/label";
-import { FormDescription, FormMessage } from "@/components/ui/form";
 
 // Import the CSS directly since we're importing the component from node_modules
 // The CSS needs to be properly managed with Tailwind's built-in classes
@@ -69,7 +68,7 @@ export function RichTextEditor({
   };
 
   return (
-    <FormItem>
+    <div className="space-y-2">
       {label && <Label htmlFor={id}>{label}</Label>}
       <div 
         className={`relative border rounded-md ${
@@ -91,9 +90,9 @@ export function RichTextEditor({
           className="rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
-      {description && <FormDescription>{description}</FormDescription>}
-      {error && <FormMessage>{error}</FormMessage>}
-    </FormItem>
+      {description && <p className="text-sm text-muted-foreground">{description}</p>}
+      {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+    </div>
   );
 }
 
