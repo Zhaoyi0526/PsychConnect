@@ -23,6 +23,7 @@ import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./lib/protected-route";
+import { useAuth } from "./hooks/use-auth";
 
 
 // Route parameter wrappers
@@ -89,9 +90,11 @@ function App() {
   return (
     <>
       <Switch>
-        {/* Auth route */}
+        {/* Auth route with special wrapper */}
         <Route path="/auth">
-          <AuthPage />
+          <ErrorBoundary fallback={<div className="p-8">Authentication service is not available. Please try again later.</div>}>
+            <AuthPage />
+          </ErrorBoundary>
         </Route>
         
         {/* Main routes with layout */}

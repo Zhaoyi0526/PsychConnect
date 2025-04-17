@@ -39,24 +39,61 @@ const AuthPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   
-  // Safe auth handling with fallback
+  // Use fallback mechanisms for auth with safe defaults
   let user = null;
-  let loginMutation = { mutate: (data: any) => {
-    toast({
-      title: "Authentication not ready",
-      description: "Please try again in a moment",
-      variant: "destructive"
-    });
-  }};
-  let registerMutation = { mutate: (data: any) => {
-    toast({
-      title: "Authentication not ready",
-      description: "Please try again in a moment",
-      variant: "destructive"
-    });
-  }};
+  let loginMutation = { 
+    mutate: (data: any) => {
+      // Direct API call as fallback when auth context fails
+      fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Login failed');
+        return res.json();
+      })
+      .then(() => {
+        window.location.href = '/';
+      })
+      .catch(err => {
+        toast({
+          title: "Login error",
+          description: err.message,
+          variant: "destructive"
+        });
+      });
+    },
+    isPending: false
+  };
   
-  // Try to use auth context safely with direct try/catch
+  let registerMutation = { 
+    mutate: (data: any) => {
+      // Direct API call as fallback
+      fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Registration failed');
+        return res.json();
+      })
+      .then(() => {
+        window.location.href = '/';
+      })
+      .catch(err => {
+        toast({
+          title: "Registration error",
+          description: err.message,
+          variant: "destructive"
+        });
+      });
+    },
+    isPending: false
+  };
+  
+  // Try to use auth context if it's available
   try {
     const auth = useAuth();
     user = auth.user;
