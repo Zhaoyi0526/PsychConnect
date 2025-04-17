@@ -27,7 +27,7 @@ const JournalDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <JournalDetail id={id} />
+      <JournalDetail id={id || "1"} />
     </ErrorBoundary>
   );
 };
@@ -36,7 +36,7 @@ const QuestionDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <QuestionDetail id={id} />
+      <QuestionDetail id={id || "1"} />
     </ErrorBoundary>
   );
 };
@@ -45,7 +45,7 @@ const ArticleDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <ArticleDetail id={id} />
+      <ArticleDetail id={id || "1"} />
     </ErrorBoundary>
   );
 };
@@ -54,7 +54,7 @@ const CommunityDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <CommunityDetail id={id} />
+      <CommunityDetail id={id || "1"} />
     </ErrorBoundary>
   );
 };
@@ -63,7 +63,7 @@ const ResourceDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <ResourceDetail id={id} />
+      <ResourceDetail id={id || "1"} />
     </ErrorBoundary>
   );
 };
@@ -76,7 +76,7 @@ const UserProfileWrapper = () => {
     </ErrorBoundary>
   );
 };
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/MockAuthContext";
 
 import { useNavigate } from "react-router-dom";
 

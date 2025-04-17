@@ -9,7 +9,7 @@ import {
   Bookmark,
   User
 } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/MockAuthContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
