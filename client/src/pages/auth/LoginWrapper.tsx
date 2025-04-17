@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "../../context/MockAuthContext";
 
 // Define form schema with validation
 const formSchema = z.object({
@@ -20,20 +21,6 @@ const formSchema = z.object({
     message: "Password must be at least 6 characters",
   }),
 });
-
-// Using mock login for now
-const mockLogin = async (username: string, password: string): Promise<{success: boolean, message?: string}> => {
-  // Simulating API call
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      if (username === "admin" && password === "password") {
-        resolve({ success: true });
-      } else {
-        resolve({ success: false, message: "Invalid username or password" });
-      }
-    }, 1000);
-  });
-};
 
 const LoginWrapper = () => {
   const { t } = useTranslation();
@@ -50,30 +37,24 @@ const LoginWrapper = () => {
     },
   });
 
+  // Get auth context
+  const { login, isAuthenticated } = useAuth();
+  
+  // Redirect if user is already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/');
+    }
+  }, [isAuthenticated, navigate]);
+  
   // Handle form submission
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-      const result = await mockLogin(values.username, values.password);
-      if (result.success) {
-        toast({
-          title: "Login successful",
-          description: "Welcome back!",
-        });
-        navigate("/");
-      } else {
-        toast({
-          title: "Login failed",
-          description: result.message || "Invalid username or password",
-          variant: "destructive",
-        });
-      }
+      await login(values.username, values.password);
+      // Navigation will happen via the useEffect when isAuthenticated becomes true
     } catch (error) {
-      toast({
-        title: "Login error",
-        description: "An unexpected error occurred. Please try again.",
-        variant: "destructive",
-      });
+      // Error handling is already done in the auth context
       console.error("Login error:", error);
     } finally {
       setIsSubmitting(false);
