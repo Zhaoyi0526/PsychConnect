@@ -30,9 +30,17 @@ const Sidebar = () => {
   } catch (error) {
     console.error("Translation context error in Sidebar:", error);
   }
-  // Use the updated authentication system
-  const { user } = useAuth();
-  const isAuthenticated = !!user;
+  // Use the updated authentication system with fallback
+  let user = null;
+  let isAuthenticated = false;
+  
+  try {
+    const auth = useAuth();
+    user = auth.user;
+    isAuthenticated = !!user;
+  } catch (error) {
+    console.error("Auth context error in Sidebar:", error);
+  }
 
   const links: SidebarLink[] = [
     { path: "/", label: t("nav.home"), icon: <Home className="mr-2 h-4 w-4" /> },
