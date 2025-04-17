@@ -23,7 +23,7 @@ import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./lib/protected-route";
-import { AuthProvider } from "./hooks/use-auth";
+
 
 // Route parameter wrappers
 const JournalDetailWrapper = () => {

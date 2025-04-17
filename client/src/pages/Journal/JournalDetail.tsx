@@ -36,7 +36,8 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
   const id = propId || params.id;
   
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
+  const { user } = useAuth();
+  const isAuthenticated = !!user;
   const { toast } = useToast();
   const [commentText, setCommentText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,13 +89,28 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
   };
 
   // Format date in a readable format
-  const formatDate = (dateString: string) => {
-    return format(new Date(dateString), 'PPP');
+  const formatDate = (dateValue: string | Date | null) => {
+    if (!dateValue) return '';
+    const date = typeof dateValue === 'string' ? new Date(dateValue) : dateValue;
+    return format(date, 'PPP');
   };
 
   // Format relative time (e.g., "2 days ago")
-  const formatRelativeTime = (dateString: string) => {
-    return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
+  const formatRelativeTime = (dateValue: string | Date | null) => {
+    if (!dateValue) return '';
+    const date = typeof dateValue === 'string' ? new Date(dateValue) : dateValue;
+    return formatDistance(date, new Date(), { addSuffix: true });
+  };
+  
+  // Function to get author name
+  const getAuthorName = (userId: number) => {
+    // If the user is the current logged in user
+    if (user && user.id === userId) {
+      return user.username;
+    }
+    
+    // For now, return a generic name
+    return "User";
   };
 
   if (isLoadingJournal) {
@@ -182,15 +198,15 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
         <div className="flex items-center mb-4">
           <Avatar className="h-10 w-10 mr-2">
             <AvatarFallback>
-              {journal.author?.charAt(0)?.toUpperCase() || "U"}
+              {getAuthorName(journal.userId).charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div>
             <div className="font-medium">
-              {journal.author || "Anonymous"}
+              {getAuthorName(journal.userId)}
             </div>
             <div className="text-sm text-muted-foreground">
-              <time dateTime={journal.createdAt}>
+              <time dateTime={journal.createdAt?.toString()}>
                 {formatDate(journal.createdAt)}
               </time>
             </div>
@@ -301,12 +317,12 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
                   <div className="flex items-center space-x-2">
                     <Avatar className="h-10 w-10">
                       <AvatarFallback>
-                        {comment.author?.charAt(0)?.toUpperCase() || "U"}
+                        {getAuthorName(comment.userId).charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div>
                       <div className="font-medium">
-                        {comment.author || "Anonymous"}
+                        {getAuthorName(comment.userId)}
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {formatRelativeTime(comment.createdAt)}
