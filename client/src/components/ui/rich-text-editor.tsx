@@ -61,24 +61,51 @@ export function RichTextEditor({
     setEditorContent(value);
   }, [value]);
 
-  // Handle content change and call the external onChange
+  // Handle content change and call the external onChange 
   const handleChange = (content: string) => {
+    // Save current scroll position before updating content
+    const editorElement = document.querySelector('.ql-editor');
+    const scrollPosition = editorElement?.scrollTop || 0;
+    
     setEditorContent(content);
     onChange(content);
+    
+    // Restore scroll position after state update
+    setTimeout(() => {
+      if (editorElement) {
+        editorElement.scrollTop = scrollPosition;
+      }
+    }, 0);
   };
 
-  // Add a global hook to prevent scrolling issues
+  // Add event listeners to maintain scroll position when pasting content
   useEffect(() => {
-    // Function to save scroll position
-    const saveScrollPosition = () => {
-      window.scrollY || 0;
+    const handlePasteCapture = (e: Event) => {
+      // Get the editor element
+      const editorElement = document.querySelector('.ql-editor');
+      if (!editorElement) return;
+      
+      // Save the current scroll position to a data attribute
+      const scrollPosition = editorElement.scrollTop;
+      editorElement.setAttribute('data-scroll-position', scrollPosition.toString());
+      
+      // After paste operation, restore the scroll position
+      setTimeout(() => {
+        const savedPosition = parseInt(editorElement.getAttribute('data-scroll-position') || '0', 10);
+        editorElement.scrollTop = savedPosition;
+      }, 10);
     };
-
-    // Window events to manage scroll position for paste operations
-    window.addEventListener('beforeunload', saveScrollPosition);
+    
+    // Listen for paste events on the editor
+    const editorContainer = document.querySelector('.ql-container');
+    if (editorContainer) {
+      editorContainer.addEventListener('paste', handlePasteCapture, true);
+    }
     
     return () => {
-      window.removeEventListener('beforeunload', saveScrollPosition);
+      if (editorContainer) {
+        editorContainer.removeEventListener('paste', handlePasteCapture, true);
+      }
     };
   }, []);
 
@@ -166,6 +193,16 @@ export const richTextEditorStyles = `
     height: 1px;
     overflow-y: hidden;
     top: 50%;
+  }
+  
+  /* Prevent unwanted scroll resets */
+  .ql-editor {
+    scroll-behavior: auto !important;
+  }
+  
+  /* Fix selections and focus behavior */
+  .ql-container:focus-within {
+    scroll-behavior: auto !important;
   }
 
   /* Dark mode adjustments */

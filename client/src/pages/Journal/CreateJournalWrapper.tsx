@@ -141,8 +141,8 @@ const CreateJournalWrapper = () => {
                     <FormControl>
                       <Input 
                         placeholder={t("journal.newJournal.tagsPlaceholder")} 
-                        value={field.value ? field.value.join(", ") : ""}
-                        onChange={(e) => {
+                        defaultValue={field.value ? field.value.join(", ") : ""}
+                        onBlur={(e) => {
                           const value = e.target.value;
                           const tags = value.split(/,\s*/).map(tag => tag.trim()).filter(Boolean);
                           field.onChange(tags);
@@ -151,6 +151,10 @@ const CreateJournalWrapper = () => {
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                             e.preventDefault();
+                          }
+                          // Handle comma keypress to add tags but don't update state immediately
+                          if (e.key === ',') {
+                            e.stopPropagation(); // Don't disrupt editing
                           }
                         }}
                       />
