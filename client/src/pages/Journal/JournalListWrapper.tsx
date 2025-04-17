@@ -50,6 +50,19 @@ const JournalListWrapper = () => {
   const formatDate = (dateString: string) => {
     return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
   };
+  
+  // Strip HTML tags from content
+  const stripHtml = (html: string) => {
+    return html.replace(/<[^>]*>?/gm, '');
+  };
+
+  // Get author name from journal and user
+  const getAuthorName = (journal: Journal) => {
+    if (user && journal.userId === user.id) {
+      return user.username; // Use current user's name for own journals
+    }
+    return journal.author || "Anonymous"; 
+  };
 
   // Safe version without auth dependency
   return (
@@ -124,16 +137,16 @@ const JournalListWrapper = () => {
                     </CardHeader>
                     <CardContent className="pb-2">
                       <p className="text-muted-foreground line-clamp-3 mb-4">
-                        {journal.content.substring(0, 150)}...
+                        {stripHtml(journal.content).substring(0, 150)}...
                       </p>
                       <div className="flex items-center">
                         <Avatar className="h-8 w-8 mr-2">
                           <AvatarFallback>
-                            {journal.author?.charAt(0)?.toUpperCase() || "U"}
+                            {getAuthorName(journal).charAt(0)?.toUpperCase() || "U"}
                           </AvatarFallback>
                         </Avatar>
                         <div className="text-sm font-medium">
-                          {journal.author || "Anonymous"}
+                          {getAuthorName(journal)}
                         </div>
                       </div>
                     </CardContent>
@@ -231,7 +244,7 @@ const JournalListWrapper = () => {
                     </CardHeader>
                     <CardContent className="pb-2">
                       <p className="text-muted-foreground line-clamp-3 mb-4">
-                        {journal.content.substring(0, 150)}...
+                        {stripHtml(journal.content).substring(0, 150)}...
                       </p>
                     </CardContent>
                     <CardFooter className="pt-2 text-sm text-muted-foreground">
