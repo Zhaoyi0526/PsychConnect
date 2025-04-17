@@ -27,7 +27,7 @@ const JournalDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <JournalDetail id={Number(id)} />
+      <JournalDetail id={id} />
     </ErrorBoundary>
   );
 };
@@ -36,7 +36,7 @@ const QuestionDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <QuestionDetail id={Number(id)} />
+      <QuestionDetail id={id} />
     </ErrorBoundary>
   );
 };
@@ -45,7 +45,7 @@ const ArticleDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <ArticleDetail id={Number(id)} />
+      <ArticleDetail id={id} />
     </ErrorBoundary>
   );
 };
@@ -54,7 +54,7 @@ const CommunityDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <CommunityDetail id={Number(id)} />
+      <CommunityDetail id={id} />
     </ErrorBoundary>
   );
 };
@@ -63,7 +63,7 @@ const ResourceDetailWrapper = () => {
   const { id } = useParams();
   return (
     <ErrorBoundary>
-      <ResourceDetail id={Number(id)} />
+      <ResourceDetail id={id} />
     </ErrorBoundary>
   );
 };
