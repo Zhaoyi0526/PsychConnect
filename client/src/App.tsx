@@ -82,20 +82,19 @@ import { useAuth } from "./context/MockAuthContext";
 
 // Protected route wrapper
 const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC<any>, [x: string]: any }) => {
-  try {
-    const { isAuthenticated } = useAuth();
-    
-    // Using a component-based navigation rather than imperative navigate
-    if (!isAuthenticated) {
-      // This will render the redirect component instead of using the hook
-      return <Navigate to="/login" replace />;
-    }
-    
+  // Use the useAuth hook to get authentication state
+  const { isAuthenticated, user } = useAuth();
+  
+  // Debug: Log the authentication state
+  console.log("ProtectedRoute - Auth State:", { isAuthenticated, user });
+  
+  // If authenticated, show the protected component
+  if (isAuthenticated && user) {
     return <Component {...rest} />;
-  } catch (error) {
-    console.error("Auth provider not available:", error);
-    return <Navigate to="/login" replace />;
   }
+  
+  // If not authenticated, redirect to login
+  return <Navigate to="/login" replace />;
 };
 
 function App() {

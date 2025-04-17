@@ -72,6 +72,16 @@ const AskQuestionWrapper = () => {
     }
   });
 
+  // State to handle successful submission and redirection
+  const [submissionResult, setSubmissionResult] = useState<{id: number} | null>(null);
+
+  // Navigate on successful submission
+  useEffect(() => {
+    if (submissionResult) {
+      navigate(`/qa/${submissionResult.id}`);
+    }
+  }, [submissionResult, navigate]);
+
   // Handle form submission
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
@@ -83,8 +93,8 @@ const AskQuestionWrapper = () => {
         description: "Your question has been successfully posted.",
       });
       
-      // Redirect to the question detail page
-      navigate(`/qa/${question.id}`);
+      // Set the submission result to trigger navigation in useEffect
+      setSubmissionResult(question);
     } catch (error) {
       let message = "Failed to post question. Please try again.";
       if (error instanceof Error) {
