@@ -1,0 +1,254 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+
+// Define form schema
+const formSchema = z.object({
+  title: z.string().min(5, {
+    message: "Title must be at least 5 characters",
+  }).max(150, {
+    message: "Title must not exceed 150 characters",
+  }),
+  content: z.string().min(20, {
+    message: "Question must be at least 20 characters",
+  }),
+  tags: z.array(z.string()).optional().default([]),
+  category: z.string().min(1, {
+    message: "Please select a category",
+  }),
+  isAnonymous: z.boolean().default(false)
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+// Mock function to simulate asking a question
+const mockAskQuestion = async (values: FormValues): Promise<{ id: number }> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({ id: Math.floor(Math.random() * 1000) + 1 });
+    }, 1000);
+  });
+};
+
+const AskQuestionWrapper = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Categories for the dropdown
+  const categories = [
+    "Clinical Psychology",
+    "Cognitive Psychology",
+    "Developmental Psychology",
+    "Social Psychology",
+    "Neuropsychology",
+    "Educational Psychology",
+    "Counseling",
+    "Research Methods",
+    "Other"
+  ];
+
+  // Initialize form with default values
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: "",
+      content: "",
+      tags: [],
+      category: "",
+      isAnonymous: false
+    }
+  });
+
+  // Handle form submission
+  const onSubmit = async (values: FormValues) => {
+    setIsSubmitting(true);
+    try {
+      const question = await mockAskQuestion(values);
+      
+      toast({
+        title: "Question posted",
+        description: "Your question has been successfully posted.",
+      });
+      
+      // Redirect to the question detail page
+      navigate(`/qa/${question.id}`);
+    } catch (error) {
+      let message = "Failed to post question. Please try again.";
+      if (error instanceof Error) {
+        message = error.message;
+      }
+      
+      toast({
+        title: "Error",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div>
+      <Card className="max-w-4xl mx-auto">
+        <CardHeader>
+          <CardTitle className="text-2xl font-heading">
+            {t("qa.ask.title")}
+          </CardTitle>
+          <CardDescription>
+            Get answers from the community and experts
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("qa.ask.titleLabel")}</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder={t("qa.ask.titlePlaceholder")} 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Be specific and imagine you're asking a question to another person
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("qa.ask.contentLabel")}</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder={t("qa.ask.contentPlaceholder")} 
+                        className="min-h-[200px]"
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Include all the information someone would need to answer your question
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div className="grid gap-6 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="tags"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("qa.ask.tagsLabel")}</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder={t("qa.ask.tagsPlaceholder")} 
+                          value={field.value ? field.value.join(", ") : ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            field.onChange(value ? value.split(",").map(tag => tag.trim()).filter(Boolean) : []);
+                          }}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Add up to 5 tags to categorize your question
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("qa.ask.categoryLabel")}</FormLabel>
+                      <Select 
+                        onValueChange={field.onChange} 
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categories.map((category) => (
+                            <SelectItem key={category} value={category}>
+                              {category}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              
+              <FormField
+                control={form.control}
+                name="isAnonymous"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel>{t("qa.ask.anonymousLabel")}</FormLabel>
+                      <FormDescription>
+                        Your name and profile information will not be shown with this question
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              
+              <div className="flex justify-end space-x-2">
+                <Button 
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("/qa")}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? t("qa.ask.submitting") : t("qa.ask.submitButton")}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default AskQuestionWrapper;
