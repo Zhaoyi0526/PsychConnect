@@ -1,10 +1,9 @@
-import { Switch, Route, useLocation, useRoute } from "wouter";
+import { Switch, Route, useRoute } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import AuthPage from "./pages/auth-page";
 import JournalList from "./pages/Journal/JournalList";
 import CreateJournal from "./pages/Journal/CreateJournal";
 import JournalDetail from "./pages/Journal/JournalDetail";
@@ -23,6 +22,8 @@ import CreateResource from "./pages/Resources/CreateResource";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { ProtectedRoute } from "./lib/protected-route";
+import { AuthProvider } from "./hooks/use-auth";
 
 // Route parameter wrappers
 const JournalDetailWrapper = () => {
@@ -83,38 +84,14 @@ const UserProfileWrapper = () => {
     </ErrorBoundary>
   );
 };
-import { useAuth } from "./context/MockAuthContext";
-
-// Protected route wrapper
-const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC<any>, [x: string]: any }) => {
-  // Check for authentication directly from localStorage
-  const isAuthenticated = !!localStorage.getItem('mockUser');
-  const [, setLocation] = useLocation();
-  
-  // Debug: Log the authentication state
-  console.log("ProtectedRoute - Auth State:", { isAuthenticated });
-  
-  // If authenticated, show the protected component
-  if (isAuthenticated) {
-    return <Component {...rest} />;
-  }
-  
-  // If not authenticated, redirect to login
-  // Using a side effect to redirect
-  setLocation("/login");
-  return null;
-};
 
 function App() {
   return (
-    <>
+    <AuthProvider>
       <Switch>
-        {/* Auth routes */}
-        <Route path="/login">
-          <Login />
-        </Route>
-        <Route path="/register">
-          <Register />
+        {/* Auth route */}
+        <Route path="/auth">
+          <AuthPage />
         </Route>
         
         {/* Main routes with layout */}
@@ -132,7 +109,7 @@ function App() {
         </Route>
         <Route path="/journals/create">
           <MainLayout>
-            <ProtectedRoute component={CreateJournal} />
+            <ProtectedRoute path="/journals/create" component={CreateJournal} />
           </MainLayout>
         </Route>
         <Route path="/journals/:id">
@@ -149,7 +126,7 @@ function App() {
         </Route>
         <Route path="/qa/ask">
           <MainLayout>
-            <ProtectedRoute component={AskQuestion} />
+            <ProtectedRoute path="/qa/ask" component={AskQuestion} />
           </MainLayout>
         </Route>
         <Route path="/qa/:id">
@@ -166,7 +143,7 @@ function App() {
         </Route>
         <Route path="/articles/create">
           <MainLayout>
-            <ProtectedRoute component={CreateArticle} />
+            <ProtectedRoute path="/articles/create" component={CreateArticle} />
           </MainLayout>
         </Route>
         <Route path="/articles/:id">
@@ -183,7 +160,7 @@ function App() {
         </Route>
         <Route path="/communities/create">
           <MainLayout>
-            <ProtectedRoute component={CreateCommunity} />
+            <ProtectedRoute path="/communities/create" component={CreateCommunity} />
           </MainLayout>
         </Route>
         <Route path="/communities/:id">
@@ -200,7 +177,7 @@ function App() {
         </Route>
         <Route path="/resources/add">
           <MainLayout>
-            <ProtectedRoute component={CreateResource} />
+            <ProtectedRoute path="/resources/add" component={CreateResource} />
           </MainLayout>
         </Route>
         <Route path="/resources/:id">
@@ -219,7 +196,7 @@ function App() {
         {/* Settings route */}
         <Route path="/settings">
           <MainLayout>
-            <ProtectedRoute component={SettingsPage} />
+            <ProtectedRoute path="/settings" component={SettingsPage} />
           </MainLayout>
         </Route>
         
@@ -231,7 +208,7 @@ function App() {
         </Route>
       </Switch>
       <Toaster />
-    </>
+    </AuthProvider>
   );
 }
 
