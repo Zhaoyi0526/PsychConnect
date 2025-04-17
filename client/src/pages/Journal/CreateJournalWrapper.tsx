@@ -141,16 +141,10 @@ const CreateJournalWrapper = () => {
                         value={field.value ? field.value.join(", ") : ""}
                         onChange={(e) => {
                           const value = e.target.value;
-                          // Don't immediately split the value on commas
-                          field.onChange(value ? value.split(/,\s*/).map(tag => tag.trim()).filter(Boolean) : []);
+                          const tags = value.split(/,\s*/).map(tag => tag.trim()).filter(Boolean);
+                          field.onChange(tags);
                         }}
-                        onKeyDown={(e) => {
-                          // Allow commas to be entered
-                          if (e.key === ',') {
-                            // Let the comma be entered, then handle it in onChange
-                            return;
-                          }
-                        }}
+                        // No onKeyDown handler - let native input behavior handle all key presses
                       />
                     </FormControl>
                     <FormDescription>
