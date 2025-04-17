@@ -109,7 +109,7 @@ type NotificationFormValues = z.infer<typeof notificationFormSchema>;
 const SettingsPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const [_, navigate] = useLocation();
+  const [, setLocation] = useLocation();
   const { user, logout } = useAuth();
   const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
 
@@ -254,7 +254,7 @@ const SettingsPage = () => {
       
       // Log the user out and redirect to the home page
       logout();
-      navigate("/");
+      setLocation("/");
     }, 500);
   };
 
@@ -269,7 +269,7 @@ const SettingsPage = () => {
             </CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button onClick={() => navigate("/login")}>
+            <Button onClick={() => setLocation("/login")}>
               {t("auth.login")}
             </Button>
           </CardFooter>
