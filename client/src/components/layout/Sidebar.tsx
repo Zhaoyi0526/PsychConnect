@@ -9,7 +9,7 @@ import {
   Bookmark,
   User
 } from "lucide-react";
-import { useAuth } from "@/context/MockAuthContext";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -30,17 +30,9 @@ const Sidebar = () => {
   } catch (error) {
     console.error("Translation context error in Sidebar:", error);
   }
-  // Add error handling for auth context
-  let isAuthenticated = false;
-  let user = null;
-  
-  try {
-    const auth = useAuth();
-    isAuthenticated = auth.isAuthenticated;
-    user = auth.user;
-  } catch (error) {
-    console.error("Auth context error in Sidebar:", error);
-  }
+  // Use the updated authentication system
+  const { user } = useAuth();
+  const isAuthenticated = !!user;
 
   const links: SidebarLink[] = [
     { path: "/", label: t("nav.home"), icon: <Home className="mr-2 h-4 w-4" /> },
@@ -118,10 +110,10 @@ const Sidebar = () => {
           {!isAuthenticated ? (
             <div className="space-y-1">
               <Button asChild variant="outline" className="w-full">
-                <Link to="/login">{t("auth.login")}</Link>
+                <Link to="/auth">{t("auth.login")}</Link>
               </Button>
               <Button asChild className="w-full">
-                <Link to="/register">{t("auth.register")}</Link>
+                <Link to="/auth">{t("auth.register")}</Link>
               </Button>
             </div>
           ) : (

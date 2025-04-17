@@ -20,10 +20,12 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { useAuth } from "@/hooks/use-auth";
 
 const JournalListWrapper = () => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
+  const { user } = useAuth();
 
   interface Journal {
     id: number;
@@ -174,12 +176,96 @@ const JournalListWrapper = () => {
         </TabsContent>
         
         <TabsContent value="my" className="mt-6">
-          <div className="text-center py-10">
-            <p className="text-muted-foreground mb-4">{t("errors.loginRequired")}</p>
-            <Button asChild variant="outline">
-              <Link to="/login">{t("auth.login")}</Link>
-            </Button>
-          </div>
+          {!user ? (
+            <div className="text-center py-10">
+              <p className="text-muted-foreground mb-4">{t("errors.loginRequired")}</p>
+              <Button asChild variant="outline">
+                <Link to="/auth">{t("auth.login")}</Link>
+              </Button>
+            </div>
+          ) : isLoading ? (
+            // Loading state
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {Array(3).fill(0).map((_, i) => (
+                <Card key={i} className="overflow-hidden animate-pulse">
+                  <CardHeader className="pb-2">
+                    <div className="flex justify-between">
+                      <Skeleton className="h-6 w-3/4" />
+                      <Skeleton className="h-4 w-16" />
+                    </div>
+                  </CardHeader>
+                  <CardContent className="pb-2">
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-4 w-2/3" />
+                  </CardContent>
+                  <CardFooter className="pt-2 text-sm text-muted-foreground">
+                    <div className="flex justify-between w-full">
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-4 w-16" />
+                    </div>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          ) : journals && journals.filter(journal => journal.userId === user.id).length > 0 ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {journals
+                .filter(journal => journal.userId === user.id)
+                .map((journal) => (
+                  <Card key={journal.id} className="overflow-hidden hover:shadow-md transition-shadow">
+                    <CardHeader className="pb-2">
+                      <div className="flex justify-between">
+                        <CardTitle className="font-heading text-xl">
+                          <Link to={`/journals/${journal.id}`} className="hover:text-primary">
+                            {journal.title}
+                          </Link>
+                        </CardTitle>
+                        <Badge variant={
+                          journal.visibility === "public" ? "default" : 
+                          journal.visibility === "private" ? "outline" : 
+                          "secondary"
+                        }>
+                          {t(`journal.visibility.${journal.visibility}`)}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="pb-2">
+                      <p className="text-muted-foreground line-clamp-3 mb-4">
+                        {journal.content.substring(0, 150)}...
+                      </p>
+                    </CardContent>
+                    <CardFooter className="pt-2 text-sm text-muted-foreground">
+                      <div className="flex justify-between w-full">
+                        <div className="flex items-center">
+                          <Calendar className="mr-1 h-3 w-3" />
+                          <span>{formatDate(journal.createdAt)}</span>
+                        </div>
+                        <div className="flex items-center">
+                          <Eye className="mr-1 h-3 w-3" />
+                          <span>{journal.views}</span>
+                        </div>
+                        <div className="flex items-center">
+                          <ThumbsUp className="mr-1 h-3 w-3" />
+                          <span>{journal.likes}</span>
+                        </div>
+                      </div>
+                    </CardFooter>
+                  </Card>
+                ))}
+            </div>
+          ) : (
+            <div className="text-center py-10">
+              <p className="text-muted-foreground mb-4">{t("journal.noJournalsYet")}</p>
+              <Button asChild>
+                <Link to="/journals/create">
+                  <Plus className="mr-2 h-4 w-4" />
+                  {t("journal.createFirstButton")}
+                </Link>
+              </Button>
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>
