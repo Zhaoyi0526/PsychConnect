@@ -19,6 +19,63 @@ import CommunityDetail from "./pages/Community/CommunityDetail";
 import ResourceList from "./pages/Resources/ResourceList";
 import ResourceDetail from "./pages/Resources/ResourceDetail";
 import UserProfile from "./pages/Profile/UserProfile";
+import { useParams } from "react-router-dom";
+import ErrorBoundary from "./components/ErrorBoundary";
+
+// Route parameter wrappers
+const JournalDetailWrapper = () => {
+  const { id } = useParams();
+  return (
+    <ErrorBoundary>
+      <JournalDetail id={Number(id)} />
+    </ErrorBoundary>
+  );
+};
+
+const QuestionDetailWrapper = () => {
+  const { id } = useParams();
+  return (
+    <ErrorBoundary>
+      <QuestionDetail id={Number(id)} />
+    </ErrorBoundary>
+  );
+};
+
+const ArticleDetailWrapper = () => {
+  const { id } = useParams();
+  return (
+    <ErrorBoundary>
+      <ArticleDetail id={Number(id)} />
+    </ErrorBoundary>
+  );
+};
+
+const CommunityDetailWrapper = () => {
+  const { id } = useParams();
+  return (
+    <ErrorBoundary>
+      <CommunityDetail id={Number(id)} />
+    </ErrorBoundary>
+  );
+};
+
+const ResourceDetailWrapper = () => {
+  const { id } = useParams();
+  return (
+    <ErrorBoundary>
+      <ResourceDetail id={Number(id)} />
+    </ErrorBoundary>
+  );
+};
+
+const UserProfileWrapper = () => {
+  const { username } = useParams();
+  return (
+    <ErrorBoundary>
+      <UserProfile username={username || ""} />
+    </ErrorBoundary>
+  );
+};
 import { useAuth } from "./context/AuthContext";
 
 import { useNavigate } from "react-router-dom";
@@ -70,7 +127,7 @@ function App() {
         } />
         <Route path="/journals/:id" element={
           <MainLayout>
-            <JournalDetail />
+            <JournalDetailWrapper />
           </MainLayout>
         } />
         
@@ -87,7 +144,7 @@ function App() {
         } />
         <Route path="/qa/:id" element={
           <MainLayout>
-            <QuestionDetail />
+            <QuestionDetailWrapper />
           </MainLayout>
         } />
         
@@ -104,7 +161,7 @@ function App() {
         } />
         <Route path="/articles/:id" element={
           <MainLayout>
-            <ArticleDetail />
+            <ArticleDetailWrapper />
           </MainLayout>
         } />
         
@@ -116,7 +173,7 @@ function App() {
         } />
         <Route path="/communities/:id" element={
           <MainLayout>
-            <CommunityDetail />
+            <CommunityDetailWrapper />
           </MainLayout>
         } />
         
@@ -128,14 +185,14 @@ function App() {
         } />
         <Route path="/resources/:id" element={
           <MainLayout>
-            <ResourceDetail />
+            <ResourceDetailWrapper />
           </MainLayout>
         } />
         
         {/* Profile routes */}
         <Route path="/profile/:username" element={
           <MainLayout>
-            <UserProfile />
+            <UserProfileWrapper />
           </MainLayout>
         } />
         
