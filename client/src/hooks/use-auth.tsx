@@ -29,6 +29,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   } = useQuery<SelectUser | undefined, Error>({
     queryKey: ["/api/user"],
     queryFn: getQueryFn({ on401: "returnNull" }),
+    onError: (error) => {
+      console.error("Error fetching user data:", error);
+    },
+    onSuccess: (data) => {
+      console.log("User data fetched successfully:", data);
+    }
   });
 
   const loginMutation = useMutation({
