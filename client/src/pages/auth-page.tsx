@@ -15,6 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrainCog } from "lucide-react";
 
@@ -183,7 +184,7 @@ const AuthPage = () => {
                       <FormItem>
                         <FormLabel>{t("auth.password")}</FormLabel>
                         <FormControl>
-                          <Input type="password" placeholder={t("auth.passwordPlaceholder")} {...field} />
+                          <PasswordInput placeholder={t("auth.passwordPlaceholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -261,8 +262,7 @@ const AuthPage = () => {
                       <FormItem>
                         <FormLabel>{t("auth.password")}</FormLabel>
                         <FormControl>
-                          <Input 
-                            type="password" 
+                          <PasswordInput 
                             placeholder={t("auth.passwordPlaceholder")} 
                             {...field} 
                           />
@@ -279,8 +279,7 @@ const AuthPage = () => {
                       <FormItem>
                         <FormLabel>{t("auth.confirmPassword")}</FormLabel>
                         <FormControl>
-                          <Input 
-                            type="password" 
+                          <PasswordInput 
                             placeholder={t("auth.confirmPasswordPlaceholder")} 
                             {...field} 
                           />
