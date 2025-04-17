@@ -74,9 +74,9 @@ const AuthPage = () => {
 
   return (
     <div className="flex min-h-screen">
-      {/* Form Section */}
-      <div className="w-full lg:w-1/2 p-8 flex items-center justify-center">
-        <div className="max-w-md w-full space-y-8">
+      {/* Centered Form Section */}
+      <div className="w-full flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-card rounded-xl shadow-lg p-8 space-y-8 border border-border">
           <div className="text-center">
             <div className="flex justify-center">
               <BrainCog className="h-12 w-12 text-primary" />
@@ -233,30 +233,6 @@ const AuthPage = () => {
               </Form>
             </TabsContent>
           </Tabs>
-        </div>
-      </div>
-
-      {/* Hero Section */}
-      <div className="hidden lg:block lg:w-1/2 bg-gradient-to-tr from-primary-900 to-primary-800 text-white p-12">
-        <div className="h-full flex flex-col justify-center max-w-lg mx-auto">
-          <h1 className="text-4xl font-heading font-bold mb-6">
-            {t("auth.hero.title")}
-          </h1>
-          <p className="text-lg mb-6 opacity-90">
-            {t("auth.hero.description")}
-          </p>
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="flex items-start">
-                <div className="flex-shrink-0 h-6 w-6 bg-white/20 rounded-full flex items-center justify-center">
-                  <span className="text-sm">✓</span>
-                </div>
-                <p className="ml-3 text-white/80">
-                  {t(`auth.hero.feature${i}`)}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>
