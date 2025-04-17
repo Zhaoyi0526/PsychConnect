@@ -140,10 +140,10 @@ const ResourceListWrapper = () => {
               </div>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               {categories.map((category) => (
-                <SelectItem key={category} value={category || ""}>
-                  {category}
+                <SelectItem key={category} value={category || "uncategorized"}>
+                  {category || "Uncategorized"}
                 </SelectItem>
               ))}
             </SelectContent>
