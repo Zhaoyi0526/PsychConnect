@@ -41,7 +41,7 @@ interface Article {
 const ArticleListWrapper = () => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
   // Fetch articles
   const { data: articles = [] as Article[], isLoading } = useQuery<Article[]>({
@@ -62,7 +62,7 @@ const ArticleListWrapper = () => {
   const filteredArticles = articles && articles.length > 0
     ? articles
         .filter((article) => {
-          if (categoryFilter && article.category !== categoryFilter) {
+          if (categoryFilter && categoryFilter !== "all" && article.category !== categoryFilter) {
             return false;
           }
           
@@ -112,9 +112,9 @@ const ArticleListWrapper = () => {
               </div>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               {categories.map((category) => (
-                <SelectItem key={category} value={category || ""}>
+                <SelectItem key={category} value={category || "unknown"}>
                   {category}
                 </SelectItem>
               ))}
