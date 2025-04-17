@@ -38,7 +38,34 @@ const registerSchema = insertUserSchema.extend({
 const AuthPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { user, loginMutation, registerMutation } = useAuth();
+  
+  // Safe auth handling with fallback
+  let user = null;
+  let loginMutation = { mutate: (data: any) => {
+    toast({
+      title: "Authentication not ready",
+      description: "Please try again in a moment",
+      variant: "destructive"
+    });
+  }};
+  let registerMutation = { mutate: (data: any) => {
+    toast({
+      title: "Authentication not ready",
+      description: "Please try again in a moment",
+      variant: "destructive"
+    });
+  }};
+  
+  // Try to use auth context safely with direct try/catch
+  try {
+    const auth = useAuth();
+    user = auth.user;
+    loginMutation = auth.loginMutation;
+    registerMutation = auth.registerMutation;
+  } catch (error) {
+    console.error("Auth context error in auth page:", error);
+  }
+  
   const [mode, setMode] = useState<FormMode>("login");
   const [isSubmitting, setIsSubmitting] = useState(false);
   
