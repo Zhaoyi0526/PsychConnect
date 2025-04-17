@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useRoute, Link } from "wouter";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -128,7 +128,8 @@ const mockArticles: Article[] = [
 ];
 
 const ProfilePage = () => {
-  const { username } = useParams<{ username: string }>();
+  const [matched, params] = useRoute<{ username: string }>("/profile/:username");
+  const username = params?.username;
   // Normally fetch user data from an API
   const { user } = useAuth();
   const { t } = useTranslation();

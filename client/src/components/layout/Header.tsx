@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,7 +31,7 @@ interface NavLink {
 }
 
 const Header = () => {
-  const location = useLocation();
+  const [location] = useLocation();
   // Add error handling for i18n
   let t = (key: string) => key;
   
@@ -81,8 +81,8 @@ const Header = () => {
   ];
 
   const isActive = (path: string) => {
-    return location.pathname === path || 
-           (path !== "/" && location.pathname.startsWith(path));
+    return location === path || 
+           (path !== "/" && location.startsWith(path));
   };
 
   return (

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -109,7 +109,7 @@ type NotificationFormValues = z.infer<typeof notificationFormSchema>;
 const SettingsPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const [_, navigate] = useLocation();
   const { user, logout } = useAuth();
   const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
 
