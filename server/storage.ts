@@ -8,8 +8,13 @@ import {
   Resource, InsertResource, resources,
   Comment, InsertComment, comments
 } from "@shared/schema";
+import session from "express-session";
+import createMemoryStore from "memorystore";
 
 export interface IStorage {
+  // Session store
+  sessionStore: session.Store;
+  
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -69,6 +74,8 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
+  sessionStore: session.Store;
+  
   private users: Map<number, User>;
   private journals: Map<number, Journal>;
   private questions: Map<number, Question>;
@@ -88,6 +95,12 @@ export class MemStorage implements IStorage {
   private commentId: number;
   
   constructor() {
+    // Initialize the session store
+    const MemoryStore = createMemoryStore(session);
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000 // Prune expired sessions every 24h
+    });
+    
     this.users = new Map();
     this.journals = new Map();
     this.questions = new Map();

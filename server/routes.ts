@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertJournalSchema, insertQuestionSchema, insertAnswerSchema, insertArticleSchema, insertCommunitySchema, insertResourceSchema, insertCommentSchema } from "@shared/schema";
 import { z } from "zod";
+import { setupAuth } from "./auth";
 
 // Helper function to validate request body
 function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
@@ -14,80 +15,8 @@ function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T>
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup API routes
-  
-  /*
-   * Auth Routes
-   */
-  app.post('/api/auth/register', async (req: Request, res: Response) => {
-    try {
-      const userData = validateBody(insertUserSchema, req.body);
-      
-      // Check if user already exists
-      const existingUserByEmail = await storage.getUserByEmail(userData.email);
-      if (existingUserByEmail) {
-        return res.status(400).json({ message: 'Email already in use' });
-      }
-      
-      const existingUserByUsername = await storage.getUserByUsername(userData.username);
-      if (existingUserByUsername) {
-        return res.status(400).json({ message: 'Username already taken' });
-      }
-      
-      // In a real app, we would hash the password here
-      const user = await storage.createUser(userData);
-      
-      // Don't return the password
-      const { password, ...userWithoutPassword } = user;
-      
-      res.status(201).json(userWithoutPassword);
-    } catch (error) {
-      if (error instanceof Error) {
-        res.status(400).json({ message: error.message });
-      } else {
-        res.status(500).json({ message: 'An unexpected error occurred' });
-      }
-    }
-  });
-  
-  app.post('/api/auth/login', async (req: Request, res: Response) => {
-    try {
-      const { username, password } = req.body;
-      
-      if (!username || !password) {
-        return res.status(400).json({ message: 'Username and password are required' });
-      }
-      
-      // Check if user exists
-      const user = await storage.getUserByUsername(username);
-      if (!user) {
-        return res.status(401).json({ message: 'Invalid credentials' });
-      }
-      
-      // In a real app, we would compare hashed passwords
-      if (user.password !== password) {
-        return res.status(401).json({ message: 'Invalid credentials' });
-      }
-      
-      // Don't return the password
-      const { password: _, ...userWithoutPassword } = user;
-      
-      res.status(200).json(userWithoutPassword);
-    } catch (error) {
-      res.status(500).json({ message: 'An unexpected error occurred' });
-    }
-  });
-  
-  app.get('/api/auth/me', async (req: Request, res: Response) => {
-    // In a real app, we would get the user ID from the JWT
-    // For now, return a 401 to simulate not being logged in
-    res.status(401).json({ message: 'Not authenticated' });
-  });
-  
-  app.post('/api/auth/logout', async (_req: Request, res: Response) => {
-    // In a real app, we would invalidate the JWT or session
-    res.status(200).json({ message: 'Logged out successfully' });
-  });
+  // Setup authentication
+  setupAuth(app);
   
   /*
    * Journal Routes
