@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,7 +31,7 @@ interface NavLink {
 }
 
 const Header = () => {
-  const [location] = useLocation();
+  const location = useLocation();
   // Add error handling for i18n
   let t = (key: string) => key;
   
@@ -77,8 +77,8 @@ const Header = () => {
   ];
 
   const isActive = (path: string) => {
-    return location === path || 
-           (path !== "/" && location.startsWith(path));
+    return location.pathname === path || 
+           (path !== "/" && location.pathname.startsWith(path));
   };
 
   return (
@@ -88,7 +88,7 @@ const Header = () => {
           {/* Logo */}
           <div className="flex items-center space-x-1">
             <BrainCog className="h-6 w-6 text-primary" />
-            <Link href="/" className="text-xl font-heading font-bold">
+            <Link to="/" className="text-xl font-heading font-bold">
               <span className="hidden md:inline">{t("header.title")}</span>
               <span className="md:hidden">{t("header.shortTitle")}</span>
             </Link>
@@ -99,7 +99,7 @@ const Header = () => {
             {navLinks.map((link) => (
               <Link 
                 key={link.path} 
-                href={link.path} 
+                to={link.path} 
                 className={`py-2 ${
                   isActive(link.path) 
                     ? "text-primary font-medium border-b-2 border-primary" 
@@ -156,13 +156,13 @@ const Header = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem asChild>
-                    <Link href={`/profile/${user?.username}`} className="flex items-center">
+                    <Link to={`/profile/${user?.username}`} className="flex items-center">
                       <User className="mr-2 h-4 w-4" />
                       {t("header.userMenu.profile")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/settings" className="flex items-center">
+                    <Link to="/settings" className="flex items-center">
                       <Settings className="mr-2 h-4 w-4" />
                       {t("header.userMenu.settings")}
                     </Link>
@@ -177,10 +177,10 @@ const Header = () => {
             ) : (
               <div className="space-x-2 hidden sm:flex">
                 <Button asChild variant="ghost">
-                  <Link href="/login">{t("auth.login")}</Link>
+                  <Link to="/login">{t("auth.login")}</Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/register">{t("auth.register")}</Link>
+                  <Link to="/register">{t("auth.register")}</Link>
                 </Button>
               </div>
             )}
@@ -206,7 +206,7 @@ const Header = () => {
             {navLinks.map((link) => (
               <Link 
                 key={link.path} 
-                href={link.path}
+                to={link.path}
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
                   isActive(link.path)
                     ? "text-primary bg-muted" 
@@ -222,10 +222,10 @@ const Header = () => {
             {!isAuthenticated && (
               <div className="pt-2 space-y-1">
                 <Button asChild variant="ghost" className="w-full justify-start">
-                  <Link href="/login">{t("auth.login")}</Link>
+                  <Link to="/login">{t("auth.login")}</Link>
                 </Button>
                 <Button asChild className="w-full justify-start">
-                  <Link href="/register">{t("auth.register")}</Link>
+                  <Link to="/register">{t("auth.register")}</Link>
                 </Button>
               </div>
             )}

@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import MainLayout from "./components/layout/MainLayout";
@@ -21,17 +21,17 @@ import ResourceDetail from "./pages/Resources/ResourceDetail";
 import UserProfile from "./pages/Profile/UserProfile";
 import { useAuth } from "./context/AuthContext";
 
-import { useLocation } from "wouter";
+import { useNavigate } from "react-router-dom";
 
 // Protected route wrapper
 const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC<any>, [x: string]: any }) => {
   try {
     const { isAuthenticated } = useAuth();
-    const [, setLocation] = useLocation();
+    const navigate = useNavigate();
     
     if (!isAuthenticated) {
       // Redirect to login if not authenticated
-      setLocation("/login");
+      navigate("/login");
       return null;
     }
     
@@ -45,119 +45,107 @@ const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC
 function App() {
   return (
     <>
-      <Switch>
+      <Routes>
         {/* Auth routes */}
-        <Route path="/login" component={Login} />
-        <Route path="/register" component={Register} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         
         {/* Main routes with layout */}
-        <Route path="/">
+        <Route path="/" element={
           <MainLayout>
             <Home />
           </MainLayout>
-        </Route>
+        } />
         
         {/* Journal routes */}
-        <Route path="/journals">
+        <Route path="/journals" element={
           <MainLayout>
             <JournalList />
           </MainLayout>
-        </Route>
-        <Route path="/journals/create">
+        } />
+        <Route path="/journals/create" element={
           <MainLayout>
             <ProtectedRoute component={CreateJournal} />
           </MainLayout>
-        </Route>
-        <Route path="/journals/:id">
-          {(params) => (
-            <MainLayout>
-              <JournalDetail id={params.id} />
-            </MainLayout>
-          )}
-        </Route>
+        } />
+        <Route path="/journals/:id" element={
+          <MainLayout>
+            <JournalDetail />
+          </MainLayout>
+        } />
         
         {/* QA routes */}
-        <Route path="/qa">
+        <Route path="/qa" element={
           <MainLayout>
             <QuestionList />
           </MainLayout>
-        </Route>
-        <Route path="/qa/ask">
+        } />
+        <Route path="/qa/ask" element={
           <MainLayout>
             <ProtectedRoute component={AskQuestion} />
           </MainLayout>
-        </Route>
-        <Route path="/qa/:id">
-          {(params) => (
-            <MainLayout>
-              <QuestionDetail id={params.id} />
-            </MainLayout>
-          )}
-        </Route>
+        } />
+        <Route path="/qa/:id" element={
+          <MainLayout>
+            <QuestionDetail />
+          </MainLayout>
+        } />
         
         {/* Article routes */}
-        <Route path="/articles">
+        <Route path="/articles" element={
           <MainLayout>
             <ArticleList />
           </MainLayout>
-        </Route>
-        <Route path="/articles/create">
+        } />
+        <Route path="/articles/create" element={
           <MainLayout>
             <ProtectedRoute component={CreateArticle} />
           </MainLayout>
-        </Route>
-        <Route path="/articles/:id">
-          {(params) => (
-            <MainLayout>
-              <ArticleDetail id={params.id} />
-            </MainLayout>
-          )}
-        </Route>
+        } />
+        <Route path="/articles/:id" element={
+          <MainLayout>
+            <ArticleDetail />
+          </MainLayout>
+        } />
         
         {/* Community routes */}
-        <Route path="/communities">
+        <Route path="/communities" element={
           <MainLayout>
             <CommunityList />
           </MainLayout>
-        </Route>
-        <Route path="/communities/:id">
-          {(params) => (
-            <MainLayout>
-              <CommunityDetail id={params.id} />
-            </MainLayout>
-          )}
-        </Route>
+        } />
+        <Route path="/communities/:id" element={
+          <MainLayout>
+            <CommunityDetail />
+          </MainLayout>
+        } />
         
         {/* Resource routes */}
-        <Route path="/resources">
+        <Route path="/resources" element={
           <MainLayout>
             <ResourceList />
           </MainLayout>
-        </Route>
-        <Route path="/resources/:id">
-          {(params) => (
-            <MainLayout>
-              <ResourceDetail id={params.id} />
-            </MainLayout>
-          )}
-        </Route>
+        } />
+        <Route path="/resources/:id" element={
+          <MainLayout>
+            <ResourceDetail />
+          </MainLayout>
+        } />
         
         {/* Profile routes */}
-        <Route path="/profile/:username">
-          {(params) => (
-            <MainLayout>
-              <UserProfile username={params.username} />
-            </MainLayout>
-          )}
-        </Route>
+        <Route path="/profile/:username" element={
+          <MainLayout>
+            <UserProfile />
+          </MainLayout>
+        } />
         
         {/* Fallback to 404 */}
-        <Route>
+        <Route path="*" element={
           <MainLayout>
             <NotFound />
           </MainLayout>
-        </Route>
-      </Switch>
+        } />
+      </Routes>
       <Toaster />
     </>
   );

@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BrainCog } from "lucide-react";
 import { 
@@ -11,7 +11,7 @@ import LanguageSelector from "@/components/ui/language-selector";
 
 interface FooterLink {
   label: string;
-  href: string;
+  href: string; // Keep href in the interface, but use as "to" prop in Link components
 }
 
 const Footer = () => {
@@ -100,10 +100,8 @@ const Footer = () => {
             <ul className="space-y-2">
               {contentLinks.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href}>
-                    <a className="text-muted-foreground hover:text-primary">
-                      {link.label}
-                    </a>
+                  <Link to={link.href} className="text-muted-foreground hover:text-primary">
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -117,10 +115,8 @@ const Footer = () => {
             <ul className="space-y-2">
               {communityLinks.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href}>
-                    <a className="text-muted-foreground hover:text-primary">
-                      {link.label}
-                    </a>
+                  <Link to={link.href} className="text-muted-foreground hover:text-primary">
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -134,10 +130,8 @@ const Footer = () => {
             <ul className="space-y-2">
               {aboutLinks.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href}>
-                    <a className="text-muted-foreground hover:text-primary">
-                      {link.label}
-                    </a>
+                  <Link to={link.href} className="text-muted-foreground hover:text-primary">
+                    {link.label}
                   </Link>
                 </li>
               ))}

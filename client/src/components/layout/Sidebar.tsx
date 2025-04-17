@@ -1,4 +1,4 @@
-import { Link, useLocation } from "wouter";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Home,
@@ -20,7 +20,7 @@ interface SidebarLink {
 }
 
 const Sidebar = () => {
-  const [location] = useLocation();
+  const location = useLocation();
   // Add error handling for i18n
   let t = (key: string) => key;
   
@@ -52,8 +52,8 @@ const Sidebar = () => {
   ];
 
   const isActive = (path: string) => {
-    return location === path || 
-           (path !== "/" && location.startsWith(path));
+    return location.pathname === path || 
+           (path !== "/" && location.pathname.startsWith(path));
   };
 
   return (
@@ -63,7 +63,7 @@ const Sidebar = () => {
           {links.map((link) => (
             <Link 
               key={link.path} 
-              href={link.path}
+              to={link.path}
               className="block"
             >
               <Button
@@ -87,7 +87,7 @@ const Sidebar = () => {
             </h3>
             <div className="space-y-1">
               <Link 
-                href={`/profile/${user?.username}`}
+                to={`/profile/${user?.username}`}
                 className="block"
               >
                 <Button
@@ -99,7 +99,7 @@ const Sidebar = () => {
                 </Button>
               </Link>
               <Link 
-                href="/saved"
+                to="/saved"
                 className="block"
               >
                 <Button
@@ -118,10 +118,10 @@ const Sidebar = () => {
           {!isAuthenticated ? (
             <div className="space-y-1">
               <Button asChild variant="outline" className="w-full">
-                <Link href="/login">{t("auth.login")}</Link>
+                <Link to="/login">{t("auth.login")}</Link>
               </Button>
               <Button asChild className="w-full">
-                <Link href="/register">{t("auth.register")}</Link>
+                <Link to="/register">{t("auth.register")}</Link>
               </Button>
             </div>
           ) : (

@@ -4,7 +4,7 @@ import "./index.css";
 import { AuthProvider } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ThemeProvider } from "./context/ThemeContext";
-import { Router } from "wouter"; // Wouter uses Router, not BrowserRouter
+import { BrowserRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import "./utils/i18n";
@@ -13,7 +13,7 @@ import "./utils/i18n";
 const AppWithProviders = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
+      <BrowserRouter>
         <AuthProvider>
           <ThemeProvider>
             <LanguageProvider>
@@ -21,7 +21,7 @@ const AppWithProviders = () => {
             </LanguageProvider>
           </ThemeProvider>
         </AuthProvider>
-      </Router>
+      </BrowserRouter>
     </QueryClientProvider>
   );
 };

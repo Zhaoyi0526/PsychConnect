@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "wouter";
+import { Link, useParams } from "react-router-dom";
 import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
+import { Journal, Comment } from "../../../shared/schema";
 import {
   Calendar,
   User,
@@ -27,10 +28,13 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface JournalDetailProps {
-  id: string;
+  id?: string;
 }
 
-const JournalDetail = ({ id }: JournalDetailProps) => {
+const JournalDetail = ({ id: propId }: JournalDetailProps) => {
+  const params = useParams<{ id: string }>();
+  const id = propId || params.id;
+  
   const { t } = useTranslation();
   const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
@@ -38,18 +42,18 @@ const JournalDetail = ({ id }: JournalDetailProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch journal details
-  const { data: journal, isLoading: isLoadingJournal } = useQuery({
+  const { data: journal, isLoading: isLoadingJournal } = useQuery<Journal>({
     queryKey: [`/api/journals/${id}`],
   });
 
   // Fetch comments
-  const { data: comments, isLoading: isLoadingComments } = useQuery({
+  const { data: comments = [], isLoading: isLoadingComments } = useQuery<Comment[]>({
     queryKey: [`/api/comments?targetType=journal&targetId=${id}`],
   });
 
   // Handle submitting a comment
   const handleSubmitComment = async () => {
-    if (!commentText.trim()) return;
+    if (!commentText.trim() || !id) return;
     
     setIsSubmitting(true);
     try {
@@ -98,7 +102,7 @@ const JournalDetail = ({ id }: JournalDetailProps) => {
       <div className="space-y-6">
         <div className="flex items-center mb-6">
           <Button variant="ghost" size="sm" asChild className="mr-4">
-            <Link href="/journals">
+            <Link to="/journals">
               <ChevronLeft className="mr-1 h-4 w-4" />
               Back to Journals
             </Link>
@@ -138,7 +142,7 @@ const JournalDetail = ({ id }: JournalDetailProps) => {
         <h2 className="text-2xl font-heading font-bold mb-2">Journal not found</h2>
         <p className="text-muted-foreground mb-6">The journal you're looking for doesn't exist or has been removed.</p>
         <Button asChild>
-          <Link href="/journals">Back to Journals</Link>
+          <Link to="/journals">Back to Journals</Link>
         </Button>
       </div>
     );
@@ -148,7 +152,7 @@ const JournalDetail = ({ id }: JournalDetailProps) => {
     <div className="space-y-6">
       <div className="flex items-center mb-6">
         <Button variant="ghost" size="sm" asChild className="mr-4">
-          <Link href="/journals">
+          <Link to="/journals">
             <ChevronLeft className="mr-1 h-4 w-4" />
             Back to Journals
           </Link>
@@ -261,7 +265,7 @@ const JournalDetail = ({ id }: JournalDetailProps) => {
                 Please log in to post a comment
               </p>
               <Button asChild>
-                <Link href="/login">Login</Link>
+                <Link to="/login">Login</Link>
               </Button>
             </CardContent>
           </Card>
