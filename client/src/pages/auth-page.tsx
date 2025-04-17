@@ -61,9 +61,21 @@ const AuthPage = () => {
 
   const onLoginSubmit = async (data: z.infer<typeof loginSchema>) => {
     try {
+      console.log("Login form submitted with:", data);
       setIsSubmitting(true);
-      await login(data.username, data.password);
-      // The login function handles redirects
+      const loggedInUser = await login(data.username, data.password);
+      console.log("Login function completed, user:", loggedInUser);
+      
+      // Manual redirect after successful login
+      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      setTimeout(() => {
+        if (redirectPath) {
+          sessionStorage.removeItem('redirectAfterLogin');
+          window.location.href = redirectPath;
+        } else {
+          window.location.href = "/";
+        }
+      }, 500);
     } catch (error) {
       console.error("Login error:", error);
     } finally {

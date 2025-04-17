@@ -53,7 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);
         }
         
-        return await response.json();
+        const userData = await response.json();
+        return userData;
       } catch (err) {
         console.error("Error fetching user:", err);
         return null;
@@ -66,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Login function
   const login = async (username: string, password: string) => {
     try {
+      console.log("Attempting login with:", { username });
+      
       const response = await fetch("/api/login", {
         method: "POST",
         headers: {
@@ -76,36 +79,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "Login failed");
+        const errorData = await response.json().catch(() => null);
+        const errorMessage = errorData?.message || `Login failed with status: ${response.status}`;
+        console.error("Login error:", errorMessage);
+        throw new Error(errorMessage);
       }
       
       const userData = await response.json();
+      console.log("Login successful, user data:", userData);
       
       // Update the cache
       queryClient.setQueryData(["/api/user"], userData);
+      
+      // Trigger a refetch to ensure we have the latest user data
+      await refetch();
       
       toast({
         title: "Login successful",
         description: `Welcome back, ${userData.username}!`,
       });
       
-      // Handle redirect
-      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
-      
-      setTimeout(() => {
-        if (redirectPath) {
-          sessionStorage.removeItem('redirectAfterLogin');
-          window.location.href = redirectPath;
-        } else {
-          window.location.href = "/";
-        }
-      }, 500);
+      // Let the login success be visible for a moment before redirecting
+      return userData;
     } catch (err) {
+      console.error("Error during login:", err);
       setError(err instanceof Error ? err : new Error("Unknown error during login"));
       toast({
         title: "Login failed",
-        description: err instanceof Error ? err.message : "Unknown error",
+        description: err instanceof Error ? err.message : "Unknown error occurred",
         variant: "destructive",
       });
       throw err;
@@ -197,7 +198,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Expose the authentication context to children
   return (
-    <AuthContext.Provider value={{ user, isLoading, error, login, register, logout }}>
+    <AuthContext.Provider value={{ 
+      user: user || null, 
+      isLoading, 
+      error, 
+      login, 
+      register, 
+      logout 
+    }}>
       {children}
     </AuthContext.Provider>
   );
