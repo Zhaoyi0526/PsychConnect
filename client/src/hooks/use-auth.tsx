@@ -69,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       console.log("Attempting login with:", { username });
       
+      // Use direct fetch to avoid any potential issues with queryClient
       const response = await fetch("/api/login", {
         method: "POST",
         headers: {
@@ -78,15 +79,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         credentials: "include"
       });
       
+      // Handle errors
       if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        const errorMessage = errorData?.message || `Login failed with status: ${response.status}`;
+        let errorMessage;
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData?.message || `Login failed with status: ${response.status}`;
+        } catch (e) {
+          errorMessage = `Login failed with status: ${response.status}`;
+        }
         console.error("Login error:", errorMessage);
         throw new Error(errorMessage);
       }
       
-      const userData = await response.json();
-      console.log("Login successful, user data:", userData);
+      // Read the response
+      const responseText = await response.text();
+      let userData;
+      
+      try {
+        userData = JSON.parse(responseText);
+        console.log("Login successful, user data:", userData);
+      } catch (e) {
+        console.error("Failed to parse user data:", responseText);
+        throw new Error("Failed to parse user data from response");
+      }
+      
+      // Ensure we have valid user data
+      if (!userData || !userData.id) {
+        throw new Error("Invalid user data received from server");
+      }
       
       // Update the cache
       queryClient.setQueryData(["/api/user"], userData);
@@ -99,7 +120,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: `Welcome back, ${userData.username}!`,
       });
       
-      // Let the login success be visible for a moment before redirecting
       return userData;
     } catch (err) {
       console.error("Error during login:", err);

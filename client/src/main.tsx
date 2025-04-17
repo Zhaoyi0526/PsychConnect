@@ -9,6 +9,11 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import "./utils/i18n";
 
+// Log unhandled promise rejections for debugging
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('Unhandled Promise Rejection:', event.reason);
+});
+
 // Silence console errors in production or development
 const originalConsoleError = console.error;
 console.error = function(message, ...args) {
