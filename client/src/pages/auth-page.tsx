@@ -38,8 +38,8 @@ const registerSchema = insertUserSchema.extend({
 const AuthPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { user, login, register } = useAuth();
   const [mode, setMode] = useState<FormMode>("login");
-  const { user, login, register: registerUser } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const loginForm = useForm<z.infer<typeof loginSchema>>({
@@ -66,41 +66,14 @@ const AuthPage = () => {
       console.log("Login form submitted with:", data);
       setIsSubmitting(true);
       
-      // Use direct fetch for login to avoid any issues with the hook implementation
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ 
-          username: data.username, 
-          password: data.password 
-        }),
-        credentials: "include"
-      });
+      // Use the login function from the auth context
+      await login(data.username, data.password);
       
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || `Login failed with status: ${response.status}`);
-      }
-      
-      const userData = await response.json();
-      console.log("Login successful, redirecting:", userData);
-      
-      toast({
-        title: "Login successful",
-        description: `Welcome back, ${userData.username}!`,
-      });
-      
-      // Reload the page to get a fresh state
-      window.location.href = "/";
+      // The login function in useAuth already handles toast notifications
+      // and redirects, so we don't need to do it here
     } catch (error) {
       console.error("Login error:", error);
-      toast({
-        title: "Login failed",
-        description: error instanceof Error ? error.message : "Unknown error occurred",
-        variant: "destructive",
-      });
+      // Toast notifications are already handled in the login function
     } finally {
       setIsSubmitting(false);
     }
@@ -114,38 +87,14 @@ const AuthPage = () => {
       // Remove confirmPassword as it's not needed in the API call
       const { confirmPassword, ...userData } = data;
       
-      // Use direct fetch for registration to avoid any issues
-      const response = await fetch("/api/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(userData),
-        credentials: "include"
-      });
+      // Use the register function from the auth context
+      await register(userData);
       
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || `Registration failed with status: ${response.status}`);
-      }
-      
-      const userResponse = await response.json();
-      console.log("Registration successful, redirecting:", userResponse);
-      
-      toast({
-        title: "Registration successful",
-        description: `Welcome, ${userResponse.username}!`,
-      });
-      
-      // Reload the page to get a fresh state
-      window.location.href = "/";
+      // The register function in useAuth already handles toast notifications
+      // and redirects, so we don't need to do it here
     } catch (error) {
       console.error("Registration error:", error);
-      toast({
-        title: "Registration failed",
-        description: error instanceof Error ? error.message : "Unknown error occurred",
-        variant: "destructive",
-      });
+      // Toast notifications are already handled in the register function
     } finally {
       setIsSubmitting(false);
     }
