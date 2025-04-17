@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Redirect } from "wouter";
+import { Redirect, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { insertUserSchema } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
@@ -38,6 +38,7 @@ const AuthPage = () => {
   const { t } = useTranslation();
   const [mode, setMode] = useState<FormMode>("login");
   const { user, loginMutation, registerMutation } = useAuth();
+  const [, setLocation] = useLocation();
   
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -67,9 +68,30 @@ const AuthPage = () => {
     registerMutation.mutate(userData);
   };
 
-  // Redirect if user is already logged in
+  // Handle redirection after successful authentication
+  useEffect(() => {
+    if (user) {
+      setLocation("/");
+    }
+  }, [user, setLocation]);
+
+  // Show special component if user is logged in but hasn't redirected yet
   if (user) {
-    return <Redirect to="/" />;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-card rounded-xl shadow-lg p-8 text-center space-y-6 border border-border">
+          <BrainCog className="h-16 w-16 text-primary mx-auto" />
+          <h1 className="text-2xl font-bold">{t("auth.loginSuccessful")}</h1>
+          <p>{t("auth.redirectingMessage")}</p>
+          <Button 
+            className="w-full" 
+            onClick={() => setLocation("/")}
+          >
+            {t("auth.goToHomepage")}
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
