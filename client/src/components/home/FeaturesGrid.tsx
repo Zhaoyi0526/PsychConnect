@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "wouter";
+import { Link } from "react-router-dom";
 import {
   BookOpen,
   HelpCircle,
@@ -87,11 +87,9 @@ const FeaturesGrid = () => {
               </p>
             </CardContent>
             <CardFooter className="p-0 bg-muted border-t">
-              <Link href={feature.linkHref} className="w-full">
-                <a className="inline-flex items-center px-6 py-4 text-primary hover:text-primary/80">
-                  {feature.linkText}
-                  <ChevronRight className="ml-1 h-4 w-4" />
-                </a>
+              <Link to={feature.linkHref} className="w-full inline-flex items-center px-6 py-4 text-primary hover:text-primary/80">
+                {feature.linkText}
+                <ChevronRight className="ml-1 h-4 w-4" />
               </Link>
             </CardFooter>
           </Card>

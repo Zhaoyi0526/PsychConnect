@@ -21,7 +21,7 @@ const JoinCTA = () => {
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="border-primary-foreground hover:bg-primary-foreground/10">
-            <Link href="/about/membership">
+            <Link to="/about/membership">
               {t("joinCTA.learnMoreButton")}
             </Link>
           </Button>

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link } from "react-router-dom";
 
 const HeroSection = () => {
   const { t } = useTranslation();
@@ -16,12 +16,12 @@ const HeroSection = () => {
         </p>
         <div className="flex flex-wrap gap-4">
           <Button asChild size="lg">
-            <Link href="/register">
+            <Link to="/register">
               {t("hero.joinButton")}
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/about">
+            <Link to="/about">
               {t("hero.learnMoreButton")}
             </Link>
           </Button>
