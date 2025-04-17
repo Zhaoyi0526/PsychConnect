@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import MainLayout from "./components/layout/MainLayout";
@@ -80,24 +80,21 @@ const UserProfileWrapper = () => {
 };
 import { useAuth } from "./context/MockAuthContext";
 
-import { useNavigate } from "react-router-dom";
-
 // Protected route wrapper
 const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC<any>, [x: string]: any }) => {
   try {
     const { isAuthenticated } = useAuth();
-    const navigate = useNavigate();
     
+    // Using a component-based navigation rather than imperative navigate
     if (!isAuthenticated) {
-      // Redirect to login if not authenticated
-      navigate("/login");
-      return null;
+      // This will render the redirect component instead of using the hook
+      return <Navigate to="/login" replace />;
     }
     
     return <Component {...rest} />;
   } catch (error) {
     console.error("Auth provider not available:", error);
-    return null;
+    return <Navigate to="/login" replace />;
   }
 };
 
