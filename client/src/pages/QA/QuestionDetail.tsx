@@ -5,7 +5,7 @@ import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/hooks/use-auth";
 import {
   ThumbsUp,
   ThumbsDown,
@@ -33,7 +33,8 @@ interface QuestionDetailProps {
 
 const QuestionDetail = ({ id }: QuestionDetailProps) => {
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
+  const { user } = useAuth();
+  const isAuthenticated = !!user;
   const { toast } = useToast();
   const [answerText, setAnswerText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

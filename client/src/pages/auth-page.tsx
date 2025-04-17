@@ -38,7 +38,7 @@ const registerSchema = insertUserSchema.extend({
 const AuthPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { user, login, register } = useAuth();
+  const { user, loginMutation, registerMutation } = useAuth();
   const [mode, setMode] = useState<FormMode>("login");
   const [isSubmitting, setIsSubmitting] = useState(false);
   
@@ -66,14 +66,14 @@ const AuthPage = () => {
       console.log("Login form submitted with:", data);
       setIsSubmitting(true);
       
-      // Use the login function from the auth context
-      await login(data.username, data.password);
+      // Use the login mutation from the auth context
+      loginMutation.mutate(data);
       
-      // The login function in useAuth already handles toast notifications
+      // The login mutation in useAuth already handles toast notifications
       // and redirects, so we don't need to do it here
     } catch (error) {
       console.error("Login error:", error);
-      // Toast notifications are already handled in the login function
+      // Toast notifications are already handled in the loginMutation
     } finally {
       setIsSubmitting(false);
     }
@@ -87,14 +87,14 @@ const AuthPage = () => {
       // Remove confirmPassword as it's not needed in the API call
       const { confirmPassword, ...userData } = data;
       
-      // Use the register function from the auth context
-      await register(userData);
+      // Use the register mutation from the auth context
+      registerMutation.mutate(userData);
       
-      // The register function in useAuth already handles toast notifications
+      // The register mutation in useAuth already handles toast notifications
       // and redirects, so we don't need to do it here
     } catch (error) {
       console.error("Registration error:", error);
-      // Toast notifications are already handled in the register function
+      // Toast notifications are already handled in the registerMutation
     } finally {
       setIsSubmitting(false);
     }

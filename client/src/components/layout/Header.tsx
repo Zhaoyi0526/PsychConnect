@@ -41,9 +41,19 @@ const Header = () => {
   } catch (error) {
     console.error("Translation context error:", error);
   }
-  // Use the new authentication system
-  const { user, logout } = useAuth();
-  const isAuthenticated = !!user;
+  // Use the new authentication system with fallback
+  let user = null;
+  let logoutMutation = { mutate: () => {} };
+  let isAuthenticated = false;
+  
+  try {
+    const auth = useAuth();
+    user = auth.user;
+    logoutMutation = auth.logoutMutation;
+    isAuthenticated = !!user;
+  } catch (error) {
+    console.error("Auth context error:", error);
+  }
   // Add error handling for theme context
   let theme = "light";
   let toggleTheme = () => {};
@@ -160,7 +170,7 @@ const Header = () => {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={() => {
-                      logout();
+                      logoutMutation.mutate();
                       // The logout function handles redirection
                     }} 
                     className="flex items-center"

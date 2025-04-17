@@ -15,7 +15,7 @@ function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T>
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup authentication
+  // Set up authentication
   setupAuth(app);
   
   /*

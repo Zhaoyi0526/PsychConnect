@@ -1,260 +1,121 @@
-import { createContext, ReactNode, useContext, useState, useEffect } from "react";
+import { createContext, ReactNode, useContext } from "react";
 import {
   useQuery,
   useMutation,
+  UseMutationResult,
 } from "@tanstack/react-query";
 import { InsertUser, User } from "@shared/schema";
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-// Define the shape of our auth context
-interface AuthContextType {
+type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
-  login: (username: string, password: string) => Promise<void>;
-  register: (userData: InsertUser) => Promise<void>;
-  logout: () => Promise<void>;
-}
+  loginMutation: UseMutationResult<User, Error, LoginData>;
+  logoutMutation: UseMutationResult<void, Error, void>;
+  registerMutation: UseMutationResult<User, Error, InsertUser>;
+};
 
-// Create the context with a default value
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  isLoading: false,
-  error: null,
-  login: async () => {},
-  register: async () => {},
-  logout: async () => {},
-});
+type LoginData = Pick<InsertUser, "username" | "password">;
 
-// Provider component that wraps your app and makes auth available to any child component
+export const AuthContext = createContext<AuthContextType | null>(null);
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-  const [error, setError] = useState<Error | null>(null);
-
-  // Query the current user
-  const { 
-    data: user, 
+  
+  const {
+    data: user,
+    error,
     isLoading,
-    refetch 
-  } = useQuery<User | null>({
+  } = useQuery<User | undefined, Error>({
     queryKey: ["/api/user"],
-    queryFn: async () => {
-      try {
-        const response = await fetch("/api/user", {
-          credentials: "include" // Important for cookies to be sent
-        });
-        
-        if (response.status === 401) {
-          return null;
-        }
-        
-        if (!response.ok) {
-          throw new Error(`Error ${response.status}: ${response.statusText}`);
-        }
-        
-        const userData = await response.json();
-        return userData;
-      } catch (err) {
-        console.error("Error fetching user:", err);
-        return null;
-      }
-    },
-    retry: false,
-    staleTime: 30 * 1000, // 30 seconds
+    queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
-  // Login function
-  const login = async (username: string, password: string) => {
-    try {
-      console.log("Attempting login with:", { username });
-      
-      // Use direct fetch to avoid any potential issues with queryClient
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-        credentials: "include"
-      });
-      
-      // Handle errors
-      if (!response.ok) {
-        let errorMessage;
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData?.message || `Login failed with status: ${response.status}`;
-        } catch (e) {
-          errorMessage = `Login failed with status: ${response.status}`;
-        }
-        console.error("Login error:", errorMessage);
-        throw new Error(errorMessage);
-      }
-      
-      // Read the response
-      let userData;
-      try {
-        userData = await response.json();
-        console.log("Login successful, redirecting:", userData);
-      } catch (e) {
-        console.error("Failed to parse user data:", e);
-        throw new Error("Failed to parse user data from response");
-      }
-      
-      // Ensure we have valid user data
-      if (!userData || !userData.id) {
-        throw new Error("Invalid user data received from server");
-      }
-      
-      // Update the cache
-      queryClient.setQueryData(["/api/user"], userData);
-      
-      // Trigger a refetch to ensure we have the latest user data
-      await refetch();
-      
+  const loginMutation = useMutation({
+    mutationFn: async (credentials: LoginData) => {
+      const res = await apiRequest("POST", "/api/login", credentials);
+      return await res.json();
+    },
+    onSuccess: (user: User) => {
+      queryClient.setQueryData(["/api/user"], user);
       toast({
         title: "Login successful",
-        description: `Welcome back, ${userData.username}!`,
+        description: `Welcome back, ${user.username}!`,
       });
-      
-      // Redirect to stored path or homepage after successful login
-      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
-      if (redirectPath) {
-        console.log("Redirecting to:", redirectPath);
-        sessionStorage.removeItem('redirectAfterLogin');
-        window.location.href = redirectPath;
-      } else {
-        console.log("Redirecting to homepage");
-        window.location.href = "/";
-      }
-      
-      return userData;
-    } catch (err) {
-      console.error("Error during login:", err);
-      setError(err instanceof Error ? err : new Error("Unknown error during login"));
+    },
+    onError: (error: Error) => {
       toast({
         title: "Login failed",
-        description: err instanceof Error ? err.message : "Unknown error occurred",
+        description: error.message,
         variant: "destructive",
       });
-      throw err;
-    }
-  };
+    },
+  });
 
-  // Register function
-  const register = async (userData: InsertUser) => {
-    try {
-      console.log("Attempting registration with:", userData.username);
-      
-      const response = await fetch("/api/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(userData),
-        credentials: "include"
-      });
-      
-      if (!response.ok) {
-        let errorMessage;
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData?.message || `Registration failed with status: ${response.status}`;
-        } catch (e) {
-          errorMessage = `Registration failed with status: ${response.status}`;
-        }
-        throw new Error(errorMessage);
-      }
-      
-      const userResponse = await response.json();
-      console.log("Registration successful, user data:", userResponse);
-      
-      // Update the cache
-      queryClient.setQueryData(["/api/user"], userResponse);
-      
-      // Trigger a refetch to ensure we have the latest user data
-      await refetch();
-      
+  const registerMutation = useMutation({
+    mutationFn: async (credentials: InsertUser) => {
+      const res = await apiRequest("POST", "/api/register", credentials);
+      return await res.json();
+    },
+    onSuccess: (user: User) => {
+      queryClient.setQueryData(["/api/user"], user);
       toast({
         title: "Registration successful",
-        description: `Welcome, ${userResponse.username}!`,
+        description: `Welcome, ${user.username}!`,
       });
-      
-      // Redirect to stored path or homepage after successful registration
-      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
-      if (redirectPath) {
-        console.log("Redirecting to:", redirectPath);
-        sessionStorage.removeItem('redirectAfterLogin');
-        window.location.href = redirectPath;
-      } else {
-        console.log("Redirecting to homepage");
-        window.location.href = "/";
-      }
-      
-      return userResponse;
-    } catch (err) {
-      console.error("Error during registration:", err);
-      setError(err instanceof Error ? err : new Error("Unknown error during registration"));
+    },
+    onError: (error: Error) => {
       toast({
         title: "Registration failed",
-        description: err instanceof Error ? err.message : "Unknown error",
+        description: error.message,
         variant: "destructive",
       });
-      throw err;
-    }
-  };
+    },
+  });
 
-  // Logout function
-  const logout = async () => {
-    try {
-      const response = await fetch("/api/logout", {
-        method: "POST",
-        credentials: "include"
-      });
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "Logout failed");
-      }
-      
-      // Clear the user from the cache
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/logout");
+    },
+    onSuccess: () => {
       queryClient.setQueryData(["/api/user"], null);
-      
+      queryClient.invalidateQueries();
       toast({
         title: "Logged out",
-        description: "You have been successfully logged out.",
+        description: "You have been successfully logged out",
       });
-      
-      // Redirect to home page
-      window.location.href = "/";
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("Unknown error during logout"));
+    },
+    onError: (error: Error) => {
       toast({
         title: "Logout failed",
-        description: err instanceof Error ? err.message : "Unknown error",
+        description: error.message,
         variant: "destructive",
       });
-      throw err;
-    }
-  };
+    },
+  });
 
-  // Expose the authentication context to children
   return (
-    <AuthContext.Provider value={{ 
-      user: user || null, 
-      isLoading, 
-      error, 
-      login, 
-      register, 
-      logout 
-    }}>
+    <AuthContext.Provider
+      value={{
+        user: user ?? null,
+        isLoading,
+        error,
+        loginMutation,
+        logoutMutation,
+        registerMutation,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
-// Hook for child components to get the auth object and re-render when it changes.
-export const useAuth = () => {
-  return useContext(AuthContext);
-};
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+}

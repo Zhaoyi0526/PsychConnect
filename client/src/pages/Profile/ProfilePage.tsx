@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 
 // Importing placeholder data (this would normally come from an API)
-import { useAuth } from "@/context/MockAuthContext";
+import { useAuth } from "@/hooks/use-auth";
 
 interface Community {
   id: number;

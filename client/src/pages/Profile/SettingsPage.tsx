@@ -5,7 +5,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/MockAuthContext";
+import { useAuth } from "@/hooks/use-auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -110,7 +110,7 @@ const SettingsPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logoutMutation } = useAuth();
   const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
 
   // Initialize the profile form with user data
@@ -253,7 +253,7 @@ const SettingsPage = () => {
       });
       
       // Log the user out and redirect to the home page
-      logout();
+      logoutMutation.mutate();
       setLocation("/");
     }, 500);
   };
