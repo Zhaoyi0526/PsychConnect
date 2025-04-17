@@ -126,7 +126,7 @@ const Header = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center space-x-2 pl-0">
-            <BrainCog className="h-6 w-6 text-primary" />
+            <img src="/images/mindelix-logo.png" alt="Mindelix Logo" className="h-8 w-auto" />
             <Link to="/" className="text-xl font-heading font-bold">
               <span className="hidden md:inline">{t("header.title")}</span>
               <span className="md:hidden">{t("header.shortTitle")}</span>

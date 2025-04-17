@@ -19,8 +19,8 @@ i18n
         translation: {
           locale: 'en-US',
           header: {
-            title: 'Psychology Exchange Platform',
-            shortTitle: 'PsychExchange',
+            title: 'Mindelix',
+            shortTitle: 'Mindelix',
             userMenu: {
               profile: 'Profile',
               settings: 'Settings',
@@ -52,8 +52,8 @@ i18n
             registering: 'Registering...',
             welcomeBack: 'Welcome Back',
             accountAccess: 'Enter your credentials to access your account',
-            welcomeToPlatform: 'Welcome to Psychology Exchange',
-            platformDescription: 'Join our community of psychology enthusiasts, researchers and practitioners',
+            welcomeToPlatform: 'Welcome to Mindelix',
+            platformDescription: 'Join our Mindelix community of psychology enthusiasts, researchers and practitioners',
             feature1Title: 'Journal Your Journey',
             feature1Description: 'Document your academic and professional growth',
             feature2Title: 'Community Discussions',
@@ -93,7 +93,7 @@ i18n
               privacy: 'Privacy Policy',
               terms: 'Terms of Service'
             },
-            copyright: 'Psychology Exchange Platform. All rights reserved.',
+            copyright: 'Mindelix. All rights reserved.',
             language: 'Language'
           },
           sidebar: {
@@ -166,7 +166,7 @@ i18n
             noResources: 'No resources found. Check back soon!'
           },
           joinCTA: {
-            title: 'Join Our Psychology Exchange Community',
+            title: 'Join Our Mindelix Community',
             description: 'Connect with psychology learners, researchers, and practitioners worldwide to share knowledge and enhance professional growth',
             registerButton: 'Register Now',
             learnMoreButton: 'Learn About Membership'
