@@ -16,8 +16,10 @@ import ArticleDetail from "./pages/Articles/ArticleDetail";
 import CreateArticle from "./pages/Articles/CreateArticle";
 import CommunityList from "./pages/Community/CommunityList";
 import CommunityDetail from "./pages/Community/CommunityDetail";
+import CreateCommunity from "./pages/Community/CreateCommunity";
 import ResourceList from "./pages/Resources/ResourceList";
 import ResourceDetail from "./pages/Resources/ResourceDetail";
+import CreateResource from "./pages/Resources/CreateResource";
 import UserProfile from "./pages/Profile/UserProfile";
 import { useParams } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -171,6 +173,11 @@ function App() {
             <CommunityList />
           </MainLayout>
         } />
+        <Route path="/communities/create" element={
+          <MainLayout>
+            <ProtectedRoute component={CreateCommunity} />
+          </MainLayout>
+        } />
         <Route path="/communities/:id" element={
           <MainLayout>
             <CommunityDetailWrapper />
@@ -181,6 +188,11 @@ function App() {
         <Route path="/resources" element={
           <MainLayout>
             <ResourceList />
+          </MainLayout>
+        } />
+        <Route path="/resources/add" element={
+          <MainLayout>
+            <ProtectedRoute component={CreateResource} />
           </MainLayout>
         } />
         <Route path="/resources/:id" element={
