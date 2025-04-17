@@ -125,11 +125,9 @@ const Header = () => {
       <div className="md:px-6 px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center space-x-2 pl-0">
-            <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-8 w-auto" />
-            <Link to="/" className="text-xl font-heading font-bold">
-              <span className="hidden md:inline">{t("header.title")}</span>
-              <span className="md:hidden">{t("header.shortTitle")}</span>
+          <div className="flex items-center pl-0">
+            <Link to="/">
+              <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-12 w-auto" />
             </Link>
           </div>
 
