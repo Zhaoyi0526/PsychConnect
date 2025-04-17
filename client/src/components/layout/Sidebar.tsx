@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import {
   Home,
@@ -20,7 +20,7 @@ interface SidebarLink {
 }
 
 const Sidebar = () => {
-  const location = useLocation();
+  const [location] = useLocation();
   // Add error handling for i18n
   let t = (key: string) => key;
   
@@ -52,8 +52,8 @@ const Sidebar = () => {
   ];
 
   const isActive = (path: string) => {
-    return location.pathname === path || 
-           (path !== "/" && location.pathname.startsWith(path));
+    return location === path || 
+           (path !== "/" && location.startsWith(path));
   };
 
   return (

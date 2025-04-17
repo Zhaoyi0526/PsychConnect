@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Switch, Route, useLocation, useRoute } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import MainLayout from "./components/layout/MainLayout";
@@ -22,57 +22,61 @@ import ResourceDetail from "./pages/Resources/ResourceDetail";
 import CreateResource from "./pages/Resources/CreateResource";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
-import { useParams } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 
 // Route parameter wrappers
 const JournalDetailWrapper = () => {
-  const { id } = useParams();
+  const [, params] = useRoute<{ id: string }>("/journals/:id");
+  const id = params?.id || "1";
   return (
     <ErrorBoundary>
-      <JournalDetail id={id || "1"} />
+      <JournalDetail id={id} />
     </ErrorBoundary>
   );
 };
 
 const QuestionDetailWrapper = () => {
-  const { id } = useParams();
+  const [, params] = useRoute<{ id: string }>("/qa/:id");
+  const id = params?.id || "1";
   return (
     <ErrorBoundary>
-      <QuestionDetail id={id || "1"} />
+      <QuestionDetail id={id} />
     </ErrorBoundary>
   );
 };
 
 const ArticleDetailWrapper = () => {
-  const { id } = useParams();
+  const [, params] = useRoute<{ id: string }>("/articles/:id");
+  const id = params?.id || "1";
   return (
     <ErrorBoundary>
-      <ArticleDetail id={id || "1"} />
+      <ArticleDetail id={id} />
     </ErrorBoundary>
   );
 };
 
 const CommunityDetailWrapper = () => {
-  const { id } = useParams();
+  const [, params] = useRoute<{ id: string }>("/communities/:id");
+  const id = params?.id || "1";
   return (
     <ErrorBoundary>
-      <CommunityDetail id={id || "1"} />
+      <CommunityDetail id={id} />
     </ErrorBoundary>
   );
 };
 
 const ResourceDetailWrapper = () => {
-  const { id } = useParams();
+  const [, params] = useRoute<{ id: string }>("/resources/:id");
+  const id = params?.id || "1";
   return (
     <ErrorBoundary>
-      <ResourceDetail id={id || "1"} />
+      <ResourceDetail id={id} />
     </ErrorBoundary>
   );
 };
 
 const UserProfileWrapper = () => {
-  // No need to use username param with our current implementation
+  const [, params] = useRoute<{ username: string }>("/profile/:username");
   return (
     <ErrorBoundary>
       <ProfilePage />
@@ -85,6 +89,7 @@ import { useAuth } from "./context/MockAuthContext";
 const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC<any>, [x: string]: any }) => {
   // Check for authentication directly from localStorage
   const isAuthenticated = !!localStorage.getItem('mockUser');
+  const [, setLocation] = useLocation();
   
   // Debug: Log the authentication state
   console.log("ProtectedRoute - Auth State:", { isAuthenticated });
@@ -95,130 +100,136 @@ const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC
   }
   
   // If not authenticated, redirect to login
-  return <Navigate to="/login" replace />;
+  // Using a side effect to redirect
+  setLocation("/login");
+  return null;
 };
 
 function App() {
   return (
     <>
-      <Routes>
+      <Switch>
         {/* Auth routes */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/login">
+          <Login />
+        </Route>
+        <Route path="/register">
+          <Register />
+        </Route>
         
         {/* Main routes with layout */}
-        <Route path="/" element={
+        <Route path="/">
           <MainLayout>
             <Home />
           </MainLayout>
-        } />
+        </Route>
         
         {/* Journal routes */}
-        <Route path="/journals" element={
+        <Route path="/journals">
           <MainLayout>
             <JournalList />
           </MainLayout>
-        } />
-        <Route path="/journals/create" element={
+        </Route>
+        <Route path="/journals/create">
           <MainLayout>
             <ProtectedRoute component={CreateJournal} />
           </MainLayout>
-        } />
-        <Route path="/journals/:id" element={
+        </Route>
+        <Route path="/journals/:id">
           <MainLayout>
             <JournalDetailWrapper />
           </MainLayout>
-        } />
+        </Route>
         
         {/* QA routes */}
-        <Route path="/qa" element={
+        <Route path="/qa">
           <MainLayout>
             <QuestionList />
           </MainLayout>
-        } />
-        <Route path="/qa/ask" element={
+        </Route>
+        <Route path="/qa/ask">
           <MainLayout>
             <ProtectedRoute component={AskQuestion} />
           </MainLayout>
-        } />
-        <Route path="/qa/:id" element={
+        </Route>
+        <Route path="/qa/:id">
           <MainLayout>
             <QuestionDetailWrapper />
           </MainLayout>
-        } />
+        </Route>
         
         {/* Article routes */}
-        <Route path="/articles" element={
+        <Route path="/articles">
           <MainLayout>
             <ArticleList />
           </MainLayout>
-        } />
-        <Route path="/articles/create" element={
+        </Route>
+        <Route path="/articles/create">
           <MainLayout>
             <ProtectedRoute component={CreateArticle} />
           </MainLayout>
-        } />
-        <Route path="/articles/:id" element={
+        </Route>
+        <Route path="/articles/:id">
           <MainLayout>
             <ArticleDetailWrapper />
           </MainLayout>
-        } />
+        </Route>
         
         {/* Community routes */}
-        <Route path="/communities" element={
+        <Route path="/communities">
           <MainLayout>
             <CommunityList />
           </MainLayout>
-        } />
-        <Route path="/communities/create" element={
+        </Route>
+        <Route path="/communities/create">
           <MainLayout>
             <ProtectedRoute component={CreateCommunity} />
           </MainLayout>
-        } />
-        <Route path="/communities/:id" element={
+        </Route>
+        <Route path="/communities/:id">
           <MainLayout>
             <CommunityDetailWrapper />
           </MainLayout>
-        } />
+        </Route>
         
         {/* Resource routes */}
-        <Route path="/resources" element={
+        <Route path="/resources">
           <MainLayout>
             <ResourceList />
           </MainLayout>
-        } />
-        <Route path="/resources/add" element={
+        </Route>
+        <Route path="/resources/add">
           <MainLayout>
             <ProtectedRoute component={CreateResource} />
           </MainLayout>
-        } />
-        <Route path="/resources/:id" element={
+        </Route>
+        <Route path="/resources/:id">
           <MainLayout>
             <ResourceDetailWrapper />
           </MainLayout>
-        } />
+        </Route>
         
         {/* Profile routes */}
-        <Route path="/profile/:username" element={
+        <Route path="/profile/:username">
           <MainLayout>
             <UserProfileWrapper />
           </MainLayout>
-        } />
+        </Route>
         
         {/* Settings route */}
-        <Route path="/settings" element={
+        <Route path="/settings">
           <MainLayout>
             <ProtectedRoute component={SettingsPage} />
           </MainLayout>
-        } />
+        </Route>
         
         {/* Fallback to 404 */}
-        <Route path="*" element={
+        <Route path="*">
           <MainLayout>
             <NotFound />
           </MainLayout>
-        } />
-      </Routes>
+        </Route>
+      </Switch>
       <Toaster />
     </>
   );
