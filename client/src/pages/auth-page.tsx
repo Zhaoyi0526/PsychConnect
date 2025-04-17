@@ -71,7 +71,15 @@ const AuthPage = () => {
   // Handle redirection after successful authentication
   useEffect(() => {
     if (user) {
-      setLocation("/");
+      // Check if there's a stored redirect path
+      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      if (redirectPath) {
+        sessionStorage.removeItem('redirectAfterLogin'); // Clear it after use
+        setLocation(redirectPath);
+      } else {
+        // Default to home page if no redirect path was stored
+        setLocation("/");
+      }
     }
   }, [user, setLocation]);
 
@@ -85,7 +93,15 @@ const AuthPage = () => {
           <p>{t("auth.redirectingMessage")}</p>
           <Button 
             className="w-full" 
-            onClick={() => setLocation("/")}
+            onClick={() => {
+              const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+              if (redirectPath) {
+                sessionStorage.removeItem('redirectAfterLogin');
+                setLocation(redirectPath);
+              } else {
+                setLocation("/");
+              }
+            }}
           >
             {t("auth.goToHomepage")}
           </Button>

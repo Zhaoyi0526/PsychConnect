@@ -24,7 +24,11 @@ export function ProtectedRoute({
   if (!user) {
     return (
       <Route path={path}>
-        <Redirect to="/auth" />
+        {() => {
+          // Store the current path for redirection after login
+          sessionStorage.setItem('redirectAfterLogin', path);
+          return <Redirect to="/auth" />;
+        }}
       </Route>
     );
   }
