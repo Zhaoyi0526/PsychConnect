@@ -5,6 +5,7 @@ import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { insertUserSchema } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -36,6 +37,7 @@ const registerSchema = insertUserSchema.extend({
 
 const AuthPage = () => {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [mode, setMode] = useState<FormMode>("login");
   const { user, login, register: registerUser } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,38 +62,92 @@ const AuthPage = () => {
   });
 
   const onLoginSubmit = async (data: z.infer<typeof loginSchema>) => {
+    const { toast } = useToast();
     try {
       console.log("Login form submitted with:", data);
       setIsSubmitting(true);
-      const loggedInUser = await login(data.username, data.password);
-      console.log("Login function completed, user:", loggedInUser);
       
-      // Manual redirect after successful login
-      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
-      setTimeout(() => {
-        if (redirectPath) {
-          sessionStorage.removeItem('redirectAfterLogin');
-          window.location.href = redirectPath;
-        } else {
-          window.location.href = "/";
-        }
-      }, 500);
+      // Use direct fetch for login to avoid any issues with the hook implementation
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ 
+          username: data.username, 
+          password: data.password 
+        }),
+        credentials: "include"
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Login failed with status: ${response.status}`);
+      }
+      
+      const userData = await response.json();
+      console.log("Login successful, redirecting:", userData);
+      
+      toast({
+        title: "Login successful",
+        description: `Welcome back, ${userData.username}!`,
+      });
+      
+      // Reload the page to get a fresh state
+      window.location.href = "/";
     } catch (error) {
       console.error("Login error:", error);
+      toast({
+        title: "Login failed",
+        description: error instanceof Error ? error.message : "Unknown error occurred",
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const onRegisterSubmit = async (data: z.infer<typeof registerSchema>) => {
+    const { toast } = useToast();
     try {
+      console.log("Register form submitted with:", data);
       setIsSubmitting(true);
+      
       // Remove confirmPassword as it's not needed in the API call
       const { confirmPassword, ...userData } = data;
-      await registerUser(userData);
-      // The register function handles redirects
+      
+      // Use direct fetch for registration to avoid any issues
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(userData),
+        credentials: "include"
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Registration failed with status: ${response.status}`);
+      }
+      
+      const userResponse = await response.json();
+      console.log("Registration successful, redirecting:", userResponse);
+      
+      toast({
+        title: "Registration successful",
+        description: `Welcome, ${userResponse.username}!`,
+      });
+      
+      // Reload the page to get a fresh state
+      window.location.href = "/";
     } catch (error) {
       console.error("Registration error:", error);
+      toast({
+        title: "Registration failed",
+        description: error instanceof Error ? error.message : "Unknown error occurred",
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
     }
