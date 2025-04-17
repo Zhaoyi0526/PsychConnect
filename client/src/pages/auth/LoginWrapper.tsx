@@ -37,24 +37,43 @@ const LoginWrapper = () => {
     },
   });
 
-  // Get auth context
-  const { login, isAuthenticated } = useAuth();
-  
-  // Redirect if user is already authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/');
-    }
-  }, [isAuthenticated, navigate]);
-  
-  // Handle form submission
+  // Handle form submission using a simpler approach with direct mock calls
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-      await login(values.username, values.password);
-      // Navigation will happen via the useEffect when isAuthenticated becomes true
+      // Mock login for development
+      if (values.username === "admin" && values.password === "password") {
+        // Set mock user in localStorage
+        const mockUser = {
+          id: 1,
+          username: "admin",
+          email: "admin@example.com",
+          fullName: "Admin User",
+          role: "admin"
+        };
+        
+        localStorage.setItem("mockUser", JSON.stringify(mockUser));
+        
+        toast({
+          title: "Login successful",
+          description: `Welcome back, ${mockUser.username}!`,
+        });
+        
+        // Navigate to home page
+        navigate("/");
+      } else {
+        toast({
+          title: "Login failed",
+          description: "Invalid username or password",
+          variant: "destructive",
+        });
+      }
     } catch (error) {
-      // Error handling is already done in the auth context
+      toast({
+        title: "Login error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
       console.error("Login error:", error);
     } finally {
       setIsSubmitting(false);

@@ -82,14 +82,14 @@ import { useAuth } from "./context/MockAuthContext";
 
 // Protected route wrapper
 const ProtectedRoute = ({ component: Component, ...rest }: { component: React.FC<any>, [x: string]: any }) => {
-  // Use the useAuth hook to get authentication state
-  const { isAuthenticated, user } = useAuth();
+  // Check for authentication directly from localStorage
+  const isAuthenticated = !!localStorage.getItem('mockUser');
   
   // Debug: Log the authentication state
-  console.log("ProtectedRoute - Auth State:", { isAuthenticated, user });
+  console.log("ProtectedRoute - Auth State:", { isAuthenticated });
   
   // If authenticated, show the protected component
-  if (isAuthenticated && user) {
+  if (isAuthenticated) {
     return <Component {...rest} />;
   }
   
