@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -10,7 +10,8 @@ import {
   ThumbsUp,
   MessageSquare,
   Plus,
-  ChevronRight
+  ChevronRight,
+  Trash
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -21,19 +22,41 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useAuth } from "@/hooks/use-auth";
+import { checkAuthentication } from "@/lib/auth-utils";
+import { queryClient } from "@/lib/queryClient";
 
 const JournalListWrapper = () => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
+  const [apiUser, setApiUser] = useState<any>(null);
   
-  // Safe auth handling with fallback
-  let user = null;
+  // Try auth context first
+  let contextUser = null;
   try {
     const auth = useAuth();
-    user = auth.user;
+    contextUser = auth.user;
   } catch (error) {
     console.error("Auth context error in JournalListWrapper:", error);
   }
+  
+  // Then try direct API auth if needed
+  useEffect(() => {
+    if (!contextUser) {
+      checkAuthentication()
+        .then(userData => {
+          if (userData) {
+            console.log("JournalList: Direct API auth successful:", userData);
+            setApiUser(userData);
+          }
+        })
+        .catch(err => {
+          console.error("JournalList: Auth check failed:", err);
+        });
+    }
+  }, [contextUser]);
+  
+  // Use whichever auth source worked
+  const user = contextUser || apiUser;
 
   interface Journal {
     id: number;
@@ -176,17 +199,48 @@ const JournalListWrapper = () => {
                           <Calendar className="mr-1 h-3 w-3" />
                           <span>{formatDate(journal.createdAt)}</span>
                         </div>
-                        <div className="flex items-center">
-                          <Eye className="mr-1 h-3 w-3" />
-                          <span>{journal.views}</span>
-                        </div>
-                        <div className="flex items-center">
-                          <ThumbsUp className="mr-1 h-3 w-3" />
-                          <span>{journal.likes}</span>
-                        </div>
-                        <div className="flex items-center">
-                          <MessageSquare className="mr-1 h-3 w-3" />
-                          <span>{journal.comments || 0}</span>
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center">
+                            <Eye className="mr-1 h-3 w-3" />
+                            <span>{journal.views}</span>
+                          </div>
+                          <div className="flex items-center">
+                            <ThumbsUp className="mr-1 h-3 w-3" />
+                            <span>{journal.likes}</span>
+                          </div>
+                          <div className="flex items-center">
+                            <MessageSquare className="mr-1 h-3 w-3" />
+                            <span>{journal.comments || 0}</span>
+                          </div>
+                          {user && user.id === journal.userId && (
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-6 w-6 text-destructive hover:text-destructive/80"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                if (confirm(t("journal.confirmDelete"))) {
+                                  fetch(`/api/journals/${journal.id}`, {
+                                    method: 'DELETE'
+                                  })
+                                  .then(res => {
+                                    if (res.ok) {
+                                      // Refresh journals list
+                                      queryClient.invalidateQueries({queryKey: ['/api/journals']});
+                                    } else {
+                                      throw new Error("Failed to delete journal");
+                                    }
+                                  })
+                                  .catch(err => {
+                                    console.error("Delete error:", err);
+                                    alert(t("errors.deleteFailed"));
+                                  });
+                                }
+                              }}
+                            >
+                              <Trash className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </CardFooter>
@@ -273,13 +327,42 @@ const JournalListWrapper = () => {
                           <Calendar className="mr-1 h-3 w-3" />
                           <span>{formatDate(journal.createdAt)}</span>
                         </div>
-                        <div className="flex items-center">
-                          <Eye className="mr-1 h-3 w-3" />
-                          <span>{journal.views}</span>
-                        </div>
-                        <div className="flex items-center">
-                          <ThumbsUp className="mr-1 h-3 w-3" />
-                          <span>{journal.likes}</span>
+                        <div className="flex items-center space-x-4">
+                          <div className="flex items-center">
+                            <Eye className="mr-1 h-3 w-3" />
+                            <span>{journal.views}</span>
+                          </div>
+                          <div className="flex items-center">
+                            <ThumbsUp className="mr-1 h-3 w-3" />
+                            <span>{journal.likes}</span>
+                          </div>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-6 w-6 text-destructive hover:text-destructive/80"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (confirm(t("journal.confirmDelete"))) {
+                                fetch(`/api/journals/${journal.id}`, {
+                                  method: 'DELETE'
+                                })
+                                .then(res => {
+                                  if (res.ok) {
+                                    // Refresh journals list
+                                    queryClient.invalidateQueries({queryKey: ['/api/journals']});
+                                  } else {
+                                    throw new Error("Failed to delete journal");
+                                  }
+                                })
+                                .catch(err => {
+                                  console.error("Delete error:", err);
+                                  alert(t("errors.deleteFailed"));
+                                });
+                              }
+                            }}
+                          >
+                            <Trash className="h-4 w-4" />
+                          </Button>
                         </div>
                       </div>
                     </CardFooter>

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,6 +13,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { checkAuthentication } from "@/lib/auth-utils";
 
 interface SidebarLink {
   path: string;
@@ -48,6 +50,33 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
       isAuthenticated = !!user;
     } catch (error) {
       console.error("Auth context error in Sidebar:", error);
+    }
+    
+    // Direct API check as last resort if still not authenticated
+    if (!isAuthenticated) {
+      const [apiUser, setApiUser] = useState<any>(null);
+      
+      useEffect(() => {
+        // Only make API call if we don't already have a user
+        fetch('/api/user')
+          .then(res => {
+            if (res.ok) return res.json();
+            throw new Error('Not authenticated');
+          })
+          .then(userData => {
+            console.log("Sidebar: Direct API auth successful:", userData);
+            setApiUser(userData);
+          })
+          .catch(err => {
+            console.log("Sidebar: Auth check failed:", err.message);
+          });
+      }, []);
+      
+      // Update auth status if API check succeeded
+      if (apiUser) {
+        user = apiUser;
+        isAuthenticated = true;
+      }
     }
   }
 
