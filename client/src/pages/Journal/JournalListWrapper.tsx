@@ -104,9 +104,7 @@ const JournalListWrapper = () => {
             </div>
           ) : journals && journals.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {journals
-                .filter((journal) => activeTab === "all")
-                .map((journal) => (
+              {journals.map((journal) => (
                   <Card key={journal.id} className="overflow-hidden hover:shadow-md transition-shadow">
                     <CardHeader className="pb-2">
                       <div className="flex justify-between">

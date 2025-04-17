@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { apiRequest } from "@/lib/queryClient";
 
 // Define form schema
 const formSchema = z.object({
@@ -28,20 +30,11 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-// Mock function to simulate creating a journal
-const mockCreateJournal = async (values: FormValues): Promise<{ id: number }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ id: Math.floor(Math.random() * 1000) + 1 });
-    }, 1000);
-  });
-};
-
 const CreateJournalWrapper = () => {
   const { t } = useTranslation();
   const [_, navigate] = useLocation();
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
 
   // Initialize form with default values
   const form = useForm<FormValues>({
@@ -54,33 +47,33 @@ const CreateJournalWrapper = () => {
     }
   });
 
-  // Handle form submission
-  const onSubmit = async (values: FormValues) => {
-    setIsSubmitting(true);
-    try {
-      const journal = await mockCreateJournal(values);
-      
+  // Set up mutation for creating a journal
+  const createJournalMutation = useMutation({
+    mutationFn: async (values: FormValues) => {
+      const res = await apiRequest("POST", "/api/journals", values);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/journals'] });
       toast({
         title: "Journal created",
         description: "Your journal has been successfully published.",
       });
-      
       // Redirect to the journals list
       navigate(`/journals`);
-    } catch (error) {
-      let message = "Failed to create journal. Please try again.";
-      if (error instanceof Error) {
-        message = error.message;
-      }
-      
+    },
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: message,
+        description: error.message || "Failed to create journal. Please try again.",
         variant: "destructive",
       });
-    } finally {
-      setIsSubmitting(false);
     }
+  });
+
+  // Handle form submission
+  const onSubmit = (values: FormValues) => {
+    createJournalMutation.mutate(values);
   };
 
   return (
@@ -148,7 +141,15 @@ const CreateJournalWrapper = () => {
                         value={field.value ? field.value.join(", ") : ""}
                         onChange={(e) => {
                           const value = e.target.value;
-                          field.onChange(value ? value.split(",").map(tag => tag.trim()).filter(Boolean) : []);
+                          // Don't immediately split the value on commas
+                          field.onChange(value ? value.split(/,\s*/).map(tag => tag.trim()).filter(Boolean) : []);
+                        }}
+                        onKeyDown={(e) => {
+                          // Allow commas to be entered
+                          if (e.key === ',') {
+                            // Let the comma be entered, then handle it in onChange
+                            return;
+                          }
                         }}
                       />
                     </FormControl>
@@ -200,8 +201,8 @@ const CreateJournalWrapper = () => {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? t("journal.newJournal.submitting") : t("journal.newJournal.submitButton")}
+                <Button type="submit" disabled={createJournalMutation.isPending}>
+                  {createJournalMutation.isPending ? t("journal.newJournal.submitting") : t("journal.newJournal.submitButton")}
                 </Button>
               </div>
             </form>
