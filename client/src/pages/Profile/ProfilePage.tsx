@@ -1,0 +1,460 @@
+import { useState, useEffect } from "react";
+import { useParams, Link } from "react-router-dom";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { useTranslation } from "react-i18next";
+import { 
+  Edit, 
+  Mail, 
+  Calendar, 
+  MapPin, 
+  Link as LinkIcon, 
+  BookOpen, 
+  MessageSquare, 
+  FileText,
+  Users,
+  Bookmark,
+  Settings,
+} from "lucide-react";
+
+// Importing placeholder data (this would normally come from an API)
+import { useAuth } from "@/context/MockAuthContext";
+
+interface Community {
+  id: number;
+  name: string;
+  description?: string;
+  memberCount: number;
+  imageUrl?: string;
+}
+
+interface Journal {
+  id: number;
+  title: string;
+  createdAt: string;
+  tags: string[];
+}
+
+interface Question {
+  id: number;
+  title: string;
+  createdAt: string;
+  answersCount: number;
+}
+
+interface Article {
+  id: number;
+  title: string;
+  createdAt: string;
+  readingTime: string;
+}
+
+// This would come from the API in a real application
+const mockCommunities: Community[] = [
+  {
+    id: 1,
+    name: "Cognitive Psychology",
+    description: "Exploring cognitive processes, perception, and memory",
+    memberCount: 1240,
+  },
+  {
+    id: 2,
+    name: "Mental Health Awareness",
+    description: "Supporting mental health education and awareness",
+    memberCount: 870,
+  },
+  {
+    id: 3,
+    name: "Psychotherapy Methods",
+    description: "Discussing different therapy approaches and techniques",
+    memberCount: 542,
+  },
+];
+
+const mockJournals: Journal[] = [
+  {
+    id: 1,
+    title: "Reflections on Cognitive Behavioral Therapy",
+    createdAt: "2023-10-12",
+    tags: ["CBT", "Reflection", "Therapy"],
+  },
+  {
+    id: 2,
+    title: "My Journey with Mindfulness Meditation",
+    createdAt: "2023-09-21",
+    tags: ["Mindfulness", "Meditation", "Well-being"],
+  },
+];
+
+const mockQuestions: Question[] = [
+  {
+    id: 1,
+    title: "What are the most effective approaches for anxiety disorders?",
+    createdAt: "2023-10-05",
+    answersCount: 8,
+  },
+  {
+    id: 2,
+    title: "How can I better understand my client's resistance to change?",
+    createdAt: "2023-09-18",
+    answersCount: 12,
+  },
+];
+
+const mockArticles: Article[] = [
+  {
+    id: 1,
+    title: "The Impact of Social Media on Mental Health",
+    createdAt: "2023-10-10",
+    readingTime: "8 min",
+  },
+  {
+    id: 2,
+    title: "Understanding the Psychology of Decision-Making",
+    createdAt: "2023-08-25",
+    readingTime: "12 min",
+  },
+];
+
+const ProfilePage = () => {
+  const { username } = useParams<{ username: string }>();
+  // Normally fetch user data from an API
+  const { user } = useAuth();
+  const { t } = useTranslation();
+  const [isOwnProfile, setIsOwnProfile] = useState(false);
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [journals, setJournals] = useState<Journal[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [articles, setArticles] = useState<Article[]>([]);
+
+  useEffect(() => {
+    // Check if viewing own profile by comparing the username in the URL to the logged-in user
+    if (user && user.username === username) {
+      setIsOwnProfile(true);
+    }
+
+    // In a real application, you would fetch this data from your API
+    // For now, we'll use mock data
+    setCommunities(mockCommunities);
+    setJournals(mockJournals);
+    setQuestions(mockQuestions);
+    setArticles(mockArticles);
+  }, [username, user]);
+
+  // Fallback if user data couldn't be loaded
+  if (!user) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>User Not Found</CardTitle>
+            <CardDescription>
+              The requested user profile could not be loaded.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button asChild>
+              <Link to="/">Go Home</Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Profile Sidebar */}
+        <div className="lg:col-span-1 space-y-6">
+          {/* Profile Card */}
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex flex-col items-center">
+                <Avatar className="h-24 w-24 mb-4">
+                  <AvatarImage src={user.avatar} />
+                  <AvatarFallback className="text-xl">
+                    {user.username?.charAt(0).toUpperCase() || "U"}
+                  </AvatarFallback>
+                </Avatar>
+                <h2 className="text-2xl font-bold">{user.fullName || user.username}</h2>
+                <p className="text-muted-foreground mb-2">@{user.username}</p>
+                
+                {/* Role Badge */}
+                <Badge variant="outline" className="mb-4">
+                  {user.role || "Member"}
+                </Badge>
+                
+                {/* Edit Profile Button - only shown if it's the user's own profile */}
+                {isOwnProfile && (
+                  <Button asChild variant="outline" className="w-full flex items-center gap-2">
+                    <Link to="/settings">
+                      <Edit className="h-4 w-4" />
+                      {t("profile.editProfile")}
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+            
+            <Separator />
+            
+            <CardContent className="pt-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                  <span>{user.email}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                  <span>Joined March 2023</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  <span>New York, USA</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <LinkIcon className="h-4 w-4 text-muted-foreground" />
+                  <a href="#" className="text-primary hover:underline">
+                    example.com/portfolio
+                  </a>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* Communities Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-5 w-5" />
+                {t("profile.communities")}
+              </CardTitle>
+              <CardDescription>
+                {t("profile.communitiesDescription")}
+              </CardDescription>
+            </CardHeader>
+            
+            <CardContent>
+              <div className="space-y-4">
+                {communities.map((community) => (
+                  <div key={community.id} className="flex items-start gap-3">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={community.imageUrl} />
+                      <AvatarFallback>
+                        {community.name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h4 className="font-medium">
+                        <Link to={`/communities/${community.id}`} className="hover:text-primary">
+                          {community.name}
+                        </Link>
+                      </h4>
+                      <p className="text-sm text-muted-foreground">
+                        {community.memberCount.toLocaleString()} members
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+            
+            <CardFooter>
+              <Button variant="outline" className="w-full" asChild>
+                <Link to="/communities">
+                  {t("profile.exploreCommunities")}
+                </Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+        
+        {/* Main Content */}
+        <div className="lg:col-span-2">
+          <Tabs defaultValue="contributions" className="w-full">
+            <TabsList className="grid grid-cols-4 mb-6">
+              <TabsTrigger value="contributions" className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                <span className="hidden sm:inline">{t("profile.contributions")}</span>
+              </TabsTrigger>
+              <TabsTrigger value="journals" className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4" />
+                <span className="hidden sm:inline">{t("profile.journals")}</span>
+              </TabsTrigger>
+              <TabsTrigger value="questions" className="flex items-center gap-2">
+                <MessageSquare className="h-4 w-4" />
+                <span className="hidden sm:inline">{t("profile.questions")}</span>
+              </TabsTrigger>
+              <TabsTrigger value="saved" className="flex items-center gap-2">
+                <Bookmark className="h-4 w-4" />
+                <span className="hidden sm:inline">{t("profile.saved")}</span>
+              </TabsTrigger>
+            </TabsList>
+            
+            {/* Contributions Tab */}
+            <TabsContent value="contributions" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t("profile.recentArticles")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {articles.length > 0 ? (
+                    <div className="space-y-4">
+                      {articles.map((article) => (
+                        <div key={article.id} className="flex justify-between items-start border-b pb-4 last:border-0 last:pb-0">
+                          <div>
+                            <h4 className="font-medium">
+                              <Link to={`/articles/${article.id}`} className="hover:text-primary">
+                                {article.title}
+                              </Link>
+                            </h4>
+                            <div className="flex gap-2 text-sm text-muted-foreground">
+                              <span>{new Date(article.createdAt).toLocaleDateString()}</span>
+                              <span>·</span>
+                              <span>{article.readingTime} read</span>
+                            </div>
+                          </div>
+                          <Button size="sm" variant="ghost" asChild>
+                            <Link to={`/articles/${article.id}`}>
+                              Read
+                            </Link>
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">{t("profile.noArticles")}</p>
+                  )}
+                </CardContent>
+                {isOwnProfile && (
+                  <CardFooter>
+                    <Button asChild>
+                      <Link to="/articles/create">
+                        {t("profile.writeArticle")}
+                      </Link>
+                    </Button>
+                  </CardFooter>
+                )}
+              </Card>
+            </TabsContent>
+            
+            {/* Journals Tab */}
+            <TabsContent value="journals" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t("profile.journals")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {journals.length > 0 ? (
+                    <div className="space-y-4">
+                      {journals.map((journal) => (
+                        <div key={journal.id} className="border-b pb-4 last:border-0 last:pb-0">
+                          <h4 className="font-medium">
+                            <Link to={`/journals/${journal.id}`} className="hover:text-primary">
+                              {journal.title}
+                            </Link>
+                          </h4>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="text-sm text-muted-foreground">
+                              {new Date(journal.createdAt).toLocaleDateString()}
+                            </span>
+                            <div className="flex gap-1">
+                              {journal.tags.map((tag, index) => (
+                                <Badge key={index} variant="secondary" className="text-xs">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">{t("profile.noJournals")}</p>
+                  )}
+                </CardContent>
+                {isOwnProfile && (
+                  <CardFooter>
+                    <Button asChild>
+                      <Link to="/journals/create">
+                        {t("profile.createJournal")}
+                      </Link>
+                    </Button>
+                  </CardFooter>
+                )}
+              </Card>
+            </TabsContent>
+            
+            {/* Questions Tab */}
+            <TabsContent value="questions" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t("profile.questions")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {questions.length > 0 ? (
+                    <div className="space-y-4">
+                      {questions.map((question) => (
+                        <div key={question.id} className="border-b pb-4 last:border-0 last:pb-0">
+                          <h4 className="font-medium">
+                            <Link to={`/qa/${question.id}`} className="hover:text-primary">
+                              {question.title}
+                            </Link>
+                          </h4>
+                          <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                            <span>{new Date(question.createdAt).toLocaleDateString()}</span>
+                            <span>·</span>
+                            <span>{question.answersCount} answers</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">{t("profile.noQuestions")}</p>
+                  )}
+                </CardContent>
+                {isOwnProfile && (
+                  <CardFooter>
+                    <Button asChild>
+                      <Link to="/qa/ask">
+                        {t("profile.askQuestion")}
+                      </Link>
+                    </Button>
+                  </CardFooter>
+                )}
+              </Card>
+            </TabsContent>
+            
+            {/* Saved Tab */}
+            <TabsContent value="saved" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t("profile.savedItems")}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground">
+                    {t("profile.noSavedItems")}
+                  </p>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProfilePage;

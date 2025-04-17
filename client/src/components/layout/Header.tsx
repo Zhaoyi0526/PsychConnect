@@ -42,17 +42,21 @@ const Header = () => {
     console.error("Translation context error:", error);
   }
   // Add error handling for auth context
-  let isAuthenticated = false;
-  let user = null;
-  let logout = () => {};
+  let isAuthenticated = !!localStorage.getItem('mockUser');
+  let user = isAuthenticated ? JSON.parse(localStorage.getItem('mockUser') || '{}') : null;
+  let logout = () => {
+    localStorage.removeItem('mockUser');
+    window.location.href = '/';
+  };
   
   try {
     const auth = useAuth();
-    isAuthenticated = auth.isAuthenticated;
-    user = auth.user;
-    logout = auth.logout;
+    // Prefer localStorage check for authentication state, but use context as fallback
+    isAuthenticated = isAuthenticated || auth.isAuthenticated;
+    user = user || auth.user;
+    logout = auth.logout || logout;
   } catch (error) {
-    console.error("Auth context error:", error);
+    // Silent error - using localStorage fallback
   }
   // Add error handling for theme context
   let theme = "light";

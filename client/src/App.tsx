@@ -20,7 +20,8 @@ import CreateCommunity from "./pages/Community/CreateCommunity";
 import ResourceList from "./pages/Resources/ResourceList";
 import ResourceDetail from "./pages/Resources/ResourceDetail";
 import CreateResource from "./pages/Resources/CreateResource";
-import UserProfile from "./pages/Profile/UserProfile";
+import ProfilePage from "./pages/Profile/ProfilePage";
+import SettingsPage from "./pages/Profile/SettingsPage";
 import { useParams } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 
@@ -74,7 +75,7 @@ const UserProfileWrapper = () => {
   const { username } = useParams();
   return (
     <ErrorBoundary>
-      <UserProfile username={username || ""} />
+      <ProfilePage />
     </ErrorBoundary>
   );
 };
@@ -201,6 +202,13 @@ function App() {
         <Route path="/profile/:username" element={
           <MainLayout>
             <UserProfileWrapper />
+          </MainLayout>
+        } />
+        
+        {/* Settings route */}
+        <Route path="/settings" element={
+          <MainLayout>
+            <ProtectedRoute component={SettingsPage} />
           </MainLayout>
         } />
         
