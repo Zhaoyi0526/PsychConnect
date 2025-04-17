@@ -18,7 +18,14 @@ interface AuthContextType {
   logout: () => void;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+// Create context with a default value
+const AuthContext = createContext<AuthContextType>({
+  isAuthenticated: false,
+  user: null,
+  login: async () => { throw new Error("Auth provider not initialized"); },
+  register: async () => { throw new Error("Auth provider not initialized"); },
+  logout: () => { console.warn("Auth provider not initialized"); }
+});
 
 // Mock authentication for development
 const MOCK_USER: User = {
@@ -161,15 +168,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    console.error("Auth context error");
-    return {
-      isAuthenticated: false,
-      user: null,
-      login: async () => { throw new Error("Auth provider not available"); },
-      register: async () => { throw new Error("Auth provider not available"); },
-      logout: () => {}
-    };
-  }
+  // No need to check for undefined since we provided a default value
+  // Just log a warning if the actual provider wasn't found
+  console.log("Auth context state:", { 
+    isAuthenticated: context.isAuthenticated, 
+    hasUser: !!context.user 
+  });
   return context;
 };

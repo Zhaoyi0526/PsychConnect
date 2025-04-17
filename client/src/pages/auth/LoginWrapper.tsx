@@ -122,6 +122,11 @@ const LoginWrapper = () => {
           </Form>
           
           <div className="mt-4 text-center text-sm">
+            <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md mb-3 text-left">
+              <p className="font-medium mb-1">Demo credentials:</p>
+              <p><strong>Username:</strong> admin</p>
+              <p><strong>Password:</strong> password</p>
+            </div>
             <Link to="/forgot-password" className="text-primary hover:underline">
               {t("login.forgotPassword")}
             </Link>
