@@ -73,10 +73,10 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 shadow-sm bg-card dark:bg-card border-b border-border">
-      <div className="container mx-auto px-4">
+      <div className="md:px-6 px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center space-x-1">
+          <div className="flex items-center space-x-2 pl-0">
             <BrainCog className="h-6 w-6 text-primary" />
             <Link to="/" className="text-xl font-heading font-bold">
               <span className="hidden md:inline">{t("header.title")}</span>
