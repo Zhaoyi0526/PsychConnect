@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,7 @@ import {
   LogOut,
   BrainCog
 } from "lucide-react";
+import { checkAuthentication, logoutUser } from "@/lib/auth-utils";
 
 interface NavLink {
   path: string;
@@ -41,19 +42,57 @@ const Header = () => {
   } catch (error) {
     console.error("Translation context error:", error);
   }
-  // Use the new authentication system with fallback
-  let user = null;
-  let logoutMutation = { mutate: () => {} };
-  let isAuthenticated = false;
+  // Using both direct API auth and context for more reliable auth
+  const [directUser, setDirectUser] = useState<any>(null);
+  
+  // First try to use the context
+  let contextUser = null;
+  let contextLogout = null;
   
   try {
     const auth = useAuth();
-    user = auth.user;
-    logoutMutation = auth.logoutMutation;
-    isAuthenticated = !!user;
+    contextUser = auth.user;
+    contextLogout = auth.logoutMutation;
   } catch (error) {
     console.error("Auth context error:", error);
   }
+  
+  // Check authentication on mount and when context changes
+  useEffect(() => {
+    if (!contextUser) {
+      // Only make API call if context doesn't have user
+      checkAuthentication()
+        .then(userData => {
+          if (userData) {
+            console.log("Header: Direct API auth successful:", userData);
+            setDirectUser(userData);
+          }
+        })
+        .catch(err => {
+          console.error("Header: Auth check failed:", err);
+        });
+    }
+  }, [contextUser]);
+  
+  // Determine final auth state
+  const user = contextUser || directUser;
+  const isAuthenticated = !!user;
+  
+  // Handle logout with fallback
+  const handleLogout = () => {
+    if (contextLogout) {
+      // If context is available, use its logout
+      contextLogout.mutate();
+    } else {
+      // Otherwise do a direct API logout
+      logoutUser()
+        .then(() => {
+          setDirectUser(null);
+          window.location.href = '/';
+        })
+        .catch(err => console.error("Logout failed:", err));
+    }
+  };
   // Add error handling for theme context
   let theme = "light";
   let toggleTheme = () => {};
@@ -169,10 +208,7 @@ const Header = () => {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
-                    onClick={() => {
-                      logoutMutation.mutate();
-                      // The logout function handles redirection
-                    }} 
+                    onClick={handleLogout} 
                     className="flex items-center"
                   >
                     <LogOut className="mr-2 h-4 w-4" />

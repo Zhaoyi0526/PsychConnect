@@ -1,6 +1,8 @@
 import { useAuth } from "@/hooks/use-auth";
+import { useState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
+import { checkAuthentication } from "./auth-utils";
 
 export function ProtectedRoute({
   path,
@@ -9,23 +11,43 @@ export function ProtectedRoute({
   path: string;
   component: () => React.JSX.Element;
 }) {
-  // Use the auth hook directly instead of inside useEffect
-  let auth;
+  const [isLoading, setIsLoading] = useState(true);
+  const [directUser, setDirectUser] = useState<any>(null);
+  
+  // Try to use the auth context first
+  let contextUser = null;
+  
   try {
-    auth = useAuth();
+    const auth = useAuth();
+    contextUser = auth.user;
   } catch (error) {
     console.error("Auth context error in ProtectedRoute:", error);
-    // If auth context is not available, show loading state
-    return (
-      <Route path={path}>
-        <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="h-8 w-8 animate-spin text-border" />
-        </div>
-      </Route>
-    );
   }
+  
+  // If context user is not available, check API directly
+  useEffect(() => {
+    if (!contextUser) {
+      setIsLoading(true);
+      
+      checkAuthentication()
+        .then(userData => {
+          if (userData) {
+            console.log("Direct API auth successful in ProtectedRoute", userData);
+            setDirectUser(userData);
+          }
+          setIsLoading(false);
+        })
+        .catch(err => {
+          console.error("Auth check failed in ProtectedRoute:", err);
+          setIsLoading(false);
+        });
+    } else {
+      setIsLoading(false);
+    }
+  }, [contextUser]);
 
-  const { user, isLoading } = auth;
+  // Final authenticated user is either from context or direct API
+  const user = contextUser || directUser;
 
   // Show loading spinner while checking auth
   if (isLoading) {

@@ -19,7 +19,12 @@ interface SidebarLink {
   icon: React.ReactNode;
 }
 
-const Sidebar = () => {
+interface SidebarProps {
+  isAuthenticated?: boolean;
+  user?: any;
+}
+
+const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser }: SidebarProps = {}) => {
   const [location] = useLocation();
   // Add error handling for i18n
   let t = (key: string) => key;
@@ -30,16 +35,20 @@ const Sidebar = () => {
   } catch (error) {
     console.error("Translation context error in Sidebar:", error);
   }
-  // Use the updated authentication system with fallback
-  let user = null;
-  let isAuthenticated = false;
   
-  try {
-    const auth = useAuth();
-    user = auth.user;
-    isAuthenticated = !!user;
-  } catch (error) {
-    console.error("Auth context error in Sidebar:", error);
+  // First try to use props passed from parent
+  let isAuthenticated = !!externalIsAuthenticated;
+  let user = externalUser;
+  
+  // If props not provided, fall back to context
+  if (!externalIsAuthenticated && !externalUser) {
+    try {
+      const auth = useAuth();
+      user = auth.user;
+      isAuthenticated = !!user;
+    } catch (error) {
+      console.error("Auth context error in Sidebar:", error);
+    }
   }
 
   const links: SidebarLink[] = [
