@@ -42,7 +42,7 @@ const Header = () => {
     console.error("Translation context error:", error);
   }
   // Use the new authentication system
-  const { user, logoutMutation } = useAuth();
+  const { user, logout } = useAuth();
   const isAuthenticated = !!user;
   // Add error handling for theme context
   let theme = "light";
@@ -160,9 +160,8 @@ const Header = () => {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={() => {
-                      logoutMutation.mutate();
-                      // Force a full page reload to ensure clean state
-                      setTimeout(() => window.location.href = "/", 100); 
+                      logout();
+                      // The logout function handles redirection
                     }} 
                     className="flex items-center"
                   >
