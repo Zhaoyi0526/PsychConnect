@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/MockAuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import LanguageSelector from "@/components/ui/language-selector";
 import { useTranslation } from "react-i18next";

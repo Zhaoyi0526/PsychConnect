@@ -72,7 +72,7 @@ const ResourceDetailWrapper = () => {
 };
 
 const UserProfileWrapper = () => {
-  const { username } = useParams();
+  // No need to use username param with our current implementation
   return (
     <ErrorBoundary>
       <ProfilePage />
