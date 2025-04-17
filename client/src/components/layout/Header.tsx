@@ -158,7 +158,14 @@ const Header = () => {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => logoutMutation.mutate()} className="flex items-center">
+                  <DropdownMenuItem 
+                    onClick={() => {
+                      logoutMutation.mutate();
+                      // Force a full page reload to ensure clean state
+                      setTimeout(() => window.location.href = "/", 100); 
+                    }} 
+                    className="flex items-center"
+                  >
                     <LogOut className="mr-2 h-4 w-4" />
                     {t("header.userMenu.logout")}
                   </DropdownMenuItem>

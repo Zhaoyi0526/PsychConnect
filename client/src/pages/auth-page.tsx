@@ -75,17 +75,22 @@ const AuthPage = () => {
       const redirectPath = sessionStorage.getItem('redirectAfterLogin');
       console.log("Auth page redirect check:", { redirectPath, user });
       
-      if (redirectPath) {
-        console.log("Redirecting to:", redirectPath);
-        sessionStorage.removeItem('redirectAfterLogin'); // Clear it after use
-        setLocation(redirectPath);
-      } else {
-        // Default to home page if no redirect path was stored
-        console.log("No redirect path, going to homepage");
-        setLocation("/");
-      }
+      // Use a small timeout to ensure all state updates are processed
+      setTimeout(() => {
+        if (redirectPath) {
+          console.log("Redirecting to:", redirectPath);
+          sessionStorage.removeItem('redirectAfterLogin'); // Clear it after use
+          
+          // Use direct window location for more reliable navigation
+          window.location.href = redirectPath;
+        } else {
+          // Default to home page if no redirect path was stored
+          console.log("No redirect path, going to homepage");
+          window.location.href = "/";
+        }
+      }, 300);
     }
-  }, [user, setLocation]);
+  }, [user]);
 
   // Show special component if user is logged in but hasn't redirected yet
   if (user) {
@@ -101,9 +106,10 @@ const AuthPage = () => {
               const redirectPath = sessionStorage.getItem('redirectAfterLogin');
               if (redirectPath) {
                 sessionStorage.removeItem('redirectAfterLogin');
-                setLocation(redirectPath);
+                // Use window.location for more reliable navigation
+                window.location.href = redirectPath;
               } else {
-                setLocation("/");
+                window.location.href = "/";
               }
             }}
           >
