@@ -201,7 +201,11 @@ const AuthPage = () => {
                       <FormItem>
                         <FormLabel>{t("auth.fullName")}</FormLabel>
                         <FormControl>
-                          <Input placeholder={t("auth.fullNamePlaceholder")} {...field} />
+                          <Input 
+                            placeholder={t("auth.fullNamePlaceholder")} 
+                            {...field} 
+                            value={field.value || ''} 
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

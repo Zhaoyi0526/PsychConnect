@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useAuth } from "@/context/MockAuthContext";
+import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/context/ThemeContext";
 import LanguageSelector from "@/components/ui/language-selector";
 import { useTranslation } from "react-i18next";
@@ -41,23 +41,9 @@ const Header = () => {
   } catch (error) {
     console.error("Translation context error:", error);
   }
-  // Add error handling for auth context
-  let isAuthenticated = !!localStorage.getItem('mockUser');
-  let user = isAuthenticated ? JSON.parse(localStorage.getItem('mockUser') || '{}') : null;
-  let logout = () => {
-    localStorage.removeItem('mockUser');
-    window.location.href = '/';
-  };
-  
-  try {
-    const auth = useAuth();
-    // Prefer localStorage check for authentication state, but use context as fallback
-    isAuthenticated = isAuthenticated || auth.isAuthenticated;
-    user = user || auth.user;
-    logout = auth.logout || logout;
-  } catch (error) {
-    // Silent error - using localStorage fallback
-  }
+  // Use the new authentication system
+  const { user, logoutMutation } = useAuth();
+  const isAuthenticated = !!user;
   // Add error handling for theme context
   let theme = "light";
   let toggleTheme = () => {};
@@ -153,7 +139,7 @@ const Header = () => {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="p-0 rounded-full" aria-label="User menu">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={user?.avatar} />
+                      <AvatarImage src={user?.avatar || undefined} />
                       <AvatarFallback>{user?.username?.charAt(0).toUpperCase() || "U"}</AvatarFallback>
                     </Avatar>
                   </Button>
@@ -172,7 +158,7 @@ const Header = () => {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout} className="flex items-center">
+                  <DropdownMenuItem onClick={() => logoutMutation.mutate()} className="flex items-center">
                     <LogOut className="mr-2 h-4 w-4" />
                     {t("header.userMenu.logout")}
                   </DropdownMenuItem>
@@ -181,10 +167,10 @@ const Header = () => {
             ) : (
               <div className="space-x-2 hidden sm:flex">
                 <Button asChild variant="ghost">
-                  <Link to="/login">{t("auth.login")}</Link>
+                  <Link to="/auth">{t("auth.login")}</Link>
                 </Button>
                 <Button asChild>
-                  <Link to="/register">{t("auth.register")}</Link>
+                  <Link to="/auth">{t("auth.register")}</Link>
                 </Button>
               </div>
             )}
@@ -226,10 +212,10 @@ const Header = () => {
             {!isAuthenticated && (
               <div className="pt-2 space-y-1">
                 <Button asChild variant="ghost" className="w-full justify-start">
-                  <Link to="/login">{t("auth.login")}</Link>
+                  <Link to="/auth">{t("auth.login")}</Link>
                 </Button>
                 <Button asChild className="w-full justify-start">
-                  <Link to="/register">{t("auth.register")}</Link>
+                  <Link to="/auth">{t("auth.register")}</Link>
                 </Button>
               </div>
             )}
