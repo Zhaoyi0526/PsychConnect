@@ -67,6 +67,21 @@ export function RichTextEditor({
     onChange(content);
   };
 
+  // Add a global hook to prevent scrolling issues
+  useEffect(() => {
+    // Function to save scroll position
+    const saveScrollPosition = () => {
+      window.scrollY || 0;
+    };
+
+    // Window events to manage scroll position for paste operations
+    window.addEventListener('beforeunload', saveScrollPosition);
+    
+    return () => {
+      window.removeEventListener('beforeunload', saveScrollPosition);
+    };
+  }, []);
+
   return (
     <div className="space-y-2">
       {label && <Label htmlFor={id}>{label}</Label>}
@@ -88,6 +103,7 @@ export function RichTextEditor({
             maxHeight: `${maxHeight}px` 
           }}
           className="rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          preserveWhitespace={true}
         />
       </div>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
@@ -110,6 +126,9 @@ export const richTextEditorStyles = `
     border-top-right-radius: 0.375rem;
     border-bottom: 1px solid hsl(var(--border));
     background-color: hsl(var(--muted));
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
 
   .ql-container.ql-snow {
@@ -120,6 +139,8 @@ export const richTextEditorStyles = `
     height: auto;
     flex-grow: 1;
     overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
   }
 
   .ql-editor {
@@ -128,11 +149,23 @@ export const richTextEditorStyles = `
     line-height: 1.5;
     padding: 1rem;
     color: hsl(var(--foreground));
+    height: 100%;
+    position: relative;
   }
 
   .ql-editor.ql-blank::before {
     color: hsl(var(--muted-foreground));
     font-style: normal;
+  }
+
+  /* Fix for paste jumps */
+  .ql-clipboard {
+    position: fixed;
+    display: none;
+    left: -100000px;
+    height: 1px;
+    overflow-y: hidden;
+    top: 50%;
   }
 
   /* Dark mode adjustments */

@@ -89,7 +89,10 @@ const CreateJournalWrapper = () => {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              form.handleSubmit(onSubmit)(e);
+            }} className="space-y-6">
               <FormField
                 control={form.control}
                 name="title"
@@ -144,7 +147,12 @@ const CreateJournalWrapper = () => {
                           const tags = value.split(/,\s*/).map(tag => tag.trim()).filter(Boolean);
                           field.onChange(tags);
                         }}
-                        // No onKeyDown handler - let native input behavior handle all key presses
+                        // Prevent form submission on enter
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormDescription>
