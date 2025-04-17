@@ -7,10 +7,10 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
 // Define form schema
 const formSchema = z.object({
@@ -121,10 +121,14 @@ const CreateJournalWrapper = () => {
                   <FormItem>
                     <FormLabel>{t("journal.newJournal.contentLabel")}</FormLabel>
                     <FormControl>
-                      <Textarea 
-                        placeholder={t("journal.newJournal.contentPlaceholder")} 
-                        className="min-h-[200px]"
-                        {...field} 
+                      <RichTextEditor
+                        id="journal-content"
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder={t("journal.newJournal.contentPlaceholder")}
+                        minHeight={300}
+                        error={form.formState.errors.content?.message}
+                        description="Use the formatting tools above to style your journal entry. You can add headings, lists, links, and more."
                       />
                     </FormControl>
                     <FormMessage />

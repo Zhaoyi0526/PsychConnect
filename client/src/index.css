@@ -11,3 +11,58 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* Rich Text Editor Styles */
+.quill {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+
+.ql-toolbar.ql-snow {
+  border-top-left-radius: 0.375rem;
+  border-top-right-radius: 0.375rem;
+  border-bottom: 1px solid hsl(var(--border));
+  background-color: hsl(var(--muted));
+}
+
+.ql-container.ql-snow {
+  border: none;
+  border-bottom-left-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+  background-color: hsl(var(--background));
+  height: auto;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.ql-editor {
+  min-height: 150px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  padding: 1rem;
+  color: hsl(var(--foreground));
+}
+
+.ql-editor.ql-blank::before {
+  color: hsl(var(--muted-foreground));
+  font-style: normal;
+}
+
+/* Dark mode adjustments */
+.dark .ql-toolbar.ql-snow {
+  border-color: hsl(var(--border));
+}
+
+.dark .ql-container.ql-snow,
+.dark .ql-editor {
+  color: hsl(var(--foreground));
+}
+
+.dark .ql-snow .ql-stroke {
+  stroke: hsl(var(--foreground));
+}
+
+.dark .ql-snow .ql-fill {
+  fill: hsl(var(--foreground));
+}
