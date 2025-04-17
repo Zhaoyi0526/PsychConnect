@@ -6,7 +6,11 @@ interface LanguageContextType {
   changeLanguage: (language: string) => void;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+// Create context with default values
+const LanguageContext = createContext<LanguageContextType>({
+  language: "en",
+  changeLanguage: () => console.warn("LanguageProvider not initialized")
+});
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const { i18n } = useTranslation();
@@ -37,8 +41,6 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error("useLanguage must be used within a LanguageProvider");
-  }
+  // No need to check for undefined since we provided default values
   return context;
 };

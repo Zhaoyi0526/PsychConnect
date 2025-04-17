@@ -8,7 +8,12 @@ interface ThemeContextType {
   setTheme: (theme: Theme) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+// Create context with default values
+const ThemeContext = createContext<ThemeContextType>({
+  theme: "light",
+  toggleTheme: () => console.warn("ThemeProvider not initialized"),
+  setTheme: () => console.warn("ThemeProvider not initialized")
+});
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setTheme] = useState<Theme>(
@@ -47,8 +52,6 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);
-  if (context === undefined) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
+  // Log state but don't throw error as we have default values
   return context;
 };
