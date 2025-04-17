@@ -62,7 +62,6 @@ const AuthPage = () => {
   });
 
   const onLoginSubmit = async (data: z.infer<typeof loginSchema>) => {
-    const { toast } = useToast();
     try {
       console.log("Login form submitted with:", data);
       setIsSubmitting(true);
@@ -108,7 +107,6 @@ const AuthPage = () => {
   };
 
   const onRegisterSubmit = async (data: z.infer<typeof registerSchema>) => {
-    const { toast } = useToast();
     try {
       console.log("Register form submitted with:", data);
       setIsSubmitting(true);
