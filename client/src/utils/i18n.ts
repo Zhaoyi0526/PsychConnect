@@ -67,7 +67,7 @@ i18n
             goToHomepage: 'Go to Homepage'
           },
           footer: {
-            title: 'Psychology Exchange Platform',
+            title: 'Mindelix',
             description: 'Connecting psychology students, researchers, and practitioners worldwide to share knowledge and promote professional growth.',
             contentTitle: 'CONTENT',
             communityTitle: 'COMMUNITY',
@@ -103,7 +103,7 @@ i18n
             loggedInAs: 'Logged in as'
           },
           hero: {
-            title: 'Welcome to Psychology Exchange Platform',
+            title: 'Welcome to Mindelix',
             subtitle: 'Record academic growth, share professional insights, and connect with a community of psychology enthusiasts',
             joinButton: 'Join Us',
             learnMoreButton: 'Learn More'
