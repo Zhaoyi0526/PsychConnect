@@ -224,15 +224,55 @@ export default function PsychTestDetail() {
         support: supportScore
       };
       
-      // Generate interpretation
+      // Generate interpretation with psychological insights and personalized advice
+      let insights = "";
+      let advice = "";
+      
+      // Add specific insights based on subscale scores
+      if (awarenessScore >= 70) {
+        insights += "You have excellent self-awareness of your stress triggers and responses. This psychological attunement allows you to recognize early signs of stress before they escalate. ";
+      } else if (awarenessScore < 40) {
+        insights += "You may benefit from developing greater awareness of your stress signals. Many people with lower stress awareness don't recognize physiological warning signs until stress has significantly accumulated. ";
+        advice += "• Practice regular body scanning throughout the day to identify tension or discomfort\n• Keep a stress journal to track patterns in your stress responses\n• Ask trusted friends to help identify when you appear stressed\n";
+      }
+      
+      if (copingScore >= 70) {
+        insights += "You utilize effective problem-solving strategies and maintain a flexible approach to challenges. This cognitive flexibility is a key psychological strength. ";
+      } else if (copingScore < 40) {
+        insights += "Your coping mechanisms may benefit from expansion and diversification. Psychological research indicates that having multiple coping strategies significantly improves resilience. ";
+        advice += "• Develop a toolkit of 5-7 different coping strategies for different situations\n• Learn to distinguish between emotion-focused and problem-focused coping\n• Practice cognitive reframing to view challenges from multiple perspectives\n";
+      }
+      
+      if (resilienceScore >= 70) {
+        insights += "You demonstrate strong psychological resilience and adaptability, allowing you to bounce back effectively from setbacks. This trait is associated with long-term psychological well-being. ";
+      } else if (resilienceScore < 40) {
+        insights += "Building resilience could significantly enhance your stress management. Psychological studies show resilience is a learnable skill rather than a fixed trait. ";
+        advice += "• Focus on developing a growth mindset to approach challenges as opportunities\n• Practice self-compassion when facing setbacks\n• Build your identity around core values rather than external accomplishments\n";
+      }
+      
+      if (relaxationScore >= 70) {
+        insights += "You effectively implement relaxation techniques, which research shows provides physiological benefits through parasympathetic nervous system activation. ";
+      } else if (relaxationScore < 40) {
+        insights += "Your relaxation practices could be enhanced. Regular relaxation activates the parasympathetic nervous system, countering stress hormones and improving psychological balance. ";
+        advice += "• Incorporate brief mindfulness practices throughout your day\n• Experiment with different relaxation techniques to find what works best for you\n• Schedule regular relaxation time as non-negotiable self-care\n";
+      }
+      
+      if (supportScore >= 70) {
+        insights += "You maintain strong social connections and effectively seek support, which psychological research consistently links to better mental health outcomes and longevity. ";
+      } else if (supportScore < 40) {
+        insights += "Strengthening your social support network could significantly improve your stress resilience. Social connection is one of the strongest predictors of psychological well-being. ";
+        advice += "• Identify 2-3 people you trust and practice being more vulnerable about your needs\n• Join groups focused on common interests to develop new connections\n• Set boundaries with relationships that increase rather than decrease stress\n";
+      }
+      
+      // Add personalized conclusion and overall advice based on overall score
       if (overallScore >= 80) {
-        interpretationSummary = "Your stress management skills are excellent. You demonstrate strong awareness of your stress triggers, effective coping mechanisms, high resilience, good relaxation practices, and a solid support system. Continue maintaining these beneficial habits.";
+        interpretationSummary = `## Overall Assessment\nYour stress management skills are excellent (${overallScore}/100). Psychologically, this suggests you possess an integrated and adaptive approach to handling life's challenges.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Strengths\nYou likely approach challenges with a combination of pragmatism and emotional intelligence. Your ability to manage stress effectively means you can maintain peak cognitive performance even during difficult situations, making better decisions and preserving emotional bandwidth for meaningful activities.\n\n## Recommendations\nContinue your current practices while exploring how you might mentor others who struggle with stress management. Consider deepening your practice through advanced mindfulness techniques or engaging with challenging situations that further build your resilience.`;
       } else if (overallScore >= 60) {
-        interpretationSummary = "Your stress management skills are good. You have developed effective strategies in most areas, but there may be room for improvement in specific dimensions. Consider strengthening the areas where you scored lower.";
+        interpretationSummary = `## Overall Assessment\nYour stress management skills are good (${overallScore}/100). Psychologically, this indicates you have developed effective strategies in most areas but have opportunities for further growth.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Tendencies\nYou likely handle most everyday stressors effectively but might find your systems breaking down during periods of intense or prolonged stress. This pattern is common and suggests room for developing deeper psychological resources for challenging times.\n\n## Recommendations\n${advice}\nFocus on strengthening your lower-scoring areas while maintaining your existing strengths. Regular practice of stress management techniques will eventually internalize them as automatic responses.`;
       } else if (overallScore >= 40) {
-        interpretationSummary = "Your stress management skills are moderate. While you have some effective strategies, there are several areas that would benefit from further development. Consider learning new coping mechanisms and stress reduction techniques.";
+        interpretationSummary = `## Overall Assessment\nYour stress management skills are moderate (${overallScore}/100). Psychologically, this suggests you have some effective strategies but experience inconsistent results.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Tendencies\nYou likely find certain types of stressors manageable while others quickly overwhelm your coping mechanisms. This selectivity in stress management is common and often relates to early experiences with certain types of challenges.\n\n## Recommendations\n${advice}\nConsider working with a therapist or coach to develop a comprehensive stress management plan tailored to your specific psychological profile and life circumstances.`;
       } else {
-        interpretationSummary = "You may be struggling with stress management. Your results suggest opportunities for significant improvement across multiple dimensions. Consider consulting with a mental health professional to develop a personalized stress management plan.";
+        interpretationSummary = `## Overall Assessment\nYou may be struggling with stress management (${overallScore}/100). Psychologically, this suggests an opportunity for significant growth in developing more effective coping mechanisms.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Tendencies\nYou likely experience stress as overwhelming and may feel that your reactions are outside your control. This experience is common and often relates to both biological sensitivity to stress and learned stress responses that can be modified with appropriate support.\n\n## Recommendations\n${advice}\nConsider consulting with a mental health professional who can provide personalized guidance. Many effective therapeutic approaches exist for developing better stress management skills, including cognitive-behavioral therapy, mindfulness-based stress reduction, and acceptance and commitment therapy.`;
       }
     } 
     else if (test.title.includes("Emotional Intelligence")) {
@@ -264,15 +304,55 @@ export default function PsychTestDetail() {
         socialSkills: socialSkillsScore
       };
       
-      // Generate interpretation
+      // Generate interpretation with psychological insights and personalized advice
+      let insights = "";
+      let advice = "";
+      
+      // Add specific insights based on subscale scores
+      if (selfAwarenessScore >= 70) {
+        insights += "You have excellent emotional self-awareness, allowing you to accurately identify and understand your emotional responses. This psychological attunement is a foundational aspect of emotional intelligence. ";
+      } else if (selfAwarenessScore < 40) {
+        insights += "Developing greater emotional self-awareness could enhance your overall emotional intelligence. Psychological research shows that recognizing subtle emotions is a skill that can be systematically cultivated. ";
+        advice += "• Practice daily emotion labeling exercises to expand your emotional vocabulary\n• Set regular check-in times to assess your current emotional state\n• Ask for feedback from trusted others about your emotional expressions\n";
+      }
+      
+      if (selfRegulationScore >= 70) {
+        insights += "You demonstrate strong emotional regulation, allowing you to manage difficult emotions effectively. This psychological skill is linked to better stress management and mental health outcomes. ";
+      } else if (selfRegulationScore < 40) {
+        insights += "Strengthening your emotional regulation strategies could significantly enhance your wellbeing. Psychological studies show that emotion regulation is a trainable skill with wide-ranging benefits. ";
+        advice += "• Learn and practice the skill of cognitive reappraisal (reframing situations)\n• Develop a toolkit of healthy coping strategies for different emotional states\n• Practice mindful observation of emotions without immediate reaction\n";
+      }
+      
+      if (motivationScore >= 70) {
+        insights += "You display high intrinsic motivation, which psychological research links to greater persistence, creativity, and satisfaction. This internal drive helps you maintain focus despite obstacles. ";
+      } else if (motivationScore < 40) {
+        insights += "Developing stronger intrinsic motivation could enhance your goal achievement. Psychological research indicates that connecting activities to personal values significantly improves sustained motivation. ";
+        advice += "• Align your goals with your core personal values\n• Break large tasks into smaller, more immediately rewarding steps\n• Create systems for regular progress tracking and celebration\n";
+      }
+      
+      if (empathyScore >= 70) {
+        insights += "You show strong empathic understanding of others' emotions and perspectives. This psychological capacity for perspective-taking is associated with stronger relationships and leadership effectiveness. ";
+      } else if (empathyScore < 40) {
+        insights += "Developing greater empathy could enhance your interpersonal effectiveness. Psychological research shows that empathic skills can be systematically developed through deliberate practice. ";
+        advice += "• Practice active listening without preparing your response\n• Regularly ask about others' perspectives and experiences\n• Read fiction, which has been shown to increase empathy\n";
+      }
+      
+      if (socialSkillsScore >= 70) {
+        insights += "You possess advanced social skills that allow you to navigate relationships effectively. This psychological competence helps you build connections, resolve conflicts, and influence others positively. ";
+      } else if (socialSkillsScore < 40) {
+        insights += "Enhancing your social skills could improve your relationship quality and professional effectiveness. Psychological research confirms that social competence can be developed at any age through practice. ";
+        advice += "• Learn and practice assertive communication techniques\n• Develop your conflict resolution strategies\n• Seek opportunities for structured social interactions in areas of interest\n";
+      }
+      
+      // Add personalized conclusion and overall advice based on overall score
       if (overallScore >= 80) {
-        interpretationSummary = "Your emotional intelligence is very high. You demonstrate excellent self-awareness, emotional regulation, motivation, empathy, and social skills. These strengths contribute positively to your personal and professional relationships.";
+        interpretationSummary = `## Overall Assessment\nYour emotional intelligence is very high (${overallScore}/100). Psychologically, this suggests you have exceptional awareness and management of both your own emotions and your interactions with others.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Strengths\nYou likely navigate complex social situations with ease and maintain healthy relationships. Your high EQ suggests you make emotionally-informed decisions, effectively manage stress, and create positive emotional environments for yourself and others. These abilities correlate strongly with leadership effectiveness, relationship satisfaction, and overall wellbeing.\n\n## Recommendations\nConsider mentoring others in emotional intelligence skills or exploring advanced applications such as emotional intelligence in leadership or conflict resolution. Your emotional competence is a valuable asset that can be leveraged across personal and professional domains.`;
       } else if (overallScore >= 60) {
-        interpretationSummary = "Your emotional intelligence is good. You have well-developed emotional skills in most areas, with some opportunities for growth. Focus on strengthening the specific dimensions where you scored lower.";
+        interpretationSummary = `## Overall Assessment\nYour emotional intelligence is good (${overallScore}/100). Psychologically, this indicates well-developed emotional skills with some specific areas for potential growth.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Tendencies\nYou likely navigate most emotional situations effectively but may encounter challenges in specific contexts or with particular emotional patterns. Your profile suggests good general awareness with opportunity for developing more nuanced emotional responses in certain areas.\n\n## Recommendations\n${advice}\nFocus on developing your lower-scoring dimensions while leveraging your emotional strengths. Regular reflection on emotional experiences will help you refine your emotional intelligence over time.`;
       } else if (overallScore >= 40) {
-        interpretationSummary = "Your emotional intelligence is moderate. While you have some emotional strengths, several areas would benefit from further development. Consider practices that enhance your emotional awareness and interpersonal effectiveness.";
+        interpretationSummary = `## Overall Assessment\nYour emotional intelligence is moderate (${overallScore}/100). Psychologically, this suggests you have some effective emotional skills but would benefit from more systematic development.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Tendencies\nYou may experience inconsistency in your emotional responses, handling some situations well while struggling with others. This pattern often indicates untapped potential for developing more effective emotional strategies.\n\n## Recommendations\n${advice}\nConsider reading books on emotional intelligence or taking structured courses to develop these skills. Consistent practice will gradually internalize these abilities into your natural behavioral repertoire.`;
       } else {
-        interpretationSummary = "You may have opportunities to significantly develop your emotional intelligence. Consider working with a coach or counselor to enhance your emotional skills across all dimensions.";
+        interpretationSummary = `## Overall Assessment\nYou have significant opportunities to develop your emotional intelligence (${overallScore}/100). From a psychological perspective, this suggests your emotional patterns may benefit from more conscious awareness and deliberate management.\n\n## Key Psychological Insights\n${insights}\n\n## Personal Tendencies\nYou may sometimes feel overwhelmed by emotions or find interpersonal situations challenging to navigate. This experience is common and often stems from not having been taught explicit emotional skills during formative years.\n\n## Recommendations\n${advice}\nConsider working with a therapist, coach, or counselor who specializes in emotional intelligence development. Structured approaches like Dialectical Behavior Therapy (DBT) offer specific skills training that can significantly enhance emotional awareness and regulation.`;
       }
     }
     else if (test.title.includes("Big Five")) {
@@ -324,11 +404,85 @@ export default function PsychTestDetail() {
           lowTraits.map(t => capitalizeFirst(t.name)).join(", ") + ". ";
       }
       
-      interpretationSummary = `Your Big Five personality profile reveals your unique psychological traits. ${traitDescription}
+      // Detailed interpretation of each trait
+      let traitInsights = "";
+      let careerSuggestions = "";
+      let relationshipInsights = "";
       
-High Openness suggests you're creative and open to new experiences. High Conscientiousness indicates you're organized and responsible. High Extraversion shows you're sociable and energetic. High Agreeableness means you're cooperative and compassionate. Lower Neuroticism suggests emotional stability.
+      // Openness insights
+      if (openness >= 70) {
+        traitInsights += "**High Openness**: You have a rich imagination, appreciate art and beauty, and are intellectually curious. You're likely creative and enjoy exploring new ideas and experiences. Psychological research connects high openness to cognitive flexibility and divergent thinking.\n\n";
+        careerSuggestions += "• Creative fields (arts, writing, design)\n• Research and innovation\n• Entrepreneurship\n";
+        relationshipInsights += "In relationships, your intellectual curiosity and willingness to explore new experiences can create exciting dynamics, though you may become restless with excessive routine.\n\n";
+      } else if (openness <= 30) {
+        traitInsights += "**Low Openness**: You tend to be practical, conventional, and prefer familiar routines to new experiences. You likely appreciate tradition and concrete thinking over abstract concepts. Psychological research suggests lower openness correlates with preferences for structure and predictability.\n\n";
+        careerSuggestions += "• Operations and logistics\n• Finance and accounting\n• Technical implementation roles\n";
+        relationshipInsights += "In relationships, your practical orientation and consistency provide reliability and stability, though you may resist changes that partners suggest.\n\n";
+      }
+      
+      // Conscientiousness insights
+      if (conscientiousness >= 70) {
+        traitInsights += "**High Conscientiousness**: You are organized, disciplined, and achievement-oriented. You set high standards for yourself and follow through on commitments. Psychological research links high conscientiousness to career success and health-promoting behaviors.\n\n";
+        careerSuggestions += "• Management and administration\n• Project management\n• Healthcare professions\n";
+        relationshipInsights += "In relationships, your reliability and organizational skills create stability, though you may sometimes come across as inflexible or overly focused on tasks.\n\n";
+      } else if (conscientiousness <= 30) {
+        traitInsights += "**Low Conscientiousness**: You tend to be spontaneous, flexible, and resistant to rigid schedules. You may prioritize enjoyment in the moment over long-term planning. Psychological research suggests lower conscientiousness is associated with greater creativity but more challenge with routine tasks.\n\n";
+        careerSuggestions += "• Creative arts\n• Flexible, independent roles\n• Crisis response positions\n";
+        relationshipInsights += "In relationships, your spontaneity can bring enjoyment and surprise, though partners may sometimes wish for more reliability with shared responsibilities.\n\n";
+      }
+      
+      // Extraversion insights
+      if (extraversion >= 70) {
+        traitInsights += "**High Extraversion**: You gain energy from social interactions and likely have a wide circle of friends. You're typically assertive, enthusiastic, and enjoy being the center of attention. Psychological research connects high extraversion to positive emotions and reward sensitivity.\n\n";
+        careerSuggestions += "• Sales and marketing\n• Leadership positions\n• Public relations\n";
+        relationshipInsights += "In relationships, you bring energy and social connections, though you may sometimes overwhelm more introverted partners with your desire for activity and engagement.\n\n";
+      } else if (extraversion <= 30) {
+        traitInsights += "**Low Extraversion (Introversion)**: You recharge through solitude and prefer deep one-on-one conversations to large group interactions. You're likely thoughtful and reflective before speaking. Psychological research suggests introverts often have rich inner experiences and process information deeply.\n\n";
+        careerSuggestions += "• Research positions\n• Technical specialties\n• Independent consulting\n";
+        relationshipInsights += "In relationships, you offer depth of thought and meaningful connections, though you may need to clearly communicate your needs for alone time to partners.\n\n";
+      }
+      
+      // Agreeableness insights
+      if (agreeableness >= 70) {
+        traitInsights += "**High Agreeableness**: You are compassionate, cooperative, and prioritize social harmony. You genuinely care about others' wellbeing and try to avoid conflict. Psychological research links high agreeableness to stronger relationships and prosocial behaviors.\n\n";
+        careerSuggestions += "• Counseling and therapy\n• Human resources\n• Teaching and education\n";
+        relationshipInsights += "In relationships, your empathy and desire for harmony create emotional safety, though you may sometimes neglect your own needs to maintain peace.\n\n";
+      } else if (agreeableness <= 30) {
+        traitInsights += "**Low Agreeableness**: You tend to be straightforward, competitive, and skeptical of others' motives. You prioritize truth over tact and may enjoy debate and negotiation. Psychological research suggests lower agreeableness can be advantageous in certain leadership and competitive contexts.\n\n";
+        careerSuggestions += "• Entrepreneurship\n• Legal professions\n• Financial analysis\n";
+        relationshipInsights += "In relationships, your honesty and directness prevent misunderstandings, though partners may sometimes wish for more diplomatic communication.\n\n";
+      }
+      
+      // Neuroticism insights
+      if (neuroticism >= 70) {
+        traitInsights += "**High Neuroticism**: You experience emotions deeply and are likely quite sensitive to stress and negative feedback. You may notice potential problems before others do. Psychological research connects higher neuroticism with artistic creativity and empathic awareness.\n\n";
+        careerSuggestions += "• Creative arts\n• Fields requiring attention to detail\n• Prevention-focused roles\n";
+        relationshipInsights += "In relationships, your emotional depth allows for authentic expression, though you may need to develop strategies to manage anxiety during conflicts.\n\n";
+      } else if (neuroticism <= 30) {
+        traitInsights += "**Low Neuroticism**: You tend to be emotionally stable, calm under pressure, and resilient in the face of setbacks. You likely recover quickly from negative experiences. Psychological research suggests lower neuroticism correlates with stress resistance and leadership effectiveness.\n\n";
+        careerSuggestions += "• Crisis management\n• Leadership positions\n• High-stress environments\n";
+        relationshipInsights += "In relationships, your emotional stability provides a steady foundation, though you may sometimes need to recognize when partners need emotional support even when you wouldn't.\n\n";
+      }
+      
+      // Life domains where personality impacts
+      interpretationSummary = `## Your Unique Personality Profile
 
-These traits influence your work style, relationships, and overall approach to life. Understanding them can help you leverage strengths and navigate challenges more effectively.`;
+${traitDescription}
+
+## Detailed Trait Analysis
+${traitInsights}
+
+## Career Compatibility
+Your personality traits suggest potential compatibility with these career paths:
+${careerSuggestions}
+
+## Relationship Dynamics
+${relationshipInsights}
+
+## Development Opportunities
+Remember that personality traits exist on a spectrum and can be adjusted through conscious effort. While traits have biological foundations, you can strategically develop behaviors that balance your natural tendencies. For example, highly agreeable people can practice assertiveness in specific contexts, and those high in neuroticism can develop emotional regulation strategies.
+
+Understanding your personality can help you make more informed decisions about work environments, relationship patterns, and personal growth opportunities that align with your natural tendencies while strategically developing complementary skills.`;
     }
     else {
       // Default simple completion score for other tests
