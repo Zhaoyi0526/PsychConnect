@@ -18,7 +18,14 @@ import {
   Resource, InsertResource,
   Comment, InsertComment,
   UserInteraction, InsertUserInteraction,
-  users, journals, questions, answers, articles, communities, resources, comments, userInteractions
+  PsychTest, InsertPsychTest,
+  PsychTestQuestion, InsertPsychTestQuestion,
+  PsychTestOption, InsertPsychTestOption,
+  PsychTestScale, InsertPsychTestScale,
+  PsychTestScaleRange, InsertPsychTestScaleRange,
+  PsychTestResult, InsertPsychTestResult,
+  users, journals, questions, answers, articles, communities, resources, comments, userInteractions,
+  psychTests, psychTestQuestions, psychTestOptions, psychTestScales, psychTestScaleRanges, psychTestResults
 } from "@shared/schema";
 
 export interface IStorage {
@@ -89,6 +96,45 @@ export interface IStorage {
   createOrToggleInteraction(interaction: InsertUserInteraction): Promise<UserInteraction | undefined>;
   deleteInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<boolean>;
   checkUserInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<boolean>;
+  
+  // Psychology Test operations
+  getPsychTests(limit?: number, offset?: number): Promise<PsychTest[]>;
+  getPsychTestById(id: number): Promise<PsychTest | undefined>;
+  createPsychTest(test: InsertPsychTest & { createdBy: number }): Promise<PsychTest>;
+  updatePsychTest(id: number, test: Partial<InsertPsychTest>): Promise<PsychTest | undefined>;
+  deletePsychTest(id: number): Promise<boolean>;
+  
+  // Psychology Test Question operations
+  getPsychTestQuestions(testId: number): Promise<PsychTestQuestion[]>;
+  getPsychTestQuestionById(id: number): Promise<PsychTestQuestion | undefined>;
+  createPsychTestQuestion(question: InsertPsychTestQuestion): Promise<PsychTestQuestion>;
+  updatePsychTestQuestion(id: number, question: Partial<InsertPsychTestQuestion>): Promise<PsychTestQuestion | undefined>;
+  deletePsychTestQuestion(id: number): Promise<boolean>;
+  
+  // Psychology Test Option operations
+  getPsychTestOptions(questionId: number): Promise<PsychTestOption[]>;
+  createPsychTestOption(option: InsertPsychTestOption): Promise<PsychTestOption>;
+  updatePsychTestOption(id: number, option: Partial<InsertPsychTestOption>): Promise<PsychTestOption | undefined>;
+  deletePsychTestOption(id: number): Promise<boolean>;
+  
+  // Psychology Test Scale operations
+  getPsychTestScales(testId: number): Promise<PsychTestScale[]>;
+  getPsychTestScaleById(id: number): Promise<PsychTestScale | undefined>;
+  createPsychTestScale(scale: InsertPsychTestScale): Promise<PsychTestScale>;
+  updatePsychTestScale(id: number, scale: Partial<InsertPsychTestScale>): Promise<PsychTestScale | undefined>;
+  deletePsychTestScale(id: number): Promise<boolean>;
+  
+  // Psychology Test Scale Range operations
+  getPsychTestScaleRanges(scaleId: number): Promise<PsychTestScaleRange[]>;
+  createPsychTestScaleRange(range: InsertPsychTestScaleRange): Promise<PsychTestScaleRange>;
+  updatePsychTestScaleRange(id: number, range: Partial<InsertPsychTestScaleRange>): Promise<PsychTestScaleRange | undefined>;
+  deletePsychTestScaleRange(id: number): Promise<boolean>;
+  
+  // Psychology Test Result operations
+  getUserPsychTestResults(userId: number): Promise<PsychTestResult[]>;
+  getPsychTestResultById(id: number): Promise<PsychTestResult | undefined>;
+  createPsychTestResult(result: InsertPsychTestResult): Promise<PsychTestResult>;
+  updatePsychTestResult(id: number, result: Partial<InsertPsychTestResult>): Promise<PsychTestResult | undefined>;
 }
 
 const PostgresSessionStore = connectPg(session);

@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json, uuid } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -236,3 +236,133 @@ export const insertUserInteractionSchema = createInsertSchema(userInteractions).
 
 export type UserInteraction = typeof userInteractions.$inferSelect;
 export type InsertUserInteraction = z.infer<typeof insertUserInteractionSchema>;
+
+// Psychology Tests
+
+// Test model
+export const psychTests = pgTable("psych_tests", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  instructions: text("instructions"),
+  coverImage: text("cover_image"),
+  category: text("category").notNull(), // e.g. "personality", "cognitive", "emotional", "clinical"
+  psychologySchool: text("psychology_school"), // e.g. "cognitive", "psychoanalytic", "behavioral", "humanistic"
+  timeToComplete: integer("time_to_complete"), // in minutes
+  difficulty: text("difficulty").default("medium"), // "easy", "medium", "hard"
+  tags: text("tags").array(),
+  createdBy: integer("created_by").notNull(), // admin/moderator who created the test
+  isPublished: boolean("is_published").default(false),
+  popularity: integer("popularity").default(0), // how many times the test has been taken
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertPsychTestSchema = createInsertSchema(psychTests).omit({
+  id: true,
+  createdBy: true,
+  popularity: true,
+  createdAt: true
+});
+
+// Test questions
+export const psychTestQuestions = pgTable("psych_test_questions", {
+  id: serial("id").primaryKey(),
+  testId: integer("test_id").notNull(),
+  questionText: text("question_text").notNull(),
+  questionType: text("question_type").notNull(), // "multiple_choice", "scale", "true_false", "text"
+  questionOrder: integer("question_order").notNull(),
+  required: boolean("required").default(true),
+  media: text("media"), // URL to image/audio if applicable
+  metadata: json("metadata").default({}), // Additional data like explanation, sources, etc.
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertPsychTestQuestionSchema = createInsertSchema(psychTestQuestions).omit({
+  id: true,
+  createdAt: true
+});
+
+// Question options (for multiple choice questions)
+export const psychTestOptions = pgTable("psych_test_options", {
+  id: serial("id").primaryKey(),
+  questionId: integer("question_id").notNull(),
+  optionText: text("option_text").notNull(),
+  optionValue: text("option_value").notNull(), // value used for scoring
+  optionOrder: integer("option_order").notNull(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertPsychTestOptionSchema = createInsertSchema(psychTestOptions).omit({
+  id: true,
+  createdAt: true
+});
+
+// Test scoring scales
+export const psychTestScales = pgTable("psych_test_scales", {
+  id: serial("id").primaryKey(),
+  testId: integer("test_id").notNull(),
+  name: text("name").notNull(), // e.g. "Extraversion", "Neuroticism", "Depression"
+  description: text("description").notNull(),
+  minScore: integer("min_score").notNull(),
+  maxScore: integer("max_score").notNull(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertPsychTestScaleSchema = createInsertSchema(psychTestScales).omit({
+  id: true,
+  createdAt: true
+});
+
+// Scale interpretation ranges
+export const psychTestScaleRanges = pgTable("psych_test_scale_ranges", {
+  id: serial("id").primaryKey(),
+  scaleId: integer("scale_id").notNull(),
+  rangeMin: integer("range_min").notNull(),
+  rangeMax: integer("range_max").notNull(),
+  label: text("label").notNull(), // e.g. "Low", "Medium", "High"
+  interpretation: text("interpretation").notNull(), // Description of what this range means
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertPsychTestScaleRangeSchema = createInsertSchema(psychTestScaleRanges).omit({
+  id: true,
+  createdAt: true
+});
+
+// User test results
+export const psychTestResults = pgTable("psych_test_results", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  testId: integer("test_id").notNull(),
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  duration: integer("duration"), // in seconds
+  rawResponses: json("raw_responses").default({}), // JSON of question ID to answer
+  scaleScores: json("scale_scores").default({}), // JSON of scale ID to score
+  interpretationSummary: text("interpretation_summary"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertPsychTestResultSchema = createInsertSchema(psychTestResults).omit({
+  id: true,
+  createdAt: true
+});
+
+// Define types for easier use
+export type PsychTest = typeof psychTests.$inferSelect;
+export type InsertPsychTest = z.infer<typeof insertPsychTestSchema>;
+
+export type PsychTestQuestion = typeof psychTestQuestions.$inferSelect;
+export type InsertPsychTestQuestion = z.infer<typeof insertPsychTestQuestionSchema>;
+
+export type PsychTestOption = typeof psychTestOptions.$inferSelect;
+export type InsertPsychTestOption = z.infer<typeof insertPsychTestOptionSchema>;
+
+export type PsychTestScale = typeof psychTestScales.$inferSelect;
+export type InsertPsychTestScale = z.infer<typeof insertPsychTestScaleSchema>;
+
+export type PsychTestScaleRange = typeof psychTestScaleRanges.$inferSelect;
+export type InsertPsychTestScaleRange = z.infer<typeof insertPsychTestScaleRangeSchema>;
+
+export type PsychTestResult = typeof psychTestResults.$inferSelect;
+export type InsertPsychTestResult = z.infer<typeof insertPsychTestResultSchema>;

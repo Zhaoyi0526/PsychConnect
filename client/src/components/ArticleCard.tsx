@@ -1,13 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Calendar } from 'lucide-react';
-import { formatDistance } from 'date-fns';
-import { Link } from 'wouter';
-import { useTranslation } from 'react-i18next';
-import { DirectInteractionButtons } from './DirectInteractionButtons';
-import { apiRequest, queryClient } from '@/lib/queryClient';
+import React, { useState, useEffect } from "react";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Calendar } from "lucide-react";
+import { formatDistance } from "date-fns";
+import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
+import { DirectInteractionButtons } from "./DirectInteractionButtons";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface ArticleCardProps {
   article: any;
@@ -16,19 +22,25 @@ interface ArticleCardProps {
 
 export function ArticleCard({ article, user }: ArticleCardProps) {
   const { t } = useTranslation();
-  
+
   // Local stateful values that will drive updates
   const [likes, setLikes] = useState<number>(article.likes || 0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
-  const [commentsCount, setCommentsCount] = useState<number>(article.comments || 0);
-  const [lastServerLikes, setLastServerLikes] = useState<number>(article.likes || 0);
-  
+  const [commentsCount, setCommentsCount] = useState<number>(
+    article.comments || 0,
+  );
+  const [lastServerLikes, setLastServerLikes] = useState<number>(
+    article.likes || 0,
+  );
+
   // Format date relative to now
   const formatDate = (dateString: string) => {
-    return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
+    return formatDistance(new Date(dateString), new Date(), {
+      addSuffix: true,
+    });
   };
-  
+
   // Load user's interaction status with this article
   useEffect(() => {
     // If there's no user, we can't have interactions
@@ -37,53 +49,61 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
       setIsSaved(false);
       return;
     }
-    
+
     // Fetch interaction status
     const fetchInteractionStatus = async () => {
       try {
-        const response = await fetch(`/api/user/interactions/article/${article.id}`);
-        
+        const response = await fetch(
+          `/api/user/interactions/article/${article.id}`,
+        );
+
         if (response.ok) {
           const data = await response.json();
-          
+
           // Keep track of server values for optimistic update calculations
           setIsLiked(data.isLiked || false);
           setIsSaved(data.isSaved || false);
-          
+
           // Log the state for debugging
-          console.log(`Loaded interaction state for article ${article.id}:`, data);
+          console.log(
+            `Loaded interaction state for article ${article.id}:`,
+            data,
+          );
         }
       } catch (error) {
-        console.error('Error fetching interaction status:', error);
+        console.error("Error fetching interaction status:", error);
       }
     };
-    
+
     fetchInteractionStatus();
   }, [article.id, user]);
-  
+
   // When article changes, update our local state but maintain optimistic updates
   useEffect(() => {
     // The server-provided likes value
     const serverLikes = article.likes || 0;
-    
+
     // Only update if server value is different from what we last saw
     // This avoids overwriting our optimistic update
     if (serverLikes !== lastServerLikes) {
       setLikes(serverLikes);
       setLastServerLikes(serverLikes);
-      
+
       // Log for debugging
       console.log(`Article ${article.id} server likes updated:`, serverLikes);
     }
-    
+
     // Always update comments count - we don't do optimistic updates for that
     setCommentsCount(article.comments || 0);
   }, [article, lastServerLikes]);
-  
+
   // Handlers for interaction callbacks
   const handleLikeSuccess = (newLikes: number, newIsLiked: boolean) => {
-    console.log(`Article ${article.id} like updated:`, { newLikes, newIsLiked });
-    
+    console.log(`Article ${article.id} like updated:`, {
+      newLikes,
+      newIsLiked,
+    });
+
     // If server response, update our last known server value
     if (!newIsLiked && isLiked) {
       // User unliked the article
@@ -92,25 +112,29 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
       // User liked the article
       setLastServerLikes(newLikes);
     }
-    
+
     // Update our local state with the new values
     setLikes(newLikes);
     setIsLiked(newIsLiked);
-    
+
     // Log the changes for debugging
     if (newIsLiked) {
-      console.log(`User liked article ${article.id}, likes count now: ${newLikes}`);
+      console.log(
+        `User liked article ${article.id}, likes count now: ${newLikes}`,
+      );
     } else {
-      console.log(`User unliked article ${article.id}, likes count now: ${newLikes}`);
+      console.log(
+        `User unliked article ${article.id}, likes count now: ${newLikes}`,
+      );
     }
   };
-  
+
   const handleSaveSuccess = (newIsSaved: boolean) => {
     console.log(`Article ${article.id} save updated:`, { newIsSaved });
-    
+
     // Update our local state with the new value
     setIsSaved(newIsSaved);
-    
+
     // Log the changes for debugging
     if (newIsSaved) {
       console.log(`User saved article ${article.id}`);
@@ -118,37 +142,49 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
       console.log(`User unsaved article ${article.id}`);
     }
   };
-  
+
   return (
     <Card className="overflow-hidden hover:shadow-md transition-shadow">
       {article.coverImage ? (
         <div className="relative h-48">
-          <img 
+          <img
             src={article.coverImage}
             alt={article.title}
             className="h-full w-full object-cover"
           />
           {article.type && (
-            <Badge className="absolute top-2 right-2" variant={
-              article.type === "case_study" ? "secondary" : 
-              article.type === "research_summary" ? "outline" : 
-              "default"
-            }>
-              {article.type === "case_study" ? "Case Study" : 
-               article.type === "research_summary" ? "Research" : 
-               "Article"}
+            <Badge
+              className="absolute top-2 right-2"
+              variant={
+                article.type === "case_study"
+                  ? "secondary"
+                  : article.type === "research_summary"
+                    ? "outline"
+                    : "default"
+              }
+            >
+              {article.type === "case_study"
+                ? "Case Study"
+                : article.type === "research_summary"
+                  ? "Research"
+                  : "Article"}
             </Badge>
           )}
         </div>
       ) : (
         <div className="h-48 bg-muted flex items-center justify-center">
-          <span className="text-muted-foreground">{t("article.noCoverImage")}</span>
+          <span className="text-muted-foreground">
+            {t("article.noCoverImage")}
+          </span>
         </div>
       )}
       <CardHeader className="pb-2">
         <div className="flex justify-between">
           <CardTitle className="font-heading text-xl">
-            <Link href={`/articles/${article.id}`} className="hover:text-primary">
+            <Link
+              href={`/articles/${article.id}`}
+              className="hover:text-primary"
+            >
               {article.title}
             </Link>
           </CardTitle>
@@ -177,7 +213,7 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
       </CardContent>
       <CardFooter className="pt-2 text-xs text-muted-foreground border-t flex flex-wrap">
         <div className="w-full mb-2">
-          <DirectInteractionButtons 
+          <DirectInteractionButtons
             contentType="article"
             contentId={article.id}
             likes={likes}
@@ -186,7 +222,9 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
             isSaved={isSaved}
             onLikeSuccess={handleLikeSuccess}
             onSaveSuccess={handleSaveSuccess}
-            onCommentClick={() => window.location.href = `/articles/${article.id}#comments`}
+            onCommentClick={() =>
+              (window.location.href = `/articles/${article.id}#comments`)
+            }
             size="sm"
           />
         </div>
