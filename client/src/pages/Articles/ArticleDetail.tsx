@@ -61,8 +61,10 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
   });
 
   // Fetch comments
+  const commentsQueryKey = [`/api/comments`, { targetType: 'article', targetId: id }];
   const { data: comments, isLoading: isLoadingComments } = useQuery({
-    queryKey: [`/api/comments?targetType=article&targetId=${id}`],
+    queryKey: commentsQueryKey,
+    queryFn: () => apiRequest('GET', `/api/comments?targetType=article&targetId=${id}`),
   });
 
   // Handle submitting a comment
@@ -79,7 +81,7 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
       
       // Clear comment text and refetch comments
       setCommentText("");
-      queryClient.invalidateQueries({ queryKey: [`/api/comments?targetType=article&targetId=${id}`] });
+      queryClient.invalidateQueries({ queryKey: commentsQueryKey });
       
       toast({
         title: "Comment posted",

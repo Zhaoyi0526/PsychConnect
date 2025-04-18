@@ -39,13 +39,22 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-// Mock function to simulate creating a resource
-const mockCreateResource = async (values: FormValues): Promise<{ id: number }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ id: Math.floor(Math.random() * 1000) + 1 });
-    }, 1000);
+// Function to create a resource via API
+const createResource = async (values: FormValues): Promise<{ id: number }> => {
+  const response = await fetch('/api/resources', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(values),
   });
+  
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || 'Failed to create resource');
+  }
+  
+  return response.json();
 };
 
 const CreateResourceWrapper = () => {
