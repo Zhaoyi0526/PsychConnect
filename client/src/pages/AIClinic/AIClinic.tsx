@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { getQueryFn, apiRequest, queryClient } from '@/lib/queryClient';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,6 +20,7 @@ import { Loader2, Send, Share2, Brain, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'wouter';
 import Markdown from 'react-markdown';
+import { checkAuthentication } from '@/lib/auth-utils';
 
 interface ChatMessage {
   content: string;
@@ -38,8 +38,25 @@ interface TestResult {
 }
 
 const AIClinic: React.FC = () => {
-  const { user, isLoading: authLoading } = useAuth();
+  // Direct API authentication
+  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
   const { toast } = useToast();
+  
+  // Check authentication on component mount
+  useEffect(() => {
+    checkAuthentication()
+      .then(userData => {
+        if (userData) {
+          setUser(userData);
+        }
+        setIsLoading(false);
+      })
+      .catch(err => {
+        console.error("Authentication check failed:", err);
+        setIsLoading(false);
+      });
+  }, []);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
@@ -173,7 +190,7 @@ const AIClinic: React.FC = () => {
     insightsMutation.mutate(selectedTestId);
   };
 
-  if (authLoading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
