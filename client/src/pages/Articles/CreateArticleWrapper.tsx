@@ -117,7 +117,7 @@ const CreateArticleWrapper = () => {
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl font-heading">
-            {t("articles.create.title")}
+            Write a New Article
           </CardTitle>
           <CardDescription>
             Share your knowledge, insights, and research with the psychology community
@@ -131,10 +131,10 @@ const CreateArticleWrapper = () => {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("articles.create.titleLabel")}</FormLabel>
+                    <FormLabel>Article Title</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("articles.create.titlePlaceholder")} 
+                        placeholder="Enter a clear, descriptive title" 
                         {...field} 
                       />
                     </FormControl>
@@ -148,10 +148,10 @@ const CreateArticleWrapper = () => {
                 name="summary"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("articles.create.summaryLabel")}</FormLabel>
+                    <FormLabel>Summary</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder={t("articles.create.summaryPlaceholder")} 
+                        placeholder="Write a brief overview of your article (will appear in listings)" 
                         className="resize-none"
                         {...field} 
                       />
@@ -169,10 +169,10 @@ const CreateArticleWrapper = () => {
                 name="coverImage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("articles.create.coverImageLabel")}</FormLabel>
+                    <FormLabel>Cover Image URL</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("articles.create.coverImagePlaceholder")} 
+                        placeholder="https://example.com/image.jpg" 
                         {...field} 
                       />
                     </FormControl>
@@ -189,10 +189,10 @@ const CreateArticleWrapper = () => {
                 name="content"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("articles.create.contentLabel")}</FormLabel>
+                    <FormLabel>Article Content</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder={t("articles.create.contentPlaceholder")} 
+                        placeholder="Write your article content here. Include an introduction, main points, and a conclusion." 
                         className="min-h-[300px]"
                         {...field} 
                       />
@@ -208,10 +208,10 @@ const CreateArticleWrapper = () => {
                   name="tags"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("articles.create.tagsLabel")}</FormLabel>
+                      <FormLabel>Tags</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder={t("articles.create.tagsPlaceholder")} 
+                          placeholder="psychology, cognitive, therapy, etc." 
                           value={field.value ? field.value.join(", ") : ""}
                           onChange={(e) => {
                             const value = e.target.value;
@@ -232,7 +232,7 @@ const CreateArticleWrapper = () => {
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("articles.create.categoryLabel")}</FormLabel>
+                      <FormLabel>Category</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -262,7 +262,7 @@ const CreateArticleWrapper = () => {
                   name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("articles.create.typeLabel")}</FormLabel>
+                      <FormLabel>Article Type</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -297,7 +297,7 @@ const CreateArticleWrapper = () => {
                   name="visibility"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("articles.create.visibilityLabel")}</FormLabel>
+                      <FormLabel>Visibility</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -334,7 +334,7 @@ const CreateArticleWrapper = () => {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? t("articles.create.submitting") : t("articles.create.submitButton")}
+                  {isSubmitting ? "Submitting..." : "Publish Article"}
                 </Button>
               </div>
             </form>

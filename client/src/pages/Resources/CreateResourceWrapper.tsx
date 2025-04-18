@@ -120,7 +120,7 @@ const CreateResourceWrapper = () => {
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl font-heading">
-            {t("resources.add.title")}
+            Add a New Resource
           </CardTitle>
           <CardDescription>
             Share valuable psychology resources with the community
@@ -134,10 +134,10 @@ const CreateResourceWrapper = () => {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("resources.add.titleLabel")}</FormLabel>
+                    <FormLabel>Resource Title</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("resources.add.titlePlaceholder")} 
+                        placeholder="Enter a descriptive title for the resource" 
                         {...field} 
                       />
                     </FormControl>
@@ -151,10 +151,10 @@ const CreateResourceWrapper = () => {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("resources.add.descriptionLabel")}</FormLabel>
+                    <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder={t("resources.add.descriptionPlaceholder")} 
+                        placeholder="Provide a detailed description of the resource and its benefits" 
                         className="min-h-[150px]"
                         {...field} 
                       />
@@ -173,7 +173,7 @@ const CreateResourceWrapper = () => {
                   name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("resources.add.typeLabel")}</FormLabel>
+                      <FormLabel>Resource Type</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -201,7 +201,7 @@ const CreateResourceWrapper = () => {
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("resources.add.categoryLabel")}</FormLabel>
+                      <FormLabel>Category</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -231,10 +231,10 @@ const CreateResourceWrapper = () => {
                   name="author"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("resources.add.authorLabel")}</FormLabel>
+                      <FormLabel>Author/Creator</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder={t("resources.add.authorPlaceholder")} 
+                          placeholder="Enter the name of the author or creator" 
                           {...field} 
                         />
                       </FormControl>
@@ -251,7 +251,7 @@ const CreateResourceWrapper = () => {
                   name="difficulty"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("resources.add.difficultyLabel")}</FormLabel>
+                      <FormLabel>Difficulty Level</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -278,10 +278,10 @@ const CreateResourceWrapper = () => {
                 name="link"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("resources.add.linkLabel")}</FormLabel>
+                    <FormLabel>Resource URL</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("resources.add.linkPlaceholder")} 
+                        placeholder="https://example.com/resource" 
                         {...field} 
                       />
                     </FormControl>
@@ -298,10 +298,10 @@ const CreateResourceWrapper = () => {
                 name="coverImage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("resources.add.coverImageLabel")}</FormLabel>
+                    <FormLabel>Cover Image URL</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("resources.add.coverImagePlaceholder")} 
+                        placeholder="https://example.com/image.jpg" 
                         {...field} 
                       />
                     </FormControl>
@@ -318,10 +318,10 @@ const CreateResourceWrapper = () => {
                 name="tags"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("resources.add.tagsLabel")}</FormLabel>
+                    <FormLabel>Tags</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("resources.add.tagsPlaceholder")} 
+                        placeholder="psychology, cognitive, therapy, etc." 
                         value={field.value ? field.value.join(", ") : ""}
                         onChange={(e) => {
                           const value = e.target.value;
@@ -346,7 +346,7 @@ const CreateResourceWrapper = () => {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? t("resources.add.submitting") : t("resources.add.submitButton")}
+                  {isSubmitting ? "Submitting..." : "Add Resource"}
                 </Button>
               </div>
             </form>
