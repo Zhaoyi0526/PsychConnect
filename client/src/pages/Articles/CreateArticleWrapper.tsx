@@ -38,13 +38,22 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-// Mock function to simulate creating an article
-const mockCreateArticle = async (values: FormValues): Promise<{ id: number }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ id: Math.floor(Math.random() * 1000) + 1 });
-    }, 1000);
+// Function to create an article via API
+const createArticle = async (values: FormValues): Promise<{ id: number }> => {
+  const response = await fetch('/api/articles', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(values),
   });
+  
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || 'Failed to create article');
+  }
+  
+  return response.json();
 };
 
 const CreateArticleWrapper = () => {
@@ -87,14 +96,20 @@ const CreateArticleWrapper = () => {
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     try {
-      const article = await mockCreateArticle(values);
+      // Add user ID (will be extracted from session on server)
+      const articleToCreate = {
+        ...values,
+        userId: 1, // This will be replaced by the server with the actual logged-in user ID
+      };
+      
+      const article = await createArticle(articleToCreate);
       
       toast({
         title: "Article created",
         description: "Your article has been successfully published.",
       });
       
-      // Redirect to the articles list
+      // Redirect to the articles list or detail page
       navigate(`/articles/${article.id}`);
     } catch (error) {
       let message = "Failed to create article. Please try again.";
@@ -107,6 +122,7 @@ const CreateArticleWrapper = () => {
         description: message,
         variant: "destructive",
       });
+      console.error("Error creating article:", error);
     } finally {
       setIsSubmitting(false);
     }
