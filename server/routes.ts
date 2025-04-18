@@ -24,6 +24,7 @@ import { z } from "zod";
 import { setupAuth } from "./auth";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
+import { chatWithAI, generatePsychologicalInsight, ChatMessage } from "./services/openai";
 
 // Helper function to validate request body
 function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
