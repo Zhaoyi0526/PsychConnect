@@ -159,6 +159,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  app.delete('/api/questions/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Get the question first to check permissions
+      const question = await storage.getQuestionById(id);
+      
+      if (!question) {
+        return res.status(404).json({ message: 'Question not found' });
+      }
+      
+      // In a real app, we would check if the user is the author or an admin
+      
+      const result = await storage.deleteQuestion(id);
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Failed to delete question' });
+      }
+      
+      res.status(200).json({ message: 'Question deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting question:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
   app.get('/api/questions/:id/answers', async (req: Request, res: Response) => {
     try {
       const questionId = parseInt(req.params.id);
@@ -246,6 +272,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  app.delete('/api/articles/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Get the article first to check permissions
+      const article = await storage.getArticleById(id);
+      
+      if (!article) {
+        return res.status(404).json({ message: 'Article not found' });
+      }
+      
+      // In a real app, we would check if the user is the author or an admin
+      
+      const result = await storage.deleteArticle(id);
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Failed to delete article' });
+      }
+      
+      res.status(200).json({ message: 'Article deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting article:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
   /*
    * Community Routes
    */
@@ -298,6 +350,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  app.delete('/api/communities/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Get the community first to check permissions
+      const community = await storage.getCommunityById(id);
+      
+      if (!community) {
+        return res.status(404).json({ message: 'Community not found' });
+      }
+      
+      // In a real app, we would check if the user is the creator or an admin
+      // Instead, we can just check if req.user exists
+      
+      const result = await storage.deleteCommunity(id);
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Failed to delete community' });
+      }
+      
+      res.status(200).json({ message: 'Community deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting community:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
   /*
    * Resource Routes
    */
@@ -347,6 +426,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: 'An unexpected error occurred' });
       }
+    }
+  });
+  
+  app.delete('/api/resources/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Get the resource first to check permissions
+      const resource = await storage.getResourceById(id);
+      
+      if (!resource) {
+        return res.status(404).json({ message: 'Resource not found' });
+      }
+      
+      // In a real app, we would check if the user is the contributor or an admin
+      
+      const result = await storage.deleteResource(id);
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Failed to delete resource' });
+      }
+      
+      res.status(200).json({ message: 'Resource deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting resource:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
   
