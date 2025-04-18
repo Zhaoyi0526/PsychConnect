@@ -62,7 +62,7 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
   });
 
   // Fetch answers
-  const { data: answers, isLoading: isLoadingAnswers } = useQuery({
+  const { data: answers, isLoading: isLoadingAnswers, refetch: refetchAnswers } = useQuery({
     queryKey: [`/api/questions/${id}/answers`],
   });
 
@@ -80,6 +80,7 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
       // Clear answer text and refetch answers
       setAnswerText("");
       queryClient.invalidateQueries({ queryKey: [`/api/questions/${id}/answers`] });
+      refetchAnswers(); // Immediately refetch answers to update the UI
       
       toast({
         title: "Answer submitted",
