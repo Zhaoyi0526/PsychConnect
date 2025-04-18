@@ -62,13 +62,31 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
   // Handlers for interaction callbacks
   const handleLikeSuccess = (newLikes: number, newIsLiked: boolean) => {
     console.log(`Article ${article.id} like updated:`, { newLikes, newIsLiked });
+    
+    // Update our local state with the new values
     setLikes(newLikes);
     setIsLiked(newIsLiked);
+    
+    // Log the changes for debugging
+    if (newIsLiked) {
+      console.log(`User liked article ${article.id}, likes count now: ${newLikes}`);
+    } else {
+      console.log(`User unliked article ${article.id}, likes count now: ${newLikes}`);
+    }
   };
   
   const handleSaveSuccess = (newIsSaved: boolean) => {
     console.log(`Article ${article.id} save updated:`, { newIsSaved });
+    
+    // Update our local state with the new value
     setIsSaved(newIsSaved);
+    
+    // Log the changes for debugging
+    if (newIsSaved) {
+      console.log(`User saved article ${article.id}`);
+    } else {
+      console.log(`User unsaved article ${article.id}`);
+    }
   };
   
   return (

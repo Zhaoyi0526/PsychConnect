@@ -49,7 +49,15 @@ export function DirectInteractionButtons({
     try {
       setIsProcessingLike(true);
       
-      // Make the API request
+      // Calculate the new likes count locally before sending API request
+      // This ensures immediate UI feedback
+      const newLikesCount = likes + (isLiked ? -1 : 1);
+      const newIsLiked = !isLiked;
+      
+      // First update UI immediately to give instant feedback
+      onLikeSuccess(newLikesCount, newIsLiked);
+      
+      // Then make the API request
       const response = await apiRequest('POST', '/api/like', {
         contentType,
         contentId
@@ -59,13 +67,16 @@ export function DirectInteractionButtons({
       console.log('Like response data:', responseData);
       
       if (responseData.success) {
-        // Pass the updated values to parent component via callback
-        onLikeSuccess(
-          responseData.likes !== undefined ? responseData.likes : likes + (isLiked ? -1 : 1),
-          responseData.isLiked !== undefined ? responseData.isLiked : !isLiked
-        );
+        // Only update if server response differs from our calculation
+        // This ensures consistency between local state and server state
+        if (responseData.likes !== newLikesCount || responseData.isLiked !== newIsLiked) {
+          onLikeSuccess(
+            responseData.likes,
+            responseData.isLiked
+          );
+        }
         
-        // Aggressively revalidate the data
+        // Aggressively revalidate the data to keep all instances in sync
         await Promise.all([
           queryClient.refetchQueries({ 
             queryKey: [`/api/${contentType}s/${contentId}`],
@@ -79,6 +90,10 @@ export function DirectInteractionButtons({
       }
     } catch (error) {
       console.error('Error liking content:', error);
+      
+      // If API call fails, revert to original state
+      onLikeSuccess(likes, isLiked);
+      
       toast({
         title: "Error",
         description: "Could not process this action. Please try again.",
@@ -95,7 +110,14 @@ export function DirectInteractionButtons({
     try {
       setIsProcessingSave(true);
       
-      // Make the API request
+      // Calculate the new saved state locally before sending API request
+      // This ensures immediate UI feedback
+      const newIsSaved = !isSaved;
+      
+      // First update UI immediately to give instant feedback
+      onSaveSuccess(newIsSaved);
+      
+      // Then make the API request
       const response = await apiRequest('POST', '/api/save', {
         contentType,
         contentId
@@ -105,10 +127,11 @@ export function DirectInteractionButtons({
       console.log('Save response data:', responseData);
       
       if (responseData) {
-        // Pass the updated values to parent component via callback
-        onSaveSuccess(
-          responseData.isSaved !== undefined ? responseData.isSaved : !isSaved
-        );
+        // Only update if server response differs from our calculation
+        // This ensures consistency between local state and server state
+        if (responseData.isSaved !== newIsSaved) {
+          onSaveSuccess(responseData.isSaved);
+        }
         
         // Aggressively revalidate the data
         await Promise.all([
@@ -124,6 +147,10 @@ export function DirectInteractionButtons({
       }
     } catch (error) {
       console.error('Error saving content:', error);
+      
+      // If API call fails, revert to original state
+      onSaveSuccess(isSaved);
+      
       toast({
         title: "Error",
         description: "Could not save this content. Please try again.",
