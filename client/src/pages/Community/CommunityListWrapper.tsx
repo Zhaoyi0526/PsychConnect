@@ -220,17 +220,19 @@ const CommunityListWrapper = ({
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="pt-2 text-sm text-muted-foreground border-t">
+              <CardContent className="pt-0 pb-2">
+                <div className="flex items-center text-xs text-muted-foreground">
+                  <Clock className="mr-1 h-3 w-3" />
+                  <span>{formatDate(community.createdAt)}</span>
+                </div>
+              </CardContent>
+              <CardFooter className="pt-2 text-sm text-muted-foreground border-t flex-col items-stretch gap-2">
                 <div className="flex justify-between w-full">
                   <div className="flex items-center">
                     <Users className="mr-1 h-4 w-4" />
                     <span>{community.membersCount} {t("communities.members")}</span>
                   </div>
-                  <div className="flex items-center space-x-3">
-                    <div className="flex items-center">
-                      <Clock className="mr-1 h-3 w-3" />
-                      <span>{formatDate(community.createdAt)}</span>
-                    </div>
+                  <div className="flex items-center">
                     {manualUser && (manualUser.id === community.creatorId || manualUser.role === 'admin') && (
                       <Button 
                         variant="ghost" 
