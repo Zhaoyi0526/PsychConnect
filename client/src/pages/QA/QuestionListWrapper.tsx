@@ -35,17 +35,52 @@ interface Question {
   isAnonymous?: boolean;
   answers?: number;
   tags?: string[];
+  userId: number;
 }
 
-const QuestionListWrapper = () => {
+interface QuestionListWrapperProps {
+  manualUser?: any;
+  questions?: Question[];
+  isLoading?: boolean;
+  refetch?: () => void;
+}
+
+const QuestionListWrapper = ({ 
+  manualUser, 
+  questions = [],
+  isLoading = false,
+  refetch
+}: QuestionListWrapperProps) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("newest");
-
-  // Fetch questions
-  const { data: questions = [] as Question[], isLoading } = useQuery<Question[]>({
-    queryKey: ['/api/questions'],
-  });
+  const [deleteInProgress, setDeleteInProgress] = useState(false);
+  
+  // Delete question handler
+  const handleDelete = async (id: number) => {
+    if (!manualUser || deleteInProgress) return;
+    if (!confirm(t("qa.confirmDelete"))) return;
+    
+    try {
+      setDeleteInProgress(true);
+      const response = await fetch(`/api/questions/${id}`, {
+        method: 'DELETE',
+      });
+      
+      if (response.ok) {
+        console.log("Question deleted successfully");
+        if (refetch) {
+          refetch();
+        }
+      } else {
+        console.error("Failed to delete question:", await response.text());
+      }
+    } catch (error) {
+      console.error("Error deleting question:", error);
+    } finally {
+      setDeleteInProgress(false);
+    }
+  };
 
   // Format date relative to now
   const formatDate = (dateString: string) => {
@@ -199,11 +234,23 @@ const QuestionListWrapper = () => {
                   </div>
                 </div>
                 
-                <Button asChild size="sm" variant="ghost">
-                  <Link to={`/qa/${question.id}`}>
-                    View Question
-                  </Link>
-                </Button>
+                <div className="flex space-x-2">
+                  {manualUser && manualUser.id === question.userId && (
+                    <Button 
+                      size="sm" 
+                      variant="destructive" 
+                      onClick={() => handleDelete(question.id)}
+                      disabled={deleteInProgress}
+                    >
+                      Delete
+                    </Button>
+                  )}
+                  <Button asChild size="sm" variant="ghost">
+                    <Link to={`/qa/${question.id}`}>
+                      View Question
+                    </Link>
+                  </Button>
+                </div>
               </CardFooter>
             </Card>
           ))

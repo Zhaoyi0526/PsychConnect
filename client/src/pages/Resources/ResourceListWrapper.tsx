@@ -40,6 +40,13 @@ interface Resource {
   tags?: string[];
 }
 
+interface ResourceListWrapperProps {
+  manualUser?: any;
+  resources?: Resource[];
+  isLoading?: boolean;
+  refetch?: () => void;
+}
+
 // Helper function to get icon based on resource type
 const getResourceIcon = (type: string) => {
   switch (type) {
@@ -56,15 +63,42 @@ const getResourceIcon = (type: string) => {
   }
 };
 
-const ResourceListWrapper = () => {
+const ResourceListWrapper = ({ 
+  manualUser, 
+  resources = [],
+  isLoading = false,
+  refetch
+}: ResourceListWrapperProps) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("");
-
-  // Fetch resources
-  const { data: resources = [] as Resource[], isLoading } = useQuery<Resource[]>({
-    queryKey: ['/api/resources'],
-  });
+  const [deleteInProgress, setDeleteInProgress] = useState(false);
+  
+  // Delete resource handler
+  const handleDelete = async (id: number) => {
+    if (!manualUser || deleteInProgress) return;
+    if (!confirm(t("resources.confirmDelete"))) return;
+    
+    try {
+      setDeleteInProgress(true);
+      const response = await fetch(`/api/resources/${id}`, {
+        method: 'DELETE',
+      });
+      
+      if (response.ok) {
+        console.log("Resource deleted successfully");
+        if (refetch) {
+          refetch();
+        }
+      } else {
+        console.error("Failed to delete resource:", await response.text());
+      }
+    } catch (error) {
+      console.error("Error deleting resource:", error);
+    } finally {
+      setDeleteInProgress(false);
+    }
+  };
 
   // Format date relative to now
   const formatDate = (dateString: string) => {
@@ -266,11 +300,23 @@ const ResourceListWrapper = () => {
                     </div>
                   </div>
                   
-                  <Button variant="ghost" size="sm" asChild className="p-0">
-                    <Link to={`/resources/${resource.id}`}>
-                      View Details
-                    </Link>
-                  </Button>
+                  <div className="flex space-x-2">
+                    {manualUser && manualUser.id === resource.contributorId && (
+                      <Button 
+                        size="sm" 
+                        variant="destructive" 
+                        onClick={() => handleDelete(resource.id)}
+                        disabled={deleteInProgress}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                    <Button variant="ghost" size="sm" asChild className="p-0">
+                      <Link to={`/resources/${resource.id}`}>
+                        View Details
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               </CardFooter>
             </Card>
