@@ -340,6 +340,7 @@ export const psychTestResults = pgTable("psych_test_results", {
   rawResponses: json("raw_responses").default({}), // JSON of question ID to answer
   scaleScores: json("scale_scores").default({}), // JSON of scale ID to score
   interpretationSummary: text("interpretation_summary"),
+  aiInsights: text("ai_insights"), // AI-generated additional insights
   createdAt: timestamp("created_at").defaultNow()
 });
 

@@ -987,6 +987,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  /*
+   * AI Clinic Routes
+   */
+  
+  // Chat with AI
+  app.post('/api/ai/chat', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const { messages, testResultId } = req.body;
+      
+      if (!messages || !Array.isArray(messages)) {
+        return res.status(400).json({ message: 'Invalid messages format' });
+      }
+      
+      let testResult = null;
+      if (testResultId) {
+        // Fetch the test result to include in context
+        testResult = await storage.getPsychTestResultById(parseInt(testResultId));
+        
+        // Verify user owns this test result
+        if (testResult && testResult.userId !== req.user.id) {
+          return res.status(403).json({ message: 'Unauthorized to access this test result' });
+        }
+      }
+      
+      // Chat with AI
+      const response = await chatWithAI(messages, testResult);
+      
+      res.status(200).json({ 
+        message: response,
+        role: 'assistant'
+      });
+    } catch (error) {
+      console.error('Error in AI chat:', error);
+      res.status(500).json({ message: 'An error occurred while processing your request' });
+    }
+  });
+  
+  // Generate enhanced psychological insights from test results
+  app.post('/api/ai/insights/:resultId', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const resultId = parseInt(req.params.resultId);
+      const testResult = await storage.getPsychTestResultById(resultId);
+      
+      if (!testResult) {
+        return res.status(404).json({ message: 'Test result not found' });
+      }
+      
+      // Verify user owns this test result
+      if (testResult.userId !== req.user.id) {
+        return res.status(403).json({ message: 'Unauthorized to access this test result' });
+      }
+      
+      // Get the test details for context
+      const test = await storage.getPsychTestById(testResult.testId);
+      
+      if (!test) {
+        return res.status(404).json({ message: 'Test not found' });
+      }
+      
+      // Parse the raw data if it's a string
+      const rawResponses = typeof testResult.rawResponses === 'string'
+        ? JSON.parse(testResult.rawResponses)
+        : testResult.rawResponses;
+      
+      const scaleScores = typeof testResult.scaleScores === 'string'
+        ? JSON.parse(testResult.scaleScores)
+        : testResult.scaleScores;
+      
+      // Combine test data for analysis
+      const testData = {
+        rawResponses,
+        scaleScores,
+        testId: test.id,
+        testTitle: test.title,
+        category: test.category
+      };
+      
+      // Generate AI insights
+      const insights = await generatePsychologicalInsight(
+        test.title, 
+        testData, 
+        testResult.interpretationSummary || ''
+      );
+      
+      // Update the test result with enhanced insights
+      await storage.updatePsychTestResult(resultId, {
+        interpretationSummary: insights // Store in interpretationSummary for now since aiInsights migration is pending
+      });
+      
+      res.status(200).json({ insights });
+    } catch (error) {
+      console.error('Error generating AI insights:', error);
+      res.status(500).json({ message: 'An error occurred while generating insights' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
