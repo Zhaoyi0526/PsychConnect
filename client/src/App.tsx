@@ -250,7 +250,7 @@ function App() {
         {/* AI Clinic route */}
         <Route path="/ai-clinic">
           <MainLayout>
-            <ProtectedRoute path="/ai-clinic" component={AIClinic} />
+            <ProtectedRoute path="/ai-clinic" component={() => <AIClinic />} />
           </MainLayout>
         </Route>
         

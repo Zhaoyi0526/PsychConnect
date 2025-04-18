@@ -56,7 +56,7 @@ const AIClinic: React.FC = () => {
   // Fetch user's test results
   const { data: testResults, isLoading: resultsLoading } = useQuery({
     queryKey: ['/api/user/psychology-test-results'],
-    queryFn: getQueryFn({}),
+    queryFn: getQueryFn({ on401: 'returnNull' }),
     enabled: !!user
   });
 
@@ -311,7 +311,7 @@ const AIClinic: React.FC = () => {
                         <div className="flex justify-center p-4">
                           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                         </div>
-                      ) : testResults && testResults.length > 0 ? (
+                      ) : testResults && Array.isArray(testResults) && testResults.length > 0 ? (
                         <div className="space-y-2">
                           <Select value={selectedTestId || ''} onValueChange={setSelectedTestId}>
                             <SelectTrigger>
@@ -380,7 +380,7 @@ const AIClinic: React.FC = () => {
                     <div className="flex justify-center p-12">
                       <Loader2 className="h-8 w-8 animate-spin text-primary" />
                     </div>
-                  ) : testResults && testResults.length > 0 ? (
+                  ) : testResults && Array.isArray(testResults) && testResults.length > 0 ? (
                     <div className="space-y-6">
                       <div className="space-y-4">
                         <label className="block text-sm font-medium">

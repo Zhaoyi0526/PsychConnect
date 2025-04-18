@@ -89,6 +89,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
     { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
     { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
     { path: "/psychology-tests", label: "PsychTests", icon: <Brain className="mr-2 h-4 w-4" /> },
+    { path: "/ai-clinic", label: "AI Clinic", icon: <Brain className="mr-2 h-4 w-4" /> },
   ];
 
   const isActive = (path: string) => {
