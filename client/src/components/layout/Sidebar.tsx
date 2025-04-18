@@ -88,7 +88,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
     { path: "/articles", label: t("nav.articles"), icon: <FileText className="mr-2 h-4 w-4" /> },
     { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
     { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
-    { path: "/psychology-tests", label: t("nav.psychTests") || "Psychology Tests", icon: <Brain className="mr-2 h-4 w-4" /> },
+    { path: "/psychology-tests", label: "PsychTests", icon: <Brain className="mr-2 h-4 w-4" /> },
   ];
 
   const isActive = (path: string) => {
@@ -159,7 +159,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                   className="w-full justify-start"
                 >
                   <Brain className="mr-2 h-4 w-4" />
-                  {t("sidebar.myTestResults") || "My Test Results"}
+                  {"My Test Results"}
                 </Button>
               </Link>
             </div>

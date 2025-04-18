@@ -22,7 +22,7 @@ import {
   User, 
   Settings, 
   LogOut,
-  BrainCog
+  Brain
 } from "lucide-react";
 import { checkAuthentication, logoutUser } from "@/lib/auth-utils";
 
@@ -113,6 +113,7 @@ const Header = () => {
     { path: "/articles", label: t("nav.articles") },
     { path: "/communities", label: t("nav.communities") },
     { path: "/resources", label: t("nav.resources") },
+    { path: "/psychology-tests", label: "PsychTests" },
   ];
 
   const isActive = (path: string) => {
@@ -202,6 +203,12 @@ const Header = () => {
                     <Link to="/settings" className="flex items-center">
                       <Settings className="mr-2 h-4 w-4" />
                       {t("header.userMenu.settings")}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/user/psychology-test-results" className="flex items-center">
+                      <Brain className="mr-2 h-4 w-4" />
+                      {"My Test Results"}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
