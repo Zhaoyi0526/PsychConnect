@@ -10,8 +10,11 @@ import {
   Building,
   Tag,
   Clock,
-  Calendar
+  Calendar,
+  Trash
 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { queryClient } from "@/lib/queryClient";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,11 +40,12 @@ interface Community {
 
 const CommunityListWrapper = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
   // Fetch communities
-  const { data: communities = [] as Community[], isLoading } = useQuery<Community[]>({
+  const { data: communities = [] as Community[], isLoading, refetch } = useQuery<Community[]>({
     queryKey: ['/api/communities'],
   });
 
@@ -217,9 +221,43 @@ const CommunityListWrapper = () => {
                     <Users className="mr-1 h-4 w-4" />
                     <span>{community.membersCount} {t("communities.members")}</span>
                   </div>
-                  <div className="flex items-center">
-                    <Clock className="mr-1 h-3 w-3" />
-                    <span>{formatDate(community.createdAt)}</span>
+                  <div className="flex items-center space-x-3">
+                    <div className="flex items-center">
+                      <Clock className="mr-1 h-3 w-3" />
+                      <span>{formatDate(community.createdAt)}</span>
+                    </div>
+                    {user && (user.id === community.creatorId || user.role === 'admin') && (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-6 w-6 text-destructive hover:text-destructive/80"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (confirm("Are you sure you want to delete this community?")) {
+                            fetch(`/api/communities/${community.id}`, {
+                              method: 'DELETE'
+                            })
+                            .then(res => {
+                              if (res.ok) {
+                                // Refresh communities list
+                                queryClient.invalidateQueries({ queryKey: ['/api/communities'] });
+                                setTimeout(() => {
+                                  refetch();
+                                }, 300); // Small delay to ensure server has processed the delete
+                              } else {
+                                throw new Error("Failed to delete community");
+                              }
+                            })
+                            .catch(err => {
+                              console.error("Delete error:", err);
+                              alert("Failed to delete community");
+                            });
+                          }
+                        }}
+                      >
+                        <Trash className="h-4 w-4" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardFooter>

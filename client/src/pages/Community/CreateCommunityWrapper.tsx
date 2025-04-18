@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { queryClient } from "@/lib/queryClient";
 
 // Define form schema
 const formSchema = z.object({
@@ -97,6 +98,9 @@ const CreateCommunityWrapper = () => {
     setIsSubmitting(true);
     try {
       const community = await createCommunity(values);
+      
+      // Invalidate the communities cache to force a refetch
+      queryClient.invalidateQueries({ queryKey: ['/api/communities'] });
       
       toast({
         title: "Community created",
