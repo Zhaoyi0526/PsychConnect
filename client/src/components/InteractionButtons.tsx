@@ -94,6 +94,7 @@ export function InteractionButtons({
       });
       
       const responseData = await response.json();
+      console.log('Like API response:', responseData);
       
       // Update with actual server values
       if (responseData) {
@@ -105,22 +106,24 @@ export function InteractionButtons({
         }
       }
       
-      // Invalidate queries to ensure data consistency
-      // Wait for invalidation to complete to prevent race conditions
+      // COMPLETELY REFETCH all data instead of just invalidating
+      // This ensures the UI gets fresh data immediately
       await Promise.all([
-        queryClient.invalidateQueries({ 
+        // Refetch the individual item with fresh data
+        queryClient.fetchQuery({ 
           queryKey: [`/api/${contentType}s/${contentId}`]
         }),
         
-        queryClient.invalidateQueries({ 
+        // Refetch the list with fresh data 
+        queryClient.fetchQuery({ 
           queryKey: [`/api/${contentType}s`]
+        }),
+        
+        // Refetch the user's interaction status
+        queryClient.fetchQuery({
+          queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
         })
       ]);
-      
-      // Also invalidate the user's interaction status
-      queryClient.invalidateQueries({
-        queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
-      });
       
       toast({
         title: newIsLiked ? "Liked!" : "Unliked",
@@ -153,22 +156,29 @@ export function InteractionButtons({
       });
       
       const responseData = await response.json();
+      console.log('Save API response:', responseData);
       
       // Update with actual server value if available
       if (responseData && responseData.isSaved !== undefined) {
         setIsSaved(responseData.isSaved);
       }
       
-      // Invalidate related queries to ensure data consistency
+      // COMPLETELY REFETCH all data instead of just invalidating
+      // This ensures the UI gets fresh data immediately
       await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
-        }),
-        queryClient.invalidateQueries({ 
+        // Refetch the individual item with fresh data
+        queryClient.fetchQuery({ 
           queryKey: [`/api/${contentType}s/${contentId}`]
         }),
-        queryClient.invalidateQueries({ 
+        
+        // Refetch the list with fresh data 
+        queryClient.fetchQuery({ 
           queryKey: [`/api/${contentType}s`]
+        }),
+        
+        // Refetch the user's interaction status
+        queryClient.fetchQuery({
+          queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
         })
       ]);
       

@@ -46,12 +46,12 @@ export const queryClient = new QueryClient({
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
-      refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      retry: false,
+      refetchOnWindowFocus: true, // Enable refetching when window regains focus
+      staleTime: 30000, // Consider data stale after 30 seconds instead of Infinity
+      retry: 1, // Allow one retry on failure
     },
     mutations: {
-      retry: false,
+      retry: 1, // Allow one retry on failure for mutations too
     },
   },
 });
