@@ -235,7 +235,9 @@ const AuthPage = () => {
               {mode === "login" ? t("auth.welcomeBack") : t("auth.welcomeToPlatform")}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              {mode === "login" ? t("auth.accountAccess") : t("auth.createAccount")}
+              {mode === "login" 
+                ? t("auth.accountAccess") 
+                : "Join our community to share knowledge and grow with others"}
             </p>
           </div>
 
@@ -392,27 +394,27 @@ const AuthPage = () => {
       <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-primary/10 to-secondary/10 flex-col items-center justify-center p-12 text-center">
         <div className="max-w-md">
           <h1 className="text-4xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            {t("auth.welcomeToPlatform")}
+            Welcome to Mindelix
           </h1>
           <p className="text-lg mb-8 text-muted-foreground">
-            {t("auth.platformDescription")}
+            Your community for psychological knowledge, growth, and connection
           </p>
           <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto">
             <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">{t("auth.feature1Title")}</h3>
-              <p className="text-sm text-muted-foreground">{t("auth.feature1Description")}</p>
+              <h3 className="font-semibold">Personal Journals</h3>
+              <p className="text-sm text-muted-foreground">Record your thoughts and insights in your private or public journal</p>
             </div>
             <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">{t("auth.feature2Title")}</h3>
-              <p className="text-sm text-muted-foreground">{t("auth.feature2Description")}</p>
+              <h3 className="font-semibold">Expert Q&A</h3>
+              <p className="text-sm text-muted-foreground">Get answers from practicing psychologists and mental health experts</p>
             </div>
             <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">{t("auth.feature3Title")}</h3>
-              <p className="text-sm text-muted-foreground">{t("auth.feature3Description")}</p>
+              <h3 className="font-semibold">Community Support</h3>
+              <p className="text-sm text-muted-foreground">Connect with others who share similar experiences and interests</p>
             </div>
             <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">{t("auth.feature4Title")}</h3>
-              <p className="text-sm text-muted-foreground">{t("auth.feature4Description")}</p>
+              <h3 className="font-semibold">Research Articles</h3>
+              <p className="text-sm text-muted-foreground">Access the latest psychological research and discoveries</p>
             </div>
           </div>
         </div>
