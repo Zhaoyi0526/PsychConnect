@@ -39,17 +39,20 @@ interface Community {
 
 interface CommunityListWrapperProps {
   manualUser?: any;
+  communities?: Community[];
+  isLoading?: boolean;
+  refetch?: () => void;
 }
 
-const CommunityListWrapper = ({ manualUser }: CommunityListWrapperProps) => {
+const CommunityListWrapper = ({ 
+  manualUser, 
+  communities = [] as Community[], 
+  isLoading = false,
+  refetch = () => {} 
+}: CommunityListWrapperProps) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
-
-  // Fetch communities
-  const { data: communities = [] as Community[], isLoading, refetch } = useQuery<Community[]>({
-    queryKey: ['/api/communities'],
-  });
 
   // Format date relative to now
   const formatDate = (dateString: string) => {
@@ -233,27 +236,34 @@ const CommunityListWrapper = ({ manualUser }: CommunityListWrapperProps) => {
                         variant="ghost" 
                         size="icon" 
                         className="h-6 w-6 text-destructive hover:text-destructive/80"
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.preventDefault();
+                          e.stopPropagation();
+                          
                           if (confirm("Are you sure you want to delete this community?")) {
-                            fetch(`/api/communities/${community.id}`, {
-                              method: 'DELETE'
-                            })
-                            .then(res => {
-                              if (res.ok) {
-                                // Refresh communities list
+                            try {
+                              const response = await fetch(`/api/communities/${community.id}`, {
+                                method: 'DELETE',
+                                credentials: 'include'
+                              });
+                              
+                              if (response.ok) {
+                                // Clear the cache and force a refetch
                                 queryClient.invalidateQueries({ queryKey: ['/api/communities'] });
-                                setTimeout(() => {
-                                  refetch();
-                                }, 300); // Small delay to ensure server has processed the delete
+                                
+                                // Force an immediate refetch
+                                await refetch();
+                                
+                                // Show success message
+                                alert("Community deleted successfully");
                               } else {
-                                throw new Error("Failed to delete community");
+                                const errorData = await response.json().catch(() => ({}));
+                                throw new Error(errorData.message || "Failed to delete community");
                               }
-                            })
-                            .catch(err => {
+                            } catch (err) {
                               console.error("Delete error:", err);
-                              alert("Failed to delete community");
-                            });
+                              alert(err instanceof Error ? err.message : "Failed to delete community");
+                            }
                           }
                         }}
                       >
