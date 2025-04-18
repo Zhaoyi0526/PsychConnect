@@ -1,9 +1,11 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertJournalSchema, insertQuestionSchema, insertAnswerSchema, insertArticleSchema, insertCommunitySchema, insertResourceSchema, insertCommentSchema } from "@shared/schema";
+import { insertUserSchema, insertJournalSchema, insertQuestionSchema, insertAnswerSchema, insertArticleSchema, insertCommunitySchema, insertResourceSchema, insertCommentSchema, insertUserInteractionSchema, userInteractions } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth } from "./auth";
+import { db } from "./db";
+import { eq, and, sql } from "drizzle-orm";
 
 // Helper function to validate request body
 function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
@@ -21,21 +23,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
   /*
    * Interaction Routes
    */
+  // User interaction endpoints
+  app.get('/api/user/interactions', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const userId = req.user.id;
+      const contentType = req.query.contentType as string | undefined;
+      const interactions = await storage.getUserInteractions(userId, contentType);
+      
+      res.status(200).json(interactions);
+    } catch (error) {
+      console.error('Error getting user interactions:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  app.get('/api/user/interactions/:contentType/:contentId', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const userId = req.user.id;
+      const { contentType, contentId } = req.params;
+      
+      // Check for likes
+      const isLiked = await storage.checkUserInteraction(
+        userId, 
+        contentType, 
+        parseInt(contentId), 
+        'like'
+      );
+      
+      // Check for saves
+      const isSaved = await storage.checkUserInteraction(
+        userId, 
+        contentType, 
+        parseInt(contentId), 
+        'save'
+      );
+      
+      res.status(200).json({ isLiked, isSaved });
+    } catch (error) {
+      console.error('Error checking user interactions:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Like endpoint
   app.post('/api/like', async (req: Request, res: Response) => {
     try {
-      const { contentType, contentId, action = 'toggle' } = req.body;
+      const { contentType, contentId } = req.body;
       if (!contentType || !contentId) {
         return res.status(400).json({ message: 'Content type and ID are required' });
       }
       
-      // Get user ID for tracking in a real app
-      const userId = req.user?.id || 0;
+      // Get user ID from the authenticated user, or use a default for testing
+      const userId = req.user?.id || 1;
       
-      // Handle different content types
+      // Get the content to make sure it exists
       let content;
-      let likes = 0;
-      
-      // Get the content first
       switch (contentType) {
         case 'article':
           content = await storage.getArticleById(contentId);
@@ -60,81 +112,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Content not found' });
       }
       
-      // In a real app, we would check if the user already liked the content
-      // For now, we'll simulate toggling behavior based on the action parameter
+      // Create or toggle the interaction
+      const interaction = await storage.createOrToggleInteraction({
+        userId,
+        contentType,
+        contentId,
+        interactionType: 'like'
+      });
       
-      // Determine current like count
-      let currentLikes = 0;
-      if (contentType === 'question') {
-        currentLikes = content.upvotes || 0;
-      } else {
-        currentLikes = content.likes || 0;
-      }
+      // Check the current state after toggling
+      const isLiked = await storage.checkUserInteraction(
+        userId, 
+        contentType, 
+        contentId, 
+        'like'
+      );
       
-      // Update likes based on action
-      // In a full implementation, we would store user likes in a separate table
-      const delta = (action === 'unlike') ? -1 : 1;
-      const newLikes = Math.max(0, currentLikes + delta);
+      // Fetch the total count of likes for this content
+      const interactions = await db.select({ count: sql`count(*)` })
+        .from(userInteractions)
+        .where(and(
+          eq(userInteractions.contentType, contentType),
+          eq(userInteractions.contentId, contentId),
+          eq(userInteractions.interactionType, 'like')
+        ));
       
-      // Update the content
-      switch (contentType) {
-        case 'article':
-          content = await storage.updateArticle(contentId, { likes: newLikes });
-          break;
-        case 'journal':
-          content = await storage.updateJournal(contentId, { likes: newLikes });
-          break;
-        case 'question':
-          content = await storage.updateQuestion(contentId, { upvotes: newLikes });
-          break;
-        case 'resource':
-          content = await storage.updateResource(contentId, { likes: newLikes });
-          break;
-        case 'community':
-          content = await storage.updateCommunity(contentId, { likes: newLikes });
-          break;
-      }
+      const likesCount = parseInt(interactions[0].count.toString());
       
-      // Return the updated like count
-      if (contentType === 'question') {
-        res.status(200).json({ success: true, likes: content.upvotes || 0 });
-      } else {
-        res.status(200).json({ success: true, likes: content.likes || 0 });
-      }
+      // Return success with the current state
+      res.status(200).json({ 
+        success: true, 
+        isLiked,
+        likes: likesCount
+      });
     } catch (error) {
       console.error('Error in like endpoint:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
   
+  // Save/bookmark endpoint
   app.post('/api/save', async (req: Request, res: Response) => {
     try {
-      const { contentType, contentId, action = 'toggle' } = req.body;
+      const { contentType, contentId } = req.body;
       if (!contentType || !contentId) {
         return res.status(400).json({ message: 'Content type and ID are required' });
       }
       
-      // Get user ID for tracking in a real app
-      const userId = req.user?.id || 0;
+      // Get user ID from the authenticated user, or use a default for testing
+      const userId = req.user?.id || 1;
       
-      // In a real app, we would update a bookmarks table
-      // For now, we'll just return success with an appropriate message
+      // Create or toggle the interaction
+      const interaction = await storage.createOrToggleInteraction({
+        userId,
+        contentType,
+        contentId,
+        interactionType: 'save'
+      });
       
-      if (action === 'unsave') {
-        res.status(200).json({ 
-          success: true, 
-          isSaved: false,
-          message: 'Content removed from bookmarks' 
-        });
-      } else {
-        res.status(200).json({ 
-          success: true, 
-          isSaved: true,
-          message: 'Content saved to bookmarks' 
-        });
-      }
+      // Check the current state after toggling
+      const isSaved = await storage.checkUserInteraction(
+        userId, 
+        contentType, 
+        contentId, 
+        'save'
+      );
+      
+      // Return success with the current state
+      res.status(200).json({ 
+        success: true, 
+        isSaved,
+        message: isSaved ? 'Content saved to bookmarks' : 'Content removed from bookmarks'
+      });
     } catch (error) {
-      console.error('Error saving content:', error);
+      console.error('Error in save endpoint:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
