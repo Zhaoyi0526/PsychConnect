@@ -23,43 +23,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
    */
   app.post('/api/like', async (req: Request, res: Response) => {
     try {
-      const { contentType, contentId } = req.body;
+      const { contentType, contentId, action = 'toggle' } = req.body;
       if (!contentType || !contentId) {
         return res.status(400).json({ message: 'Content type and ID are required' });
       }
       
+      // Get user ID for tracking in a real app
+      const userId = req.user?.id || 0;
+      
       // Handle different content types
       let content;
+      let likes = 0;
+      
+      // Get the content first
       switch (contentType) {
         case 'article':
           content = await storage.getArticleById(contentId);
-          if (content) {
-            content = await storage.updateArticle(contentId, { likes: (content.likes || 0) + 1 });
-          }
           break;
         case 'journal':
           content = await storage.getJournalById(contentId);
-          if (content) {
-            content = await storage.updateJournal(contentId, { likes: (content.likes || 0) + 1 });
-          }
           break;
         case 'question':
           content = await storage.getQuestionById(contentId);
-          if (content) {
-            content = await storage.updateQuestion(contentId, { upvotes: (content.upvotes || 0) + 1 });
-          }
           break;
         case 'resource':
           content = await storage.getResourceById(contentId);
-          if (content) {
-            content = await storage.updateResource(contentId, { likes: (content.likes || 0) + 1 });
-          }
           break;
         case 'community':
           content = await storage.getCommunityById(contentId);
-          if (content) {
-            content = await storage.updateCommunity(contentId, { likes: (content.likes || 0) + 1 });
-          }
           break;
         default:
           return res.status(400).json({ message: 'Invalid content type' });
@@ -69,11 +60,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Content not found' });
       }
       
-      // For questions, use upvotes as likes
+      // In a real app, we would check if the user already liked the content
+      // For now, we'll simulate toggling behavior based on the action parameter
+      
+      // Determine current like count
+      let currentLikes = 0;
       if (contentType === 'question') {
-        res.status(200).json({ success: true, likes: content.upvotes });
+        currentLikes = content.upvotes || 0;
       } else {
-        res.status(200).json({ success: true, likes: content.likes });
+        currentLikes = content.likes || 0;
+      }
+      
+      // Update likes based on action
+      // In a full implementation, we would store user likes in a separate table
+      const delta = (action === 'unlike') ? -1 : 1;
+      const newLikes = Math.max(0, currentLikes + delta);
+      
+      // Update the content
+      switch (contentType) {
+        case 'article':
+          content = await storage.updateArticle(contentId, { likes: newLikes });
+          break;
+        case 'journal':
+          content = await storage.updateJournal(contentId, { likes: newLikes });
+          break;
+        case 'question':
+          content = await storage.updateQuestion(contentId, { upvotes: newLikes });
+          break;
+        case 'resource':
+          content = await storage.updateResource(contentId, { likes: newLikes });
+          break;
+        case 'community':
+          content = await storage.updateCommunity(contentId, { likes: newLikes });
+          break;
+      }
+      
+      // Return the updated like count
+      if (contentType === 'question') {
+        res.status(200).json({ success: true, likes: content.upvotes || 0 });
+      } else {
+        res.status(200).json({ success: true, likes: content.likes || 0 });
       }
     } catch (error) {
       console.error('Error in like endpoint:', error);
@@ -83,14 +109,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post('/api/save', async (req: Request, res: Response) => {
     try {
-      const { contentType, contentId } = req.body;
+      const { contentType, contentId, action = 'toggle' } = req.body;
       if (!contentType || !contentId) {
         return res.status(400).json({ message: 'Content type and ID are required' });
       }
       
-      // For now just return success (in a real app, we would save to user's bookmarks)
-      res.status(200).json({ success: true, message: 'Content saved successfully' });
+      // Get user ID for tracking in a real app
+      const userId = req.user?.id || 0;
+      
+      // In a real app, we would update a bookmarks table
+      // For now, we'll just return success with an appropriate message
+      
+      if (action === 'unsave') {
+        res.status(200).json({ 
+          success: true, 
+          isSaved: false,
+          message: 'Content removed from bookmarks' 
+        });
+      } else {
+        res.status(200).json({ 
+          success: true, 
+          isSaved: true,
+          message: 'Content saved to bookmarks' 
+        });
+      }
     } catch (error) {
+      console.error('Error saving content:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });

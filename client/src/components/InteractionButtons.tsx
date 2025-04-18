@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ThumbsUp, MessageSquare, Bookmark, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -13,6 +13,8 @@ interface InteractionButtonsProps {
   onCommentClick?: () => void;
   size?: 'sm' | 'default';
   minimal?: boolean;
+  isLiked?: boolean;
+  isSaved?: boolean;
 }
 
 export function InteractionButtons({
@@ -22,39 +24,70 @@ export function InteractionButtons({
   commentsCount = 0,
   onCommentClick,
   size = 'default',
-  minimal = false
+  minimal = false,
+  isLiked: initialIsLiked = false,
+  isSaved: initialIsSaved = false
 }: InteractionButtonsProps) {
   const { toast } = useToast();
   const buttonSize = size === 'sm' ? 'sm' : 'default';
   const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
   const textClass = size === 'sm' ? 'text-xs' : 'text-sm';
   
+  // Local state for optimistic updates
+  const [likeCount, setLikeCount] = useState(likes);
+  const [isLiked, setIsLiked] = useState(initialIsLiked);
+  const [isSaved, setIsSaved] = useState(initialIsSaved);
+  
+  // Update local state when props change
+  useEffect(() => {
+    setLikeCount(likes);
+    setIsLiked(initialIsLiked);
+    setIsSaved(initialIsSaved);
+  }, [likes, initialIsLiked, initialIsSaved]);
+  
   const handleLike = async () => {
     try {
+      // Optimistic update
+      const newIsLiked = !isLiked;
+      const likeDelta = newIsLiked ? 1 : -1;
+      setIsLiked(newIsLiked);
+      setLikeCount(prevCount => prevCount + likeDelta);
+      
+      // Make the API request
       const response = await apiRequest('POST', '/api/like', {
         contentType,
         contentId
       });
       
-      // Invalidate the specific content item
+      const responseData = await response.json();
+      
+      // Update with actual server value if response includes likes count
+      if (responseData && responseData.likes !== undefined) {
+        setLikeCount(responseData.likes);
+      }
+      
+      // Invalidate queries to ensure data consistency
       queryClient.invalidateQueries({ 
         queryKey: [`/api/${contentType}s/${contentId}`]
       });
       
-      // Also invalidate the list query
       queryClient.invalidateQueries({ 
         queryKey: [`/api/${contentType}s`]
       });
       
       toast({
-        title: "Liked!",
+        title: newIsLiked ? "Liked!" : "Unliked",
         description: "Thank you for your feedback",
       });
     } catch (error) {
+      // Revert optimistic update on error
+      setIsLiked(!isLiked);
+      setLikeCount(prevCount => prevCount + (isLiked ? 1 : -1));
+      
       console.error('Error liking content:', error);
       toast({
         title: "Error",
-        description: "Could not like this content",
+        description: "Could not process this action",
         variant: "destructive"
       });
     }
@@ -62,16 +95,24 @@ export function InteractionButtons({
   
   const handleSave = async () => {
     try {
+      // Optimistic update
+      const newIsSaved = !isSaved;
+      setIsSaved(newIsSaved);
+      
+      // Make the API request
       await apiRequest('POST', '/api/save', {
         contentType,
         contentId
       });
       
       toast({
-        title: "Saved!",
-        description: "Content has been saved to your bookmarks",
+        title: newIsSaved ? "Saved!" : "Removed from bookmarks",
+        description: newIsSaved ? "Content has been saved to your bookmarks" : "Content has been removed from your bookmarks",
       });
     } catch (error) {
+      // Revert optimistic update on error
+      setIsSaved(!isSaved);
+      
       console.error('Error saving content:', error);
       toast({
         title: "Error",
@@ -107,18 +148,22 @@ export function InteractionButtons({
     }
   };
   
+  // Define class names based on state
+  const likeButtonClassName = `px-2 ${isLiked ? 'text-red-500 hover:text-red-600' : ''}`;
+  const saveButtonClassName = `px-2 ${isSaved ? 'text-yellow-500 hover:text-yellow-600' : ''}`;
+  
   if (minimal) {
     // Show only icons without text for minimal mode
     return (
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size={buttonSize} onClick={handleLike} className="px-2">
-          <ThumbsUp className={iconSize} />
+        <Button variant="ghost" size={buttonSize} onClick={handleLike} className={likeButtonClassName}>
+          <ThumbsUp className={iconSize} fill={isLiked ? "currentColor" : "none"} />
         </Button>
         <Button variant="ghost" size={buttonSize} onClick={onCommentClick} className="px-2">
           <MessageSquare className={iconSize} />
         </Button>
-        <Button variant="ghost" size={buttonSize} onClick={handleSave} className="px-2">
-          <Bookmark className={iconSize} />
+        <Button variant="ghost" size={buttonSize} onClick={handleSave} className={saveButtonClassName}>
+          <Bookmark className={iconSize} fill={isSaved ? "currentColor" : "none"} />
         </Button>
         <Button variant="ghost" size={buttonSize} onClick={handleShare} className="px-2">
           <Share2 className={iconSize} />
@@ -129,16 +174,16 @@ export function InteractionButtons({
   
   return (
     <div className="flex items-center gap-3">
-      <Button variant="ghost" size={buttonSize} onClick={handleLike} className="flex items-center gap-1 px-2">
-        <ThumbsUp className={iconSize} />
-        <span className={textClass}>{likes}</span>
+      <Button variant="ghost" size={buttonSize} onClick={handleLike} className={`flex items-center gap-1 ${likeButtonClassName}`}>
+        <ThumbsUp className={iconSize} fill={isLiked ? "currentColor" : "none"} />
+        <span className={textClass}>{likeCount}</span>
       </Button>
       <Button variant="ghost" size={buttonSize} onClick={onCommentClick} className="flex items-center gap-1 px-2">
         <MessageSquare className={iconSize} />
         <span className={textClass}>{commentsCount}</span>
       </Button>
-      <Button variant="ghost" size={buttonSize} onClick={handleSave} className="flex items-center gap-1 px-2">
-        <Bookmark className={iconSize} />
+      <Button variant="ghost" size={buttonSize} onClick={handleSave} className={`flex items-center gap-1 ${saveButtonClassName}`}>
+        <Bookmark className={iconSize} fill={isSaved ? "currentColor" : "none"} />
         <span className={textClass}>Save</span>
       </Button>
       <Button variant="ghost" size={buttonSize} onClick={handleShare} className="flex items-center gap-1 px-2">
