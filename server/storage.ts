@@ -1,9 +1,12 @@
 import session from "express-session";
-import { createMemoryStore } from "memorystore";
+import memorystore from "memorystore";
 import { Pool } from '@neondatabase/serverless';
 import connectPg from "connect-pg-simple";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
+
+// Create memory store
+const MemoryStore = memorystore(session);
 
 import {
   User, InsertUser,
