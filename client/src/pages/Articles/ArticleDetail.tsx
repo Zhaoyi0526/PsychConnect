@@ -56,8 +56,10 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
   }, []);
 
   // Fetch article details
-  const { data: article, isLoading: isLoadingArticle } = useQuery({
+  const { data: article, isLoading: isLoadingArticle, refetch: refetchArticle } = useQuery({
     queryKey: [`/api/articles/${id}`],
+    refetchInterval: 2000, // Refresh every 2 seconds
+    staleTime: 0,
   });
 
   // Fetch comments
@@ -87,21 +89,42 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
     
     setIsSubmitting(true);
     try {
-      await apiRequest("POST", "/api/comments", {
+      // Submit comment
+      const response = await apiRequest("POST", "/api/comments", {
         content: commentText,
         targetType: "article",
         targetId: parseInt(id)
       });
       
-      // Clear comment text and refetch comments
+      const data = await response.json();
+      console.log('Comment submission response:', data);
+      
+      // Clear comment text
       setCommentText("");
       
-      // Invalidate both comments and the article itself to update comment counts everywhere
+      // Invalidate all related queries more aggressively
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: commentsQueryKey }),
-        queryClient.invalidateQueries({ queryKey: [`/api/articles/${id}`] }),
-        queryClient.invalidateQueries({ queryKey: ['/api/articles'] })
+        // Invalidate comments for this article
+        queryClient.invalidateQueries({ 
+          queryKey: commentsQueryKey,
+          refetchType: 'all' 
+        }),
+        
+        // Invalidate this specific article 
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/articles/${id}`],
+          refetchType: 'all'
+        }),
+        
+        // Invalidate all articles to update comment counts in lists
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/articles'],
+          refetchType: 'all'
+        })
       ]);
+      
+      // Force an immediate refetch of both article and comments
+      refetchArticle();
       
       toast({
         title: "Comment posted",
@@ -253,9 +276,23 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
                       contentType: 'article',
                       contentId: parseInt(id)
                     });
-                    queryClient.invalidateQueries({ queryKey: [`/api/articles/${id}`] });
+                    
+                    // Get the updated like state
+                    const data = await response.json();
+                    console.log('Like response:', data);
+                    
+                    // More aggressive refetching to update UI everywhere
+                    await Promise.all([
+                      queryClient.invalidateQueries({ queryKey: [`/api/articles/${id}`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/articles`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/user/interactions/article/${id}`] })
+                    ]);
+                    
+                    // Immediate refetch
+                    refetchArticle();
+                    
                     toast({
-                      title: "Article liked",
+                      title: data.isLiked ? "Article liked" : "Article unliked",
                       description: "Thank you for your feedback!",
                     });
                   } catch (error) {
@@ -295,13 +332,28 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
                 className="flex items-center gap-1"
                 onClick={async () => {
                   try {
-                    await apiRequest('POST', '/api/save', {
+                    const response = await apiRequest('POST', '/api/save', {
                       contentType: 'article',
                       contentId: parseInt(id)
                     });
+                    
+                    // Get the updated save state
+                    const data = await response.json();
+                    console.log('Save response:', data);
+                    
+                    // More aggressive refetching to update UI everywhere
+                    await Promise.all([
+                      queryClient.invalidateQueries({ queryKey: [`/api/articles/${id}`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/articles`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/user/interactions/article/${id}`] })
+                    ]);
+                    
+                    // Immediate refetch
+                    refetchArticle();
+                    
                     toast({
-                      title: "Article saved",
-                      description: "Article has been saved to your bookmarks",
+                      title: data.isSaved ? "Article saved" : "Article removed",
+                      description: data.isSaved ? "Article has been saved to your bookmarks" : "Article has been removed from your bookmarks",
                     });
                   } catch (error) {
                     toast({
@@ -364,6 +416,7 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
         {isAuthenticated ? (
           <div className="mb-6 space-y-4">
             <Textarea 
+              id="comment-input"
               placeholder={t("articles.detail.commentInputPlaceholder")}
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
