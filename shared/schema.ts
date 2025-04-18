@@ -218,3 +218,21 @@ export type InsertResource = z.infer<typeof insertResourceSchema>;
 
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
+
+// User Interactions (Likes and Saves)
+export const userInteractions = pgTable("user_interactions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  contentType: text("content_type").notNull(), // 'article', 'journal', 'question', 'resource', 'community'
+  contentId: integer("content_id").notNull(),
+  interactionType: text("interaction_type").notNull(), // 'like', 'save'
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertUserInteractionSchema = createInsertSchema(userInteractions).omit({
+  id: true,
+  createdAt: true
+});
+
+export type UserInteraction = typeof userInteractions.$inferSelect;
+export type InsertUserInteraction = z.infer<typeof insertUserInteractionSchema>;

@@ -17,7 +17,8 @@ import {
   Community, InsertCommunity,
   Resource, InsertResource,
   Comment, InsertComment,
-  users, journals, questions, answers, articles, communities, resources, comments
+  UserInteraction, InsertUserInteraction,
+  users, journals, questions, answers, articles, communities, resources, comments, userInteractions
 } from "@shared/schema";
 
 export interface IStorage {
@@ -80,6 +81,14 @@ export interface IStorage {
   createComment(comment: InsertComment & { userId: number }): Promise<Comment>;
   updateComment(id: number, comment: Partial<InsertComment>): Promise<Comment | undefined>;
   deleteComment(id: number): Promise<boolean>;
+  
+  // User Interaction operations
+  getUserInteractions(userId: number, contentType?: string): Promise<UserInteraction[]>;
+  getUserInteractionsByContent(userId: number, contentType: string, contentId: number): Promise<UserInteraction[]>;
+  getUserInteractionsByType(userId: number, interactionType: string): Promise<UserInteraction[]>;
+  createOrToggleInteraction(interaction: InsertUserInteraction): Promise<UserInteraction | undefined>;
+  deleteInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<boolean>;
+  checkUserInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<boolean>;
 }
 
 const PostgresSessionStore = connectPg(session);
@@ -531,6 +540,96 @@ export class DatabaseStorage implements IStorage {
   async deleteComment(id: number): Promise<boolean> {
     await db.delete(comments).where(eq(comments.id, id));
     return true;
+  }
+
+  // User Interaction operations
+  async getUserInteractions(userId: number, contentType?: string): Promise<UserInteraction[]> {
+    let query = db
+      .select()
+      .from(userInteractions)
+      .where(eq(userInteractions.userId, userId));
+    
+    if (contentType) {
+      query = query.where(eq(userInteractions.contentType, contentType));
+    }
+    
+    return await query.orderBy(desc(userInteractions.createdAt));
+  }
+
+  async getUserInteractionsByContent(userId: number, contentType: string, contentId: number): Promise<UserInteraction[]> {
+    return await db
+      .select()
+      .from(userInteractions)
+      .where(and(
+        eq(userInteractions.userId, userId),
+        eq(userInteractions.contentType, contentType),
+        eq(userInteractions.contentId, contentId)
+      ));
+  }
+
+  async getUserInteractionsByType(userId: number, interactionType: string): Promise<UserInteraction[]> {
+    return await db
+      .select()
+      .from(userInteractions)
+      .where(and(
+        eq(userInteractions.userId, userId),
+        eq(userInteractions.interactionType, interactionType)
+      ))
+      .orderBy(desc(userInteractions.createdAt));
+  }
+
+  async createOrToggleInteraction(interaction: InsertUserInteraction): Promise<UserInteraction | undefined> {
+    // Check if the interaction already exists
+    const [existingInteraction] = await db
+      .select()
+      .from(userInteractions)
+      .where(and(
+        eq(userInteractions.userId, interaction.userId),
+        eq(userInteractions.contentType, interaction.contentType),
+        eq(userInteractions.contentId, interaction.contentId),
+        eq(userInteractions.interactionType, interaction.interactionType)
+      ));
+
+    if (existingInteraction) {
+      // If interaction exists, delete it (toggle off)
+      await db
+        .delete(userInteractions)
+        .where(eq(userInteractions.id, existingInteraction.id));
+      return undefined;
+    } else {
+      // If interaction doesn't exist, create it (toggle on)
+      const [newInteraction] = await db
+        .insert(userInteractions)
+        .values(interaction)
+        .returning();
+      return newInteraction;
+    }
+  }
+
+  async deleteInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<boolean> {
+    await db
+      .delete(userInteractions)
+      .where(and(
+        eq(userInteractions.userId, userId),
+        eq(userInteractions.contentType, contentType),
+        eq(userInteractions.contentId, contentId),
+        eq(userInteractions.interactionType, interactionType)
+      ));
+    return true;
+  }
+
+  async checkUserInteraction(userId: number, contentType: string, contentId: number, interactionType: string): Promise<boolean> {
+    const [interaction] = await db
+      .select()
+      .from(userInteractions)
+      .where(and(
+        eq(userInteractions.userId, userId),
+        eq(userInteractions.contentType, contentType),
+        eq(userInteractions.contentId, contentId),
+        eq(userInteractions.interactionType, interactionType)
+      ));
+    
+    return !!interaction;
   }
 }
 
