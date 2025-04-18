@@ -36,13 +36,23 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-// Mock function to simulate creating a community
-const mockCreateCommunity = async (values: FormValues): Promise<{ id: number }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ id: Math.floor(Math.random() * 1000) + 1 });
-    }, 1000);
+// Function to create a community
+const createCommunity = async (values: FormValues): Promise<any> => {
+  const response = await fetch('/api/communities', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(values),
+    credentials: 'include'
   });
+  
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || 'Failed to create community');
+  }
+  
+  return response.json();
 };
 
 const CreateCommunityWrapper = () => {
@@ -86,7 +96,7 @@ const CreateCommunityWrapper = () => {
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     try {
-      const community = await mockCreateCommunity(values);
+      const community = await createCommunity(values);
       
       toast({
         title: "Community created",
@@ -133,7 +143,7 @@ const CreateCommunityWrapper = () => {
                     <FormLabel>{t("communities.create.nameLabel")}</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("communities.create.namePlaceholder")} 
+                        placeholder="Enter a name for your community" 
                         {...field} 
                       />
                     </FormControl>
@@ -153,7 +163,7 @@ const CreateCommunityWrapper = () => {
                     <FormLabel>{t("communities.create.descriptionLabel")}</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder={t("communities.create.descriptionPlaceholder")} 
+                        placeholder="Describe the purpose, rules and topics of your community" 
                         className="min-h-[150px]"
                         {...field} 
                       />
