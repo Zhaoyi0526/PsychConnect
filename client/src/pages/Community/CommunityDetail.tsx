@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+import { checkAuthentication } from "@/lib/auth-utils";
 import {
   Users,
   ChevronLeft,
@@ -33,10 +33,28 @@ interface CommunityDetailProps {
 
 const CommunityDetail = ({ id }: CommunityDetailProps) => {
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("discussions");
   const [isMember, setIsMember] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const isAuthenticated = !!user;
+  
+  // Use direct API check for authentication
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userData = await checkAuthentication();
+        if (userData) {
+          setUser(userData);
+          console.log("Direct API auth successful in CommunityDetail", userData);
+        }
+      } catch (error) {
+        console.error("Auth check failed in CommunityDetail:", error);
+      }
+    };
+    
+    fetchUser();
+  }, []);
 
   // Fetch community details
   const { data: community, isLoading: isLoadingCommunity } = useQuery({
