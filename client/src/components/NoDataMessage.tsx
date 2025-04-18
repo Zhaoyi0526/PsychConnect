@@ -1,8 +1,7 @@
-import { useContext } from 'react';
 import { Link } from 'wouter';
 import { InboxIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { LanguageContext } from '@/context/LanguageContext';
+import { useTranslation } from 'react-i18next';
 
 interface NoDataMessageProps {
   message?: string;
@@ -17,7 +16,7 @@ export default function NoDataMessage({
   actionText,
   icon
 }: NoDataMessageProps) {
-  const { t } = useContext(LanguageContext);
+  const { t } = useTranslation();
   
   return (
     <div className="flex flex-col items-center justify-center text-center p-8 border border-dashed rounded-lg bg-muted/30">

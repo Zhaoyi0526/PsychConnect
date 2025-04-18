@@ -19,6 +19,10 @@ import CreateCommunity from "./pages/Community/CreateCommunity";
 import ResourceList from "./pages/Resources/ResourceList";
 import ResourceDetail from "./pages/Resources/ResourceDetail";
 import CreateResource from "./pages/Resources/CreateResource";
+import PsychTestList from "./pages/PsychTests/PsychTestList";
+import PsychTestDetail from "./pages/PsychTests/PsychTestDetail";
+import PsychTestResults from "./pages/PsychTests/PsychTestResults";
+import UserTestResults from "./pages/PsychTests/UserTestResults";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -85,6 +89,27 @@ const UserProfileWrapper = () => {
   return (
     <ErrorBoundary>
       <ProfilePage />
+    </ErrorBoundary>
+  );
+};
+
+const PsychTestDetailWrapper = () => {
+  const [, params] = useRoute<{ id: string }>("/psychology-tests/:id");
+  return (
+    <ErrorBoundary>
+      <PsychTestDetail />
+    </ErrorBoundary>
+  );
+};
+
+const PsychTestResultsWrapper = () => {
+  const [, params] = useRoute<{ id: string }>("/psychology-test-results/:id");
+  
+  const Component = () => <PsychTestResults />;
+  
+  return (
+    <ErrorBoundary>
+      <ProtectedRoute path="/psychology-test-results/:id" component={Component} />
     </ErrorBoundary>
   );
 };
@@ -196,6 +221,28 @@ function App() {
         <Route path="/profile/:username">
           <MainLayout>
             <UserProfileWrapper />
+          </MainLayout>
+        </Route>
+        
+        {/* Psychology Tests routes */}
+        <Route path="/psychology-tests">
+          <MainLayout>
+            <PsychTestList />
+          </MainLayout>
+        </Route>
+        <Route path="/psychology-tests/:id">
+          <MainLayout>
+            <PsychTestDetailWrapper />
+          </MainLayout>
+        </Route>
+        <Route path="/psychology-test-results/:id">
+          <MainLayout>
+            <PsychTestResultsWrapper />
+          </MainLayout>
+        </Route>
+        <Route path="/user/psychology-test-results">
+          <MainLayout>
+            <ProtectedRoute path="/user/psychology-test-results" component={UserTestResults} />
           </MainLayout>
         </Route>
         

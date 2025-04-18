@@ -1,6 +1,5 @@
 import { Loader2 } from 'lucide-react';
-import { useContext } from 'react';
-import { LanguageContext } from '@/context/LanguageContext';
+import { useTranslation } from 'react-i18next';
 
 interface LoadingSpinnerProps {
   message?: string;
@@ -11,7 +10,7 @@ export default function LoadingSpinner({
   message, 
   size = 'md' 
 }: LoadingSpinnerProps) {
-  const { t } = useContext(LanguageContext);
+  const { t } = useTranslation();
   
   const sizeMap = {
     sm: 'h-4 w-4',

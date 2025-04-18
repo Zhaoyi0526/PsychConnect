@@ -1,8 +1,7 @@
-import { useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
 import { motion } from 'framer-motion';
-import { LanguageContext } from '@/context/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { 
   Card, 
   CardHeader, 
@@ -19,14 +18,14 @@ import {
   Clock, 
   History, 
   ArrowRight, 
-  Certificate 
+  Award 
 } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import NoDataMessage from '@/components/NoDataMessage';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function UserTestResults() {
-  const { t } = useContext(LanguageContext);
+  const { t } = useTranslation();
   const [, setLocation] = useLocation();
   
   // Query user's test results
@@ -85,7 +84,7 @@ export default function UserTestResults() {
                         {result.test?.category || t('Psychological Test')}
                       </Badge>
                       <Badge>
-                        <Certificate className="h-4 w-4 mr-1" />
+                        <Award className="h-4 w-4 mr-1" />
                         {t('Completed')}
                       </Badge>
                     </div>

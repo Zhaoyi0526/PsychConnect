@@ -1,8 +1,7 @@
-import { useContext } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { LanguageContext } from '@/context/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +14,7 @@ export default function PsychTestResults() {
   const { id } = useParams();
   const resultId = parseInt(id);
   const [, setLocation] = useLocation();
-  const { t } = useContext(LanguageContext);
+  const { t } = useTranslation();
   
   // Query test result details
   const { data: result, isLoading, error } = useQuery({

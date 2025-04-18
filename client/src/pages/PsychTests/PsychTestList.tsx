@@ -1,9 +1,9 @@
-import { useState, useContext } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
-import { LanguageContext } from '@/context/LanguageContext';
-import { ThemeContext } from '@/context/ThemeContext';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '@/context/ThemeContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,8 +14,8 @@ import NoDataMessage from '@/components/NoDataMessage';
 import { PsychTest } from '@shared/schema';
 
 export default function PsychTestList() {
-  const { t } = useContext(LanguageContext);
-  const { theme } = useContext(ThemeContext);
+  const { t } = useTranslation();
+  const { theme } = useTheme();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   
   const { data: tests, isLoading, error } = useQuery<PsychTest[]>({
