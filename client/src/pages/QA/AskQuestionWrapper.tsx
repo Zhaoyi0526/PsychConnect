@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Question } from "@shared/schema";
 
 // Define form schema
 const formSchema = z.object({
@@ -32,13 +33,23 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-// Mock function to simulate asking a question
-const mockAskQuestion = async (values: FormValues): Promise<{ id: number }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({ id: Math.floor(Math.random() * 1000) + 1 });
-    }, 1000);
+// Function to create a question
+const createQuestion = async (values: FormValues): Promise<Question> => {
+  const response = await fetch('/api/questions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(values),
+    credentials: 'include'
   });
+  
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || 'Failed to create question');
+  }
+  
+  return response.json();
 };
 
 const AskQuestionWrapper = () => {
@@ -86,7 +97,7 @@ const AskQuestionWrapper = () => {
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     try {
-      const question = await mockAskQuestion(values);
+      const question = await createQuestion(values);
       
       toast({
         title: "Question posted",
@@ -250,7 +261,7 @@ const AskQuestionWrapper = () => {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? t("qa.ask.submitting") : t("qa.ask.submitButton")}
+                  {isSubmitting ? "Submitting..." : "Post Question"}
                 </Button>
               </div>
             </form>
