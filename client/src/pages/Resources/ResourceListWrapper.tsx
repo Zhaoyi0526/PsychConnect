@@ -15,6 +15,7 @@ import {
   ExternalLink,
   Calendar
 } from "lucide-react";
+import { InteractionButtons } from "@/components/InteractionButtons";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -287,17 +288,23 @@ const ResourceListWrapper = ({
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="pt-2 text-sm text-muted-foreground border-t">
-                <div className="flex justify-between w-full">
-                  <div className="flex items-center space-x-2">
-                    <div className="flex items-center">
-                      <Eye className="mr-1 h-4 w-4" />
-                      <span>{resource.views}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <ThumbsUp className="mr-1 h-4 w-4" />
-                      <span>{resource.likes}</span>
-                    </div>
+              <CardFooter className="pt-2 text-sm text-muted-foreground border-t flex-col">
+                <div className="w-full mb-2">
+                  <InteractionButtons
+                    contentType="resource"
+                    contentId={resource.id}
+                    likes={resource.likes}
+                    size="sm"
+                    onCommentClick={() => {
+                      window.location.href = `/resources/${resource.id}#comments`;
+                    }}
+                  />
+                </div>
+                
+                <div className="flex justify-between w-full mt-2">
+                  <div className="flex items-center">
+                    <Eye className="mr-1 h-3 w-3" />
+                    <span className="text-xs">{resource.views}</span>
                   </div>
                   
                   <div className="flex space-x-2">

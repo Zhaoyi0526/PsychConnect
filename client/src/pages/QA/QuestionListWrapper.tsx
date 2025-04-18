@@ -13,6 +13,7 @@ import {
   Search,
   Plus
 } from "lucide-react";
+import { InteractionButtons } from "@/components/InteractionButtons";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -214,42 +215,49 @@ const QuestionListWrapper = ({
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="pt-2 flex justify-between">
-                <div className="flex space-x-4 text-sm text-muted-foreground">
-                  <div className="flex items-center">
-                    <Eye className="mr-1 h-4 w-4" />
-                    <span>{question.views}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <ThumbsUp className="mr-1 h-4 w-4" />
-                    <span>{question.upvotes}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <ThumbsDown className="mr-1 h-4 w-4" />
-                    <span>{question.downvotes}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <MessageSquare className="mr-1 h-4 w-4" />
-                    <span>{question.answers || 0} {t("qa.detail.answerCount")}</span>
-                  </div>
+              <CardFooter className="pt-2 flex-col">
+                <div className="w-full mb-2">
+                  <InteractionButtons 
+                    contentType="question"
+                    contentId={question.id}
+                    likes={question.upvotes}
+                    commentsCount={question.answers || 0}
+                    size="sm"
+                    onCommentClick={() => {
+                      window.location.href = `/qa/${question.id}#answers`;
+                    }}
+                  />
                 </div>
                 
-                <div className="flex space-x-2">
-                  {manualUser && manualUser.id === question.userId && (
-                    <Button 
-                      size="sm" 
-                      variant="destructive" 
-                      onClick={() => handleDelete(question.id)}
-                      disabled={deleteInProgress}
-                    >
-                      Delete
+                <div className="flex justify-between w-full mt-2">
+                  <div className="flex items-center space-x-4 text-xs text-muted-foreground">
+                    <div className="flex items-center">
+                      <Eye className="mr-1 h-3 w-3" />
+                      <span>{question.views}</span>
+                    </div>
+                    <div className="flex items-center">
+                      <ThumbsDown className="mr-1 h-3 w-3" />
+                      <span>{question.downvotes}</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex space-x-2">
+                    {manualUser && manualUser.id === question.userId && (
+                      <Button 
+                        size="sm" 
+                        variant="destructive" 
+                        onClick={() => handleDelete(question.id)}
+                        disabled={deleteInProgress}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                    <Button asChild size="sm" variant="ghost">
+                      <Link to={`/qa/${question.id}`}>
+                        View Question
+                      </Link>
                     </Button>
-                  )}
-                  <Button asChild size="sm" variant="ghost">
-                    <Link to={`/qa/${question.id}`}>
-                      View Question
-                    </Link>
-                  </Button>
+                  </div>
                 </div>
               </CardFooter>
             </Card>

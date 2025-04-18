@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Trash
 } from "lucide-react";
+import { InteractionButtons } from "@/components/InteractionButtons";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -193,24 +194,29 @@ const JournalListWrapper = () => {
                         </div>
                       </div>
                     </CardContent>
-                    <CardFooter className="pt-2 text-sm text-muted-foreground">
-                      <div className="flex justify-between w-full">
+                    <CardFooter className="pt-2 text-sm text-muted-foreground flex-col">
+                      <div className="w-full mb-2">
+                        <InteractionButtons
+                          contentType="journal"
+                          contentId={journal.id}
+                          likes={journal.likes}
+                          commentsCount={journal.comments || 0}
+                          size="sm"
+                          onCommentClick={() => {
+                            window.location.href = `/journals/${journal.id}#comments`;
+                          }}
+                        />
+                      </div>
+                      
+                      <div className="flex justify-between w-full mt-2">
                         <div className="flex items-center">
                           <Calendar className="mr-1 h-3 w-3" />
-                          <span>{formatDate(journal.createdAt)}</span>
+                          <span className="text-xs">{formatDate(journal.createdAt)}</span>
                         </div>
                         <div className="flex items-center space-x-3">
                           <div className="flex items-center">
                             <Eye className="mr-1 h-3 w-3" />
-                            <span>{journal.views}</span>
-                          </div>
-                          <div className="flex items-center">
-                            <ThumbsUp className="mr-1 h-3 w-3" />
-                            <span>{journal.likes}</span>
-                          </div>
-                          <div className="flex items-center">
-                            <MessageSquare className="mr-1 h-3 w-3" />
-                            <span>{journal.comments || 0}</span>
+                            <span className="text-xs">{journal.views}</span>
                           </div>
                           {user && user.id === journal.userId && (
                             <Button 
@@ -323,20 +329,29 @@ const JournalListWrapper = () => {
                         {stripHtml(journal.content).substring(0, 150)}...
                       </p>
                     </CardContent>
-                    <CardFooter className="pt-2 text-sm text-muted-foreground">
-                      <div className="flex justify-between w-full">
+                    <CardFooter className="pt-2 text-sm text-muted-foreground flex-col">
+                      <div className="w-full mb-2">
+                        <InteractionButtons
+                          contentType="journal"
+                          contentId={journal.id}
+                          likes={journal.likes}
+                          commentsCount={journal.comments || 0}
+                          size="sm"
+                          onCommentClick={() => {
+                            window.location.href = `/journals/${journal.id}#comments`;
+                          }}
+                        />
+                      </div>
+                      
+                      <div className="flex justify-between w-full mt-2">
                         <div className="flex items-center">
                           <Calendar className="mr-1 h-3 w-3" />
-                          <span>{formatDate(journal.createdAt)}</span>
+                          <span className="text-xs">{formatDate(journal.createdAt)}</span>
                         </div>
-                        <div className="flex items-center space-x-4">
+                        <div className="flex items-center space-x-3">
                           <div className="flex items-center">
                             <Eye className="mr-1 h-3 w-3" />
-                            <span>{journal.views}</span>
-                          </div>
-                          <div className="flex items-center">
-                            <ThumbsUp className="mr-1 h-3 w-3" />
-                            <span>{journal.likes}</span>
+                            <span className="text-xs">{journal.views}</span>
                           </div>
                           <Button 
                             variant="ghost" 
