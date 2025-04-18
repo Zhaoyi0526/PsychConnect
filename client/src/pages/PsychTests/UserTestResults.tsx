@@ -110,21 +110,43 @@ export default function UserTestResults() {
                       )}
                     </div>
                     
-                    {result.scaleScores && Object.keys(result.scaleScores).length > 0 && (
+                    {result.scaleScores && (
                       <div className="mt-2">
                         <h3 className="text-sm font-medium mb-1">{t('Scale Scores')}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                          {Object.entries(result.scaleScores).slice(0, 2).map(([scale, score]) => (
-                            <div key={scale} className="flex items-center justify-between">
-                              <span className="text-sm truncate">{scale}</span>
-                              <Badge variant="secondary">{score}/100</Badge>
-                            </div>
-                          ))}
-                          {Object.keys(result.scaleScores).length > 2 && (
-                            <div className="text-sm text-muted-foreground">
-                              +{Object.keys(result.scaleScores).length - 2} {t('more scales')}
-                            </div>
-                          )}
+                          {(() => {
+                            // Parse scale scores with error handling
+                            let scaleScoresObj = {};
+                            try {
+                              scaleScoresObj = typeof result.scaleScores === 'string' 
+                                ? JSON.parse(result.scaleScores) 
+                                : result.scaleScores;
+                            } catch (error) {
+                              console.error('Error parsing scaleScores:', error);
+                              return <p className="text-sm text-red-500">{t('Error processing test scores')}</p>;
+                            }
+                            
+                            if (Object.keys(scaleScoresObj).length === 0) {
+                              return <p className="text-sm text-muted-foreground">{t('No scale scores available')}</p>;
+                            }
+                            
+                            const entries = Object.entries(scaleScoresObj);
+                            return (
+                              <>
+                                {entries.slice(0, 2).map(([scale, score]) => (
+                                  <div key={scale} className="flex items-center justify-between">
+                                    <span className="text-sm truncate">{scale}</span>
+                                    <Badge variant="secondary">{score}/100</Badge>
+                                  </div>
+                                ))}
+                                {entries.length > 2 && (
+                                  <div className="text-sm text-muted-foreground">
+                                    +{entries.length - 2} {t('more scales')}
+                                  </div>
+                                )}
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
                     )}

@@ -896,14 +896,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Test results submission body:', JSON.stringify(req.body));
       
       try {
-        const resultData = validateBody(insertPsychTestResultSchema, req.body);
-        console.log('Validated result data:', JSON.stringify(resultData));
+        // Instead of using the schema validation, we'll manually process the data
+        // since the raw JSON validation is causing issues
+        const { testId, startedAt, completedAt, duration, rawResponses, scaleScores, interpretationSummary } = req.body;
+        
+        if (!testId || isNaN(Number(testId))) {
+          throw new Error('Invalid or missing testId');
+        }
+        
         const userId = req.user.id;
         
-        const result = await storage.createPsychTestResult({
-          ...resultData,
-          userId
-        });
+        // Create a sanitized payload
+        const payload = {
+          testId: Number(testId),
+          userId,
+          startedAt: startedAt ? new Date(startedAt) : new Date(),
+          completedAt: completedAt ? new Date(completedAt) : null,
+          duration: duration ? Number(duration) : null,
+          rawResponses: typeof rawResponses === 'string' ? rawResponses : JSON.stringify(rawResponses || {}),
+          scaleScores: typeof scaleScores === 'string' ? scaleScores : JSON.stringify(scaleScores || {}),
+          interpretationSummary: interpretationSummary || null
+        };
+        
+        console.log('Processed payload:', JSON.stringify(payload));
+        
+        // Create the test result
+        const result = await storage.createPsychTestResult(payload);
         
         res.status(201).json(result);
       } catch (validationError) {

@@ -97,22 +97,35 @@ export default function PsychTestResults() {
                   {t('Your Results')}
                 </h3>
                 
-                {result.scaleScores && Object.keys(result.scaleScores).length > 0 ? (
+                {result.scaleScores ? (
                   <div className="space-y-4">
-                    {Object.entries(result.scaleScores).map(([scale, score]) => (
-                      <div key={scale}>
-                        <div className="flex justify-between items-center mb-1">
-                          <p className="font-medium">{scale}</p>
-                          <p className="text-sm">{score}/100</p>
+                    {(() => {
+                      // Parse scale scores with error handling
+                      let scaleScoresObj = {};
+                      try {
+                        scaleScoresObj = typeof result.scaleScores === 'string' 
+                          ? JSON.parse(result.scaleScores) 
+                          : result.scaleScores;
+                      } catch (error) {
+                        console.error('Error parsing scaleScores:', error);
+                        return <p>{t('Error processing test scores')}</p>;
+                      }
+                      
+                      return Object.entries(scaleScoresObj).map(([scale, score]) => (
+                        <div key={scale}>
+                          <div className="flex justify-between items-center mb-1">
+                            <p className="font-medium">{scale}</p>
+                            <p className="text-sm">{score}/100</p>
+                          </div>
+                          <div className="h-2 bg-muted rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-primary rounded-full" 
+                              style={{ width: `${typeof score === 'number' ? score : 0}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-2 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-primary rounded-full" 
-                            style={{ width: `${score}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
+                      ));
+                    })()}
                   </div>
                 ) : (
                   <Card className="bg-muted/50">
