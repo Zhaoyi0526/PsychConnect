@@ -82,7 +82,7 @@ const AIClinic: React.FC = () => {
     mutationFn: async ({ messages, testResultId }: { messages: ChatMessage[], testResultId?: string }) => {
       const response = await apiRequest('POST', '/api/ai/chat', {
         messages,
-        testResultId: testResultId ? parseInt(testResultId) : undefined
+        testResultId: testResultId && testResultId !== 'none' ? parseInt(testResultId) : undefined
       });
       return response.json();
     },
@@ -177,7 +177,7 @@ const AIClinic: React.FC = () => {
   };
 
   const handleShareTestResults = () => {
-    if (!selectedTestId) {
+    if (!selectedTestId || selectedTestId === 'none') {
       toast({
         title: 'No test selected',
         description: 'Please select a test to share its results',
@@ -335,7 +335,7 @@ const AIClinic: React.FC = () => {
                               <SelectValue placeholder="Select a test" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="">None</SelectItem>
+                              <SelectItem value="none">None</SelectItem>
                               {testResults.map((result: any) => (
                                 <SelectItem key={result.result.id} value={result.result.id.toString()}>
                                   {result.test?.title || 'Unknown Test'} ({result.result.createdAt ? 
@@ -411,6 +411,7 @@ const AIClinic: React.FC = () => {
                             <SelectValue placeholder="Choose a test result" />
                           </SelectTrigger>
                           <SelectContent>
+                            <SelectItem value="none">None</SelectItem>
                             {testResults.map((result: any) => (
                               <SelectItem key={result.result.id} value={result.result.id.toString()}>
                                 {result.test?.title || 'Unknown Test'} ({result.result.createdAt ? 
@@ -421,7 +422,7 @@ const AIClinic: React.FC = () => {
                         </Select>
                       </div>
                       
-                      {selectedTestId && (
+                      {selectedTestId && selectedTestId !== 'none' && (
                         <div className="rounded-lg border p-4 space-y-4">
                           {testResults.map((result: any) => 
                             result.result.id.toString() === selectedTestId ? (
