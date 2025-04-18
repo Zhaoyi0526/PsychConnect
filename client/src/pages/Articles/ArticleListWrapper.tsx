@@ -10,8 +10,10 @@ import {
   Plus,
   Calendar,
   Clock,
-  Filter
+  Filter,
+  Trash
 } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,15 +40,22 @@ interface Article {
   tags?: string[];
 }
 
-const ArticleListWrapper = () => {
+interface ArticleListWrapperProps {
+  manualUser?: any;
+  articles?: Article[];
+  isLoading?: boolean;
+  refetch?: () => void;
+}
+
+const ArticleListWrapper = ({ 
+  manualUser, 
+  articles = [] as Article[], 
+  isLoading = false,
+  refetch = () => {} 
+}: ArticleListWrapperProps) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
-
-  // Fetch articles
-  const { data: articles = [] as Article[], isLoading } = useQuery<Article[]>({
-    queryKey: ['/api/articles'],
-  });
 
   // Format date relative to now
   const formatDate = (dateString: string) => {
@@ -225,9 +234,50 @@ const ArticleListWrapper = () => {
                     <MessageSquare className="mr-1 h-3 w-3" />
                     <span>{article.comments || 0}</span>
                   </div>
-                  <div className="flex items-center">
-                    <Clock className="mr-1 h-3 w-3" />
-                    {formatDate(article.createdAt).split(' ')[0]}
+                  <div className="flex items-center space-x-3">
+                    <div className="flex items-center">
+                      <Clock className="mr-1 h-3 w-3" />
+                      {formatDate(article.createdAt).split(' ')[0]}
+                    </div>
+                    {manualUser && (manualUser.id === article.userId || manualUser.role === 'admin') && (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-5 w-5 text-destructive hover:text-destructive/80"
+                        onClick={async (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          
+                          if (confirm("Are you sure you want to delete this article?")) {
+                            try {
+                              const response = await fetch(`/api/articles/${article.id}`, {
+                                method: 'DELETE',
+                                credentials: 'include'
+                              });
+                              
+                              if (response.ok) {
+                                // Clear the cache and force a refetch
+                                queryClient.invalidateQueries({ queryKey: ['/api/articles'] });
+                                
+                                // Force an immediate refetch
+                                await refetch();
+                                
+                                // Show success message
+                                alert("Article deleted successfully");
+                              } else {
+                                const errorData = await response.json().catch(() => ({}));
+                                throw new Error(errorData.message || "Failed to delete article");
+                              }
+                            } catch (err) {
+                              console.error("Delete error:", err);
+                              alert(err instanceof Error ? err.message : "Failed to delete article");
+                            }
+                          }
+                        }}
+                      >
+                        <Trash className="h-3 w-3" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardFooter>
