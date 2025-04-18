@@ -103,7 +103,13 @@ const AuthPage = () => {
     console.error("Auth context error in auth page:", error);
   }
   
-  const [mode, setMode] = useState<FormMode>("login");
+  // Get tab from URL query parameter
+  const getInitialTab = (): FormMode => {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get("tab") === "register" ? "register" : "login";
+  };
+  
+  const [mode, setMode] = useState<FormMode>(getInitialTab());
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const loginForm = useForm<z.infer<typeof loginSchema>>({
@@ -226,10 +232,10 @@ const AuthPage = () => {
               <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-28 w-auto" />
             </div>
             <h2 className="mt-4 text-3xl font-heading font-extrabold">
-              {t("auth.welcomeBack")}
+              {mode === "login" ? t("auth.welcomeBack") : t("auth.welcomeToPlatform")}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              {t("auth.accountAccess")}
+              {mode === "login" ? t("auth.accountAccess") : t("auth.createAccount")}
             </p>
           </div>
 

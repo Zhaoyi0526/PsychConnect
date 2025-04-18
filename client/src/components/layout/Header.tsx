@@ -220,7 +220,7 @@ const Header = () => {
                   <Link to="/auth">{t("auth.login")}</Link>
                 </Button>
                 <Button asChild>
-                  <Link to="/auth">{t("auth.register")}</Link>
+                  <Link to="/auth?tab=register">{t("auth.register")}</Link>
                 </Button>
               </div>
             )}
@@ -265,7 +265,7 @@ const Header = () => {
                   <Link to="/auth">{t("auth.login")}</Link>
                 </Button>
                 <Button asChild className="w-full justify-start">
-                  <Link to="/auth">{t("auth.register")}</Link>
+                  <Link to="/auth?tab=register">{t("auth.register")}</Link>
                 </Button>
               </div>
             )}
