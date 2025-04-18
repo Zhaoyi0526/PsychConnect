@@ -263,7 +263,7 @@ const CreateCommunityWrapper = () => {
                         />
                       </FormControl>
                       <div className="space-y-1 leading-none">
-                        <FormLabel>{t("communities.create.privateLabel")}</FormLabel>
+                        <FormLabel>Private Community</FormLabel>
                         <FormDescription>
                           Private communities are only visible to members
                         </FormDescription>
@@ -284,7 +284,7 @@ const CreateCommunityWrapper = () => {
                         />
                       </FormControl>
                       <div className="space-y-1 leading-none">
-                        <FormLabel>{t("communities.create.approvalLabel")}</FormLabel>
+                        <FormLabel>Require Approval</FormLabel>
                         <FormDescription>
                           New members must be approved by community moderators
                         </FormDescription>
@@ -303,7 +303,7 @@ const CreateCommunityWrapper = () => {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? t("communities.create.submitting") : t("communities.create.submitButton")}
+                  {isSubmitting ? "Creating community..." : "Create Community"}
                 </Button>
               </div>
             </form>
