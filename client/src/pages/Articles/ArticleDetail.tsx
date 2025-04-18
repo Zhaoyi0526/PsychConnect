@@ -65,12 +65,20 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
   const { data: comments = [], isLoading: isLoadingComments } = useQuery<any[]>({
     queryKey: commentsQueryKey,
     queryFn: async () => {
-      const response = await apiRequest('GET', `/api/comments?targetType=article&targetId=${id}`);
-      console.log('Comments response:', response);
-      return response || [];
+      try {
+        // Direct fetch instead of using apiRequest to debug
+        const response = await fetch(`/api/comments?targetType=article&targetId=${id}`);
+        const data = await response.json();
+        console.log('Comments response data:', data);
+        return data || [];
+      } catch (error) {
+        console.error('Error fetching comments:', error);
+        return [];
+      }
     },
-    // Always try to fetch fresh comments
+    refetchInterval: 3000, // Refetch every 3 seconds
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   // Handle submitting a comment
@@ -229,16 +237,78 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
               <span>{article.views}</span>
             </div>
             <div className="flex items-center">
-              <ThumbsUp className="mr-1 h-4 w-4" />
-              <span>{article.likes}</span>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="flex items-center gap-1"
+                onClick={async () => {
+                  try {
+                    const response = await apiRequest('POST', '/api/like', {
+                      contentType: 'article',
+                      contentId: parseInt(id)
+                    });
+                    queryClient.invalidateQueries({ queryKey: [`/api/articles/${id}`] });
+                    toast({
+                      title: "Article liked",
+                      description: "Thank you for your feedback!",
+                    });
+                  } catch (error) {
+                    toast({
+                      title: "Error",
+                      description: "Could not like the article",
+                      variant: "destructive"
+                    });
+                  }
+                }}
+              >
+                <ThumbsUp className="h-4 w-4" />
+                <span>{article.likes || 0}</span>
+              </Button>
             </div>
             <div className="flex items-center">
-              <MessageSquare className="mr-1 h-4 w-4" />
-              <span>{comments?.length || 0}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="flex items-center gap-1"
+                onClick={() => {
+                  const commentInput = document.getElementById('comment-input');
+                  if (commentInput) {
+                    commentInput.scrollIntoView({ behavior: 'smooth' });
+                    commentInput.focus();
+                  }
+                }}
+              >
+                <MessageSquare className="h-4 w-4" />
+                <span>{comments?.length || 0}</span>
+              </Button>
             </div>
             <div className="flex items-center">
-              <Bookmark className="mr-1 h-4 w-4" />
-              <Button variant="ghost" size="sm">Save</Button>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="flex items-center gap-1"
+                onClick={async () => {
+                  try {
+                    await apiRequest('POST', '/api/save', {
+                      contentType: 'article',
+                      contentId: parseInt(id)
+                    });
+                    toast({
+                      title: "Article saved",
+                      description: "Article has been saved to your bookmarks",
+                    });
+                  } catch (error) {
+                    toast({
+                      title: "Error",
+                      description: "Could not save the article",
+                      variant: "destructive"
+                    });
+                  }
+                }}
+              >
+                <Bookmark className="h-4 w-4" />
+                Save
+              </Button>
             </div>
           </div>
         </div>

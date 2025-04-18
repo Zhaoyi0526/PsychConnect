@@ -125,6 +125,7 @@ export const communities = pgTable("communities", {
   tags: text("tags").array(),
   creatorId: integer("creator_id").notNull(),
   membersCount: integer("members_count").default(0),
+  likes: integer("likes").default(0),
   createdAt: timestamp("created_at").defaultNow()
 });
 

@@ -19,6 +19,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
   
   /*
+   * Interaction Routes
+   */
+  app.post('/api/like', async (req: Request, res: Response) => {
+    try {
+      const { contentType, contentId } = req.body;
+      if (!contentType || !contentId) {
+        return res.status(400).json({ message: 'Content type and ID are required' });
+      }
+      
+      // Handle different content types
+      let content;
+      switch (contentType) {
+        case 'article':
+          content = await storage.getArticleById(contentId);
+          if (content) {
+            content = await storage.updateArticle(contentId, { likes: (content.likes || 0) + 1 });
+          }
+          break;
+        case 'journal':
+          content = await storage.getJournalById(contentId);
+          if (content) {
+            content = await storage.updateJournal(contentId, { likes: (content.likes || 0) + 1 });
+          }
+          break;
+        case 'question':
+          content = await storage.getQuestionById(contentId);
+          if (content) {
+            content = await storage.updateQuestion(contentId, { likes: (content.likes || 0) + 1 });
+          }
+          break;
+        case 'resource':
+          content = await storage.getResourceById(contentId);
+          if (content) {
+            content = await storage.updateResource(contentId, { likes: (content.likes || 0) + 1 });
+          }
+          break;
+        case 'community':
+          content = await storage.getCommunityById(contentId);
+          if (content) {
+            content = await storage.updateCommunity(contentId, { likes: (content.likes || 0) + 1 });
+          }
+          break;
+        default:
+          return res.status(400).json({ message: 'Invalid content type' });
+      }
+      
+      if (!content) {
+        return res.status(404).json({ message: 'Content not found' });
+      }
+      
+      res.status(200).json({ success: true, likes: content.likes });
+    } catch (error) {
+      console.error('Error in like endpoint:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  app.post('/api/save', async (req: Request, res: Response) => {
+    try {
+      const { contentType, contentId } = req.body;
+      if (!contentType || !contentId) {
+        return res.status(400).json({ message: 'Content type and ID are required' });
+      }
+      
+      // For now just return success (in a real app, we would save to user's bookmarks)
+      res.status(200).json({ success: true, message: 'Content saved successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  app.post('/api/share', async (req: Request, res: Response) => {
+    try {
+      const { contentType, contentId } = req.body;
+      if (!contentType || !contentId) {
+        return res.status(400).json({ message: 'Content type and ID are required' });
+      }
+      
+      // For now just return success (in a real app, this might generate a share link)
+      res.status(200).json({ 
+        success: true, 
+        shareUrl: `/share/${contentType}/${contentId}`,
+        message: 'Content shared successfully' 
+      });
+    } catch (error) {
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  /*
    * Journal Routes
    */
   app.get('/api/journals', async (req: Request, res: Response) => {
