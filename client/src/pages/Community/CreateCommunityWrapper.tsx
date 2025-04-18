@@ -126,7 +126,7 @@ const CreateCommunityWrapper = () => {
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl font-heading">
-            {t("communities.create.title")}
+            Create a New Community
           </CardTitle>
           <CardDescription>
             Create a community for like-minded psychology enthusiasts
@@ -140,7 +140,7 @@ const CreateCommunityWrapper = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("communities.create.nameLabel")}</FormLabel>
+                    <FormLabel>Community Name</FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="Enter a name for your community" 
@@ -160,7 +160,7 @@ const CreateCommunityWrapper = () => {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("communities.create.descriptionLabel")}</FormLabel>
+                    <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea 
                         placeholder="Describe the purpose, rules and topics of your community" 
@@ -181,10 +181,10 @@ const CreateCommunityWrapper = () => {
                 name="coverImage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("communities.create.coverImageLabel")}</FormLabel>
+                    <FormLabel>Cover Image</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("communities.create.coverImagePlaceholder")} 
+                        placeholder="Paste a URL to an image (e.g., https://example.com/image.jpg)" 
                         {...field} 
                       />
                     </FormControl>
@@ -202,7 +202,7 @@ const CreateCommunityWrapper = () => {
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("communities.create.categoryLabel")}</FormLabel>
+                      <FormLabel>Category</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -230,10 +230,10 @@ const CreateCommunityWrapper = () => {
                   name="tags"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("communities.create.tagsLabel")}</FormLabel>
+                      <FormLabel>Tags</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder={t("communities.create.tagsPlaceholder")} 
+                          placeholder="E.g., research, therapy, students, networking" 
                           value={field.value ? field.value.join(", ") : ""}
                           onChange={(e) => {
                             const value = e.target.value;
