@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+import { checkAuthentication } from "@/lib/auth-utils";
 import {
   ThumbsUp,
   ThumbsDown,
@@ -33,11 +33,28 @@ interface QuestionDetailProps {
 
 const QuestionDetail = ({ id }: QuestionDetailProps) => {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const isAuthenticated = !!user;
   const { toast } = useToast();
   const [answerText, setAnswerText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const isAuthenticated = !!user;
+  
+  // Use direct API check for authentication
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userData = await checkAuthentication();
+        if (userData) {
+          setUser(userData);
+          console.log("Direct API auth successful in QuestionDetail", userData);
+        }
+      } catch (error) {
+        console.error("Auth check failed in QuestionDetail:", error);
+      }
+    };
+    
+    fetchUser();
+  }, []);
 
   // Fetch question details
   const { data: question, isLoading: isLoadingQuestion } = useQuery({

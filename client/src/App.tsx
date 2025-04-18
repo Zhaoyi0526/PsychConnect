@@ -40,9 +40,12 @@ const JournalDetailWrapper = () => {
 const QuestionDetailWrapper = () => {
   const [, params] = useRoute<{ id: string }>("/qa/:id");
   const id = params?.id || "1";
+  
+  const Component = () => <QuestionDetail id={id} />;
+  
   return (
     <ErrorBoundary>
-      <QuestionDetail id={id} />
+      <ProtectedRoute path="/qa/:id" component={Component} />
     </ErrorBoundary>
   );
 };
