@@ -13,7 +13,6 @@ import {
   Calendar,
   Trash
 } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
 import { queryClient } from "@/lib/queryClient";
 
 import { Button } from "@/components/ui/button";
@@ -38,9 +37,12 @@ interface Community {
   members?: Array<{user: number}>;
 }
 
-const CommunityListWrapper = () => {
+interface CommunityListWrapperProps {
+  manualUser?: any;
+}
+
+const CommunityListWrapper = ({ manualUser }: CommunityListWrapperProps) => {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
@@ -226,7 +228,7 @@ const CommunityListWrapper = () => {
                       <Clock className="mr-1 h-3 w-3" />
                       <span>{formatDate(community.createdAt)}</span>
                     </div>
-                    {user && (user.id === community.creatorId || user.role === 'admin') && (
+                    {manualUser && (manualUser.id === community.creatorId || manualUser.role === 'admin') && (
                       <Button 
                         variant="ghost" 
                         size="icon" 
