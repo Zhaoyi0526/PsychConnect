@@ -99,7 +99,13 @@ const CreateResourceWrapper = () => {
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     try {
-      const resource = await mockCreateResource(values);
+      // Add contributor ID (will be replaced by server with logged-in user)
+      const resourceToCreate = {
+        ...values,
+        contributorId: 1 // Server will replace with actual user ID
+      };
+      
+      const resource = await createResource(resourceToCreate);
       
       toast({
         title: "Resource added",
@@ -119,6 +125,7 @@ const CreateResourceWrapper = () => {
         description: message,
         variant: "destructive",
       });
+      console.error("Error creating resource:", error);
     } finally {
       setIsSubmitting(false);
     }

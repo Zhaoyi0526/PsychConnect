@@ -62,9 +62,15 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
 
   // Fetch comments
   const commentsQueryKey = [`/api/comments`, { targetType: 'article', targetId: id }];
-  const { data: comments, isLoading: isLoadingComments } = useQuery({
+  const { data: comments = [], isLoading: isLoadingComments } = useQuery<any[]>({
     queryKey: commentsQueryKey,
-    queryFn: () => apiRequest('GET', `/api/comments?targetType=article&targetId=${id}`),
+    queryFn: async () => {
+      const response = await apiRequest('GET', `/api/comments?targetType=article&targetId=${id}`);
+      console.log('Comments response:', response);
+      return response || [];
+    },
+    // Always try to fetch fresh comments
+    staleTime: 0,
   });
 
   // Handle submitting a comment
