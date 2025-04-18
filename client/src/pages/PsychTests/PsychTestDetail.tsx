@@ -240,7 +240,7 @@ export default function PsychTestDetail() {
                 )}
                 
                 {!user && (
-                  <Alert className="mt-4" variant="warning">
+                  <Alert className="mt-4 border-yellow-400 text-yellow-700 bg-yellow-50 dark:bg-yellow-950 dark:text-yellow-300">
                     <UserRound className="h-4 w-4" />
                     <AlertTitle>{t('Authentication Notice')}</AlertTitle>
                     <AlertDescription>
