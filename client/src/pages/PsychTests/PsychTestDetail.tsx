@@ -11,9 +11,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Brain, Info, Clock, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Brain, Info, Clock, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, UserRound } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, getQueryFn } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { PsychTest, PsychTestQuestion, PsychTestOption } from '@shared/schema';
 
@@ -24,12 +24,36 @@ interface DetailedPsychTest extends PsychTest {
 
 export default function PsychTestDetail() {
   const { id } = useParams();
-  const testId = parseInt(id);
+  const testId = parseInt(id || "0");
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const contentRef = useRef<HTMLDivElement>(null);
+  
+  // Get current user via direct API call instead of useAuth hook
+  const [user, setUser] = useState<any>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  
+  useEffect(() => {
+    // Direct API check for authentication
+    fetch('/api/user')
+      .then(res => {
+        if (res.ok) return res.json();
+        throw new Error('Not authenticated');
+      })
+      .then(userData => {
+        console.log("PsychTestDetail: Auth successful:", userData);
+        setUser(userData);
+      })
+      .catch(err => {
+        console.log("PsychTestDetail: Auth check failed:", err.message);
+        setUser(null);
+      })
+      .finally(() => {
+        setIsAuthLoading(false);
+      });
+  }, []);
   
   // State for test taking
   const [currentStep, setCurrentStep] = useState<'info' | 'questions' | 'results'>('info');
@@ -118,6 +142,19 @@ export default function PsychTestDetail() {
   const handleFinishTest = () => {
     if (!test || !startTime) return;
     
+    // Check if user is authenticated
+    if (!user) {
+      toast({
+        title: t('Authentication Required'),
+        description: t('Please log in to save your test results.'),
+        variant: 'destructive',
+      });
+      
+      // Redirect to login page
+      setLocation('/auth?redirect=' + encodeURIComponent(`/psychology-tests/${testId}`));
+      return;
+    }
+    
     const endTime = new Date();
     const duration = Math.round((endTime.getTime() - startTime.getTime()) / 1000); // in seconds
     
@@ -200,6 +237,16 @@ export default function PsychTestDetail() {
                       ))}
                     </div>
                   </div>
+                )}
+                
+                {!user && (
+                  <Alert className="mt-4" variant="warning">
+                    <UserRound className="h-4 w-4" />
+                    <AlertTitle>{t('Authentication Notice')}</AlertTitle>
+                    <AlertDescription>
+                      {t('You can take this test without logging in, but you\'ll need to sign in to save your results at the end.')}
+                    </AlertDescription>
+                  </Alert>
                 )}
               </CardContent>
               <CardFooter className="flex justify-end">
