@@ -104,13 +104,16 @@ export function InteractionButtons({
       }
       
       // Invalidate queries to ensure data consistency
-      queryClient.invalidateQueries({ 
-        queryKey: [`/api/${contentType}s/${contentId}`]
-      });
-      
-      queryClient.invalidateQueries({ 
-        queryKey: [`/api/${contentType}s`]
-      });
+      // Wait for invalidation to complete to prevent race conditions
+      await Promise.all([
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/${contentType}s/${contentId}`]
+        }),
+        
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/${contentType}s`]
+        })
+      ]);
       
       // Also invalidate the user's interaction status
       queryClient.invalidateQueries({
@@ -154,10 +157,18 @@ export function InteractionButtons({
         setIsSaved(responseData.isSaved);
       }
       
-      // Invalidate user interactions query
-      queryClient.invalidateQueries({
-        queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
-      });
+      // Invalidate related queries to ensure data consistency
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
+        }),
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/${contentType}s/${contentId}`]
+        }),
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/${contentType}s`]
+        })
+      ]);
       
       toast({
         title: newIsSaved ? "Saved!" : "Removed from bookmarks",

@@ -95,7 +95,13 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
       
       // Clear comment text and refetch comments
       setCommentText("");
-      queryClient.invalidateQueries({ queryKey: commentsQueryKey });
+      
+      // Invalidate both comments and the article itself to update comment counts everywhere
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: commentsQueryKey }),
+        queryClient.invalidateQueries({ queryKey: [`/api/articles/${id}`] }),
+        queryClient.invalidateQueries({ queryKey: ['/api/articles'] })
+      ]);
       
       toast({
         title: "Comment posted",
