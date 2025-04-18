@@ -1,0 +1,158 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Calendar } from 'lucide-react';
+import { formatDistance } from 'date-fns';
+import { Link } from 'wouter';
+import { useTranslation } from 'react-i18next';
+import { DirectInteractionButtons } from './DirectInteractionButtons';
+import { apiRequest } from '@/lib/queryClient';
+
+interface ArticleCardProps {
+  article: any;
+  user: any;
+}
+
+export function ArticleCard({ article, user }: ArticleCardProps) {
+  const { t } = useTranslation();
+  const [likes, setLikes] = useState<number>(article.likes || 0);
+  const [isLiked, setIsLiked] = useState<boolean>(false);
+  const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [commentsCount, setCommentsCount] = useState<number>(article.comments || 0);
+  
+  // Format date relative to now
+  const formatDate = (dateString: string) => {
+    return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
+  };
+  
+  // Load user's interaction status with this article
+  useEffect(() => {
+    // If there's no user, we can't have interactions
+    if (!user) {
+      setIsLiked(false);
+      setIsSaved(false);
+      return;
+    }
+    
+    // Fetch interaction status
+    const fetchInteractionStatus = async () => {
+      try {
+        const response = await fetch(`/api/user/interactions/article/${article.id}`);
+        
+        if (response.ok) {
+          const data = await response.json();
+          setIsLiked(data.isLiked || false);
+          setIsSaved(data.isSaved || false);
+        }
+      } catch (error) {
+        console.error('Error fetching interaction status:', error);
+      }
+    };
+    
+    fetchInteractionStatus();
+  }, [article.id, user]);
+  
+  // When article changes, update our local state
+  useEffect(() => {
+    setLikes(article.likes || 0);
+    setCommentsCount(article.comments || 0);
+  }, [article]);
+  
+  // Handlers for interaction callbacks
+  const handleLikeSuccess = (newLikes: number, newIsLiked: boolean) => {
+    console.log(`Article ${article.id} like updated:`, { newLikes, newIsLiked });
+    setLikes(newLikes);
+    setIsLiked(newIsLiked);
+  };
+  
+  const handleSaveSuccess = (newIsSaved: boolean) => {
+    console.log(`Article ${article.id} save updated:`, { newIsSaved });
+    setIsSaved(newIsSaved);
+  };
+  
+  return (
+    <Card className="overflow-hidden hover:shadow-md transition-shadow">
+      {article.coverImage ? (
+        <div className="relative h-48">
+          <img 
+            src={article.coverImage}
+            alt={article.title}
+            className="h-full w-full object-cover"
+          />
+          {article.type && (
+            <Badge className="absolute top-2 right-2" variant={
+              article.type === "case_study" ? "secondary" : 
+              article.type === "research_summary" ? "outline" : 
+              "default"
+            }>
+              {article.type === "case_study" ? "Case Study" : 
+               article.type === "research_summary" ? "Research" : 
+               "Article"}
+            </Badge>
+          )}
+        </div>
+      ) : (
+        <div className="h-48 bg-muted flex items-center justify-center">
+          <span className="text-muted-foreground">{t("article.noCoverImage")}</span>
+        </div>
+      )}
+      <CardHeader className="pb-2">
+        <div className="flex justify-between">
+          <CardTitle className="font-heading text-xl">
+            <Link href={`/articles/${article.id}`} className="hover:text-primary">
+              {article.title}
+            </Link>
+          </CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="pb-2">
+        <p className="text-muted-foreground line-clamp-3 mb-4">
+          {article.summary || article.content.substring(0, 150)}...
+        </p>
+        <div className="flex items-center">
+          <Avatar className="h-8 w-8 mr-2">
+            <AvatarFallback>
+              {article.author?.charAt(0)?.toUpperCase() || "U"}
+            </AvatarFallback>
+          </Avatar>
+          <div className="text-sm">
+            <div className="font-medium">
+              {article.author || t("article.anonymousAuthor")}
+            </div>
+            <div className="text-muted-foreground flex items-center text-xs">
+              <Calendar className="mr-1 h-3 w-3" />
+              {formatDate(article.createdAt)}
+            </div>
+          </div>
+        </div>
+      </CardContent>
+      <CardFooter className="pt-2 text-xs text-muted-foreground border-t flex flex-wrap">
+        <div className="w-full mb-2">
+          <DirectInteractionButtons 
+            contentType="article"
+            contentId={article.id}
+            likes={likes}
+            commentsCount={commentsCount}
+            isLiked={isLiked}
+            isSaved={isSaved}
+            onLikeSuccess={handleLikeSuccess}
+            onSaveSuccess={handleSaveSuccess}
+            onCommentClick={() => window.location.href = `/articles/${article.id}#comments`}
+            size="sm"
+          />
+        </div>
+        <div className="flex items-center justify-between w-full">
+          <div className="flex items-center">
+            <Badge variant="outline" className="text-xs">
+              {article.category || t("article.uncategorized")}
+            </Badge>
+          </div>
+          <div className="text-xs text-muted-foreground">
+            {article.readingTime || t("article.defaultReadingTime")}
+          </div>
+        </div>
+      </CardFooter>
+    </Card>
+  );
+}

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import { InteractionButtons } from "@/components/InteractionButtons";
+import { ArticleCard } from "@/components/ArticleCard"; // Import our new component
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -165,128 +166,55 @@ const ArticleListWrapper = ({
             </Card>
           ))
         ) : filteredArticles.length > 0 ? (
+          // Use our new ArticleCard component with standalone state management
           filteredArticles.map((article) => (
-            <Card key={article.id} className="overflow-hidden hover:shadow-md transition-shadow">
-              {article.coverImage ? (
-                <div className="relative h-48">
-                  <img 
-                    src={article.coverImage}
-                    alt={article.title}
-                    className="h-full w-full object-cover"
-                  />
-                  {article.type && (
-                    <Badge className="absolute top-2 right-2" variant={
-                      article.type === "case_study" ? "secondary" : 
-                      article.type === "research_summary" ? "outline" : 
-                      "default"
-                    }>
-                      {article.type === "case_study" ? "Case Study" : 
-                       article.type === "research_summary" ? "Research" : 
-                       "Article"}
-                    </Badge>
-                  )}
-                </div>
-              ) : (
-                <div className="h-48 bg-muted flex items-center justify-center">
-                  <span className="text-muted-foreground">{t("article.noCoverImage")}</span>
-                </div>
-              )}
-              <CardHeader className="pb-2">
-                <div className="flex justify-between">
-                  <CardTitle className="font-heading text-xl">
-                    <Link to={`/articles/${article.id}`} className="hover:text-primary">
-                      {article.title}
-                    </Link>
-                  </CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="pb-2">
-                <p className="text-muted-foreground line-clamp-3 mb-4">
-                  {article.summary || article.content.substring(0, 150)}...
-                </p>
-                <div className="flex items-center">
-                  <Avatar className="h-8 w-8 mr-2">
-                    <AvatarFallback>
-                      {article.author?.charAt(0)?.toUpperCase() || "U"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="text-sm">
-                    <div className="font-medium">
-                      {article.author || t("article.anonymousAuthor")}
-                    </div>
-                    <div className="text-muted-foreground flex items-center text-xs">
-                      <Calendar className="mr-1 h-3 w-3" />
-                      {formatDate(article.createdAt)}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="pt-2 text-xs text-muted-foreground border-t flex flex-wrap">
-                <div className="w-full mb-2">
-                  <InteractionButtons 
-                    contentType="article"
-                    contentId={article.id}
-                    likes={article.likes}
-                    commentsCount={article.comments || 0}
-                    size="sm"
-                    onCommentClick={() => {
-                      window.location.href = `/articles/${article.id}#comments`;
-                    }}
-                  />
-                </div>
-                <div className="flex justify-between w-full mt-1">
-                  <div className="flex items-center">
-                    <Eye className="mr-1 h-3 w-3" />
-                    <span>{article.views}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Clock className="mr-1 h-3 w-3" />
-                    {formatDate(article.createdAt).split(' ')[0]}
-                  </div>
-                  <div className="flex items-center">
-                    {manualUser && (manualUser.id === article.userId || manualUser.role === 'admin') && (
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-5 w-5 text-destructive hover:text-destructive/80"
-                        onClick={async (e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
+            <div key={article.id} className="relative">
+              <ArticleCard 
+                article={article} 
+                user={manualUser} 
+              />
+
+              {/* Add the delete button outside the CardFooter */}
+              {manualUser && (manualUser.id === article.userId || manualUser.role === 'admin') && (
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="absolute top-2 left-2 h-7 w-7 rounded-full bg-background/80 text-destructive hover:text-destructive/80 hover:bg-background shadow-sm"
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    if (confirm("Are you sure you want to delete this article?")) {
+                      try {
+                        const response = await fetch(`/api/articles/${article.id}`, {
+                          method: 'DELETE',
+                          credentials: 'include'
+                        });
+                        
+                        if (response.ok) {
+                          // Clear the cache and force a refetch
+                          queryClient.invalidateQueries({ queryKey: ['/api/articles'] });
                           
-                          if (confirm("Are you sure you want to delete this article?")) {
-                            try {
-                              const response = await fetch(`/api/articles/${article.id}`, {
-                                method: 'DELETE',
-                                credentials: 'include'
-                              });
-                              
-                              if (response.ok) {
-                                // Clear the cache and force a refetch
-                                queryClient.invalidateQueries({ queryKey: ['/api/articles'] });
-                                
-                                // Force an immediate refetch
-                                await refetch();
-                                
-                                // Show success message
-                                alert("Article deleted successfully");
-                              } else {
-                                const errorData = await response.json().catch(() => ({}));
-                                throw new Error(errorData.message || "Failed to delete article");
-                              }
-                            } catch (err) {
-                              console.error("Delete error:", err);
-                              alert(err instanceof Error ? err.message : "Failed to delete article");
-                            }
-                          }
-                        }}
-                      >
-                        <Trash className="h-3 w-3" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </CardFooter>
-            </Card>
+                          // Force an immediate refetch
+                          await refetch();
+                          
+                          // Show success message
+                          alert("Article deleted successfully");
+                        } else {
+                          const errorData = await response.json().catch(() => ({}));
+                          throw new Error(errorData.message || "Failed to delete article");
+                        }
+                      } catch (err) {
+                        console.error("Delete error:", err);
+                        alert(err instanceof Error ? err.message : "Failed to delete article");
+                      }
+                    }
+                  }}
+                >
+                  <Trash className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
           ))
         ) : (
           <div className="col-span-full text-center py-10">
