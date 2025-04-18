@@ -39,6 +39,16 @@ export async function generatePsychologicalInsight(testTitle: string, testData: 
     return response.choices[0].message.content;
   } catch (error) {
     console.error('Error generating psychological insights:', error);
+    
+    // Enhance error message with more specific information
+    if (error.code === 'insufficient_quota') {
+      throw new Error(`OpenAI API Error (insufficient_quota): ${error.message}`);
+    } else if (error.code === 'invalid_api_key') {
+      throw new Error(`OpenAI API Error (invalid_api_key): ${error.message}`);
+    } else if (error.message && error.message.includes('rate limit')) {
+      throw new Error(`OpenAI API Error (rate_limit): ${error.message}`);
+    }
+    
     throw error;
   }
 }
@@ -85,6 +95,16 @@ export async function chatWithAI(messages: ChatMessage[], testResults?: any) {
     return response.choices[0].message.content;
   } catch (error) {
     console.error('Error chatting with AI:', error);
+    
+    // Enhance error message with more specific information
+    if (error.code === 'insufficient_quota') {
+      throw new Error(`OpenAI API Error (insufficient_quota): ${error.message}`);
+    } else if (error.code === 'invalid_api_key') {
+      throw new Error(`OpenAI API Error (invalid_api_key): ${error.message}`);
+    } else if (error.message && error.message.includes('rate limit')) {
+      throw new Error(`OpenAI API Error (rate_limit): ${error.message}`);
+    }
+    
     throw error;
   }
 }

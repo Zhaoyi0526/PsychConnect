@@ -96,9 +96,20 @@ const AIClinic: React.FC = () => {
       setIsTyping(false);
     },
     onError: (error) => {
+      // Check for specific OpenAI API error messages
+      let errorMessage = 'Failed to get a response from AI. Please try again.';
+      
+      if (error.message.includes('insufficient_quota')) {
+        errorMessage = 'OpenAI API quota exceeded. Please contact the administrator for a new API key.';
+      } else if (error.message.includes('invalid_api_key')) {
+        errorMessage = 'Invalid OpenAI API key. Please contact the administrator.';
+      } else if (error.message.includes('rate_limit')) {
+        errorMessage = 'OpenAI API rate limit reached. Please try again in a moment.';
+      }
+      
       toast({
-        title: 'Error',
-        description: 'Failed to get a response from AI. Please try again.',
+        title: 'AI Response Error',
+        description: errorMessage,
         variant: 'destructive'
       });
       setIsTyping(false);
@@ -133,9 +144,20 @@ const AIClinic: React.FC = () => {
       setIsTyping(false);
     },
     onError: (error) => {
+      // Check for specific OpenAI API error messages
+      let errorMessage = 'Failed to generate insights. Please try again.';
+      
+      if (error.message.includes('insufficient_quota')) {
+        errorMessage = 'OpenAI API quota exceeded. Please contact the administrator for a new API key.';
+      } else if (error.message.includes('invalid_api_key')) {
+        errorMessage = 'Invalid OpenAI API key. Please contact the administrator.';
+      } else if (error.message.includes('rate_limit')) {
+        errorMessage = 'OpenAI API rate limit reached. Please try again in a moment.';
+      }
+      
       toast({
-        title: 'Error',
-        description: 'Failed to generate insights. Please try again.',
+        title: 'AI Insights Error',
+        description: errorMessage,
         variant: 'destructive'
       });
       setIsTyping(false);
