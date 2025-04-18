@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { queryClient } from '@/lib/queryClient';
+import { useQuery } from '@tanstack/react-query';
 
 interface InteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community';
@@ -38,12 +39,43 @@ export function InteractionButtons({
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [isSaved, setIsSaved] = useState(initialIsSaved);
   
-  // Update local state when props change
+  // Fetch user's interaction status with this content
+  const interactionQuery = useQuery({
+    queryKey: [`/api/user/interactions/${contentType}/${contentId}`],
+    queryFn: async () => {
+      try {
+        const response = await fetch(`/api/user/interactions/${contentType}/${contentId}`);
+        if (!response.ok) {
+          if (response.status === 401) {
+            // User is not authenticated, use initial values
+            return { isLiked: initialIsLiked, isSaved: initialIsSaved };
+          }
+          throw new Error('Failed to fetch interaction status');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('Error fetching interaction status:', error);
+        return { isLiked: initialIsLiked, isSaved: initialIsSaved };
+      }
+    },
+    // Don't refetch on window focus to avoid UI flickers
+    refetchOnWindowFocus: false
+  });
+  
+  // Update local state when props or query data change
   useEffect(() => {
     setLikeCount(likes);
-    setIsLiked(initialIsLiked);
-    setIsSaved(initialIsSaved);
-  }, [likes, initialIsLiked, initialIsSaved]);
+    
+    // If we have server data about the user's interactions, use that
+    if (interactionQuery.data) {
+      setIsLiked(interactionQuery.data.isLiked);
+      setIsSaved(interactionQuery.data.isSaved);
+    } else {
+      // Otherwise fall back to props
+      setIsLiked(initialIsLiked);
+      setIsSaved(initialIsSaved);
+    }
+  }, [likes, initialIsLiked, initialIsSaved, interactionQuery.data]);
   
   const handleLike = async () => {
     try {
@@ -61,9 +93,14 @@ export function InteractionButtons({
       
       const responseData = await response.json();
       
-      // Update with actual server value if response includes likes count
-      if (responseData && responseData.likes !== undefined) {
-        setLikeCount(responseData.likes);
+      // Update with actual server values
+      if (responseData) {
+        if (responseData.likes !== undefined) {
+          setLikeCount(responseData.likes);
+        }
+        if (responseData.isLiked !== undefined) {
+          setIsLiked(responseData.isLiked);
+        }
       }
       
       // Invalidate queries to ensure data consistency
@@ -73,6 +110,11 @@ export function InteractionButtons({
       
       queryClient.invalidateQueries({ 
         queryKey: [`/api/${contentType}s`]
+      });
+      
+      // Also invalidate the user's interaction status
+      queryClient.invalidateQueries({
+        queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
       });
       
       toast({
@@ -100,9 +142,21 @@ export function InteractionButtons({
       setIsSaved(newIsSaved);
       
       // Make the API request
-      await apiRequest('POST', '/api/save', {
+      const response = await apiRequest('POST', '/api/save', {
         contentType,
         contentId
+      });
+      
+      const responseData = await response.json();
+      
+      // Update with actual server value if available
+      if (responseData && responseData.isSaved !== undefined) {
+        setIsSaved(responseData.isSaved);
+      }
+      
+      // Invalidate user interactions query
+      queryClient.invalidateQueries({
+        queryKey: [`/api/user/interactions/${contentType}/${contentId}`]
       });
       
       toast({
