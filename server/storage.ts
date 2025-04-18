@@ -169,18 +169,49 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Question operations
-  async getQuestions(limit: number = 10, offset: number = 0): Promise<Question[]> {
-    return await db
-      .select()
+  async getQuestions(limit: number = 10, offset: number = 0): Promise<any[]> {
+    const questionsData = await db
+      .select({
+        question: questions,
+        author: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
       .from(questions)
+      .leftJoin(users, eq(questions.userId, users.id))
       .orderBy(desc(questions.createdAt))
       .limit(limit)
       .offset(offset);
+    
+    // Transform data to include author information
+    return questionsData.map(item => ({
+      ...item.question,
+      author: item.author.fullName || item.author.username || "Anonymous"
+    }));
   }
 
-  async getQuestionById(id: number): Promise<Question | undefined> {
-    const [question] = await db.select().from(questions).where(eq(questions.id, id));
-    return question;
+  async getQuestionById(id: number): Promise<any | undefined> {
+    const [questionData] = await db
+      .select({
+        question: questions,
+        author: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
+      .from(questions)
+      .leftJoin(users, eq(questions.userId, users.id))
+      .where(eq(questions.id, id));
+    
+    if (!questionData) return undefined;
+    
+    return {
+      ...questionData.question,
+      author: questionData.author.fullName || questionData.author.username || "Anonymous"
+    };
   }
 
   async getUserQuestions(userId: number): Promise<Question[]> {
@@ -211,12 +242,26 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Answer operations
-  async getAnswersByQuestionId(questionId: number): Promise<Answer[]> {
-    return await db
-      .select()
+  async getAnswersByQuestionId(questionId: number): Promise<any[]> {
+    const answersData = await db
+      .select({
+        answer: answers,
+        author: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
       .from(answers)
+      .leftJoin(users, eq(answers.userId, users.id))
       .where(eq(answers.questionId, questionId))
       .orderBy(desc(answers.createdAt));
+    
+    // Transform data to include author information
+    return answersData.map(item => ({
+      ...item.answer,
+      author: item.author?.fullName || item.author?.username || "Anonymous"
+    }));
   }
 
   async createAnswer(answerData: InsertAnswer & { userId: number }): Promise<Answer> {
@@ -239,18 +284,49 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Article operations
-  async getArticles(limit: number = 10, offset: number = 0): Promise<Article[]> {
-    return await db
-      .select()
+  async getArticles(limit: number = 10, offset: number = 0): Promise<any[]> {
+    const articlesData = await db
+      .select({
+        article: articles,
+        author: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
       .from(articles)
+      .leftJoin(users, eq(articles.userId, users.id))
       .orderBy(desc(articles.createdAt))
       .limit(limit)
       .offset(offset);
+    
+    // Transform data to include author information
+    return articlesData.map(item => ({
+      ...item.article,
+      author: item.author.fullName || item.author.username || "Anonymous"
+    }));
   }
 
-  async getArticleById(id: number): Promise<Article | undefined> {
-    const [article] = await db.select().from(articles).where(eq(articles.id, id));
-    return article;
+  async getArticleById(id: number): Promise<any | undefined> {
+    const [articleData] = await db
+      .select({
+        article: articles,
+        author: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
+      .from(articles)
+      .leftJoin(users, eq(articles.userId, users.id))
+      .where(eq(articles.id, id));
+    
+    if (!articleData) return undefined;
+    
+    return {
+      ...articleData.article,
+      author: articleData.author.fullName || articleData.author.username || "Anonymous"
+    };
   }
 
   async getUserArticles(userId: number): Promise<Article[]> {
@@ -281,18 +357,49 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Community operations
-  async getCommunities(limit: number = 10, offset: number = 0): Promise<Community[]> {
-    return await db
-      .select()
+  async getCommunities(limit: number = 10, offset: number = 0): Promise<any[]> {
+    const communitiesData = await db
+      .select({
+        community: communities,
+        creator: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
       .from(communities)
+      .leftJoin(users, eq(communities.creatorId, users.id))
       .orderBy(desc(communities.createdAt))
       .limit(limit)
       .offset(offset);
+    
+    // Transform data to include creator information
+    return communitiesData.map(item => ({
+      ...item.community,
+      creator: item.creator?.fullName || item.creator?.username || "Anonymous"
+    }));
   }
 
-  async getCommunityById(id: number): Promise<Community | undefined> {
-    const [community] = await db.select().from(communities).where(eq(communities.id, id));
-    return community;
+  async getCommunityById(id: number): Promise<any | undefined> {
+    const [communityData] = await db
+      .select({
+        community: communities,
+        creator: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
+      .from(communities)
+      .leftJoin(users, eq(communities.creatorId, users.id))
+      .where(eq(communities.id, id));
+    
+    if (!communityData) return undefined;
+    
+    return {
+      ...communityData.community,
+      creator: communityData.creator?.fullName || communityData.creator?.username || "Anonymous"
+    };
   }
 
   async createCommunity(communityData: InsertCommunity & { creatorId: number }): Promise<Community> {
@@ -315,18 +422,49 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Resource operations
-  async getResources(limit: number = 10, offset: number = 0): Promise<Resource[]> {
-    return await db
-      .select()
+  async getResources(limit: number = 10, offset: number = 0): Promise<any[]> {
+    const resourcesData = await db
+      .select({
+        resource: resources,
+        contributor: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
       .from(resources)
+      .leftJoin(users, eq(resources.contributorId, users.id))
       .orderBy(desc(resources.createdAt))
       .limit(limit)
       .offset(offset);
+    
+    // Transform data to include contributor information
+    return resourcesData.map(item => ({
+      ...item.resource,
+      contributor: item.contributor?.fullName || item.contributor?.username || "Anonymous"
+    }));
   }
 
-  async getResourceById(id: number): Promise<Resource | undefined> {
-    const [resource] = await db.select().from(resources).where(eq(resources.id, id));
-    return resource;
+  async getResourceById(id: number): Promise<any | undefined> {
+    const [resourceData] = await db
+      .select({
+        resource: resources,
+        contributor: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
+      .from(resources)
+      .leftJoin(users, eq(resources.contributorId, users.id))
+      .where(eq(resources.id, id));
+    
+    if (!resourceData) return undefined;
+    
+    return {
+      ...resourceData.resource,
+      contributor: resourceData.contributor?.fullName || resourceData.contributor?.username || "Anonymous"
+    };
   }
 
   async createResource(resourceData: InsertResource & { contributorId: number }): Promise<Resource> {
@@ -349,10 +487,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Comment operations
-  async getCommentsByTarget(targetType: string, targetId: number): Promise<Comment[]> {
-    return await db
-      .select()
+  async getCommentsByTarget(targetType: string, targetId: number): Promise<any[]> {
+    const commentsData = await db
+      .select({
+        comment: comments,
+        author: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
       .from(comments)
+      .leftJoin(users, eq(comments.userId, users.id))
       .where(
         and(
           eq(comments.targetType, targetType),
@@ -360,6 +506,12 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(desc(comments.createdAt));
+    
+    // Transform data to include author information
+    return commentsData.map(item => ({
+      ...item.comment,
+      author: item.author.fullName || item.author.username || "Anonymous"
+    }));
   }
 
   async createComment(commentData: InsertComment & { userId: number }): Promise<Comment> {
