@@ -116,7 +116,7 @@ const AskQuestionWrapper = () => {
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl font-heading">
-            {t("qa.ask.title")}
+            Ask a Question
           </CardTitle>
           <CardDescription>
             Get answers from the community and experts
@@ -130,10 +130,10 @@ const AskQuestionWrapper = () => {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("qa.ask.titleLabel")}</FormLabel>
+                    <FormLabel>Question Title</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder={t("qa.ask.titlePlaceholder")} 
+                        placeholder="What's your psychology question about?" 
                         {...field} 
                       />
                     </FormControl>
@@ -150,10 +150,10 @@ const AskQuestionWrapper = () => {
                 name="content"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("qa.ask.contentLabel")}</FormLabel>
+                    <FormLabel>Question Details</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder={t("qa.ask.contentPlaceholder")} 
+                        placeholder="Provide details about your question, including background information and what you're trying to understand" 
                         className="min-h-[200px]"
                         {...field} 
                       />
@@ -172,10 +172,10 @@ const AskQuestionWrapper = () => {
                   name="tags"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("qa.ask.tagsLabel")}</FormLabel>
+                      <FormLabel>Tags</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder={t("qa.ask.tagsPlaceholder")} 
+                          placeholder="anxiety, therapy, cognitive, research, etc." 
                           value={field.value ? field.value.join(", ") : ""}
                           onChange={(e) => {
                             const value = e.target.value;
@@ -196,7 +196,7 @@ const AskQuestionWrapper = () => {
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("qa.ask.categoryLabel")}</FormLabel>
+                      <FormLabel>Category</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
@@ -226,7 +226,7 @@ const AskQuestionWrapper = () => {
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                     <div className="space-y-0.5">
-                      <FormLabel>{t("qa.ask.anonymousLabel")}</FormLabel>
+                      <FormLabel>Post Anonymously</FormLabel>
                       <FormDescription>
                         Your name and profile information will not be shown with this question
                       </FormDescription>
