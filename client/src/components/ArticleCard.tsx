@@ -7,7 +7,7 @@ import { formatDistance } from 'date-fns';
 import { Link } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { DirectInteractionButtons } from './DirectInteractionButtons';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface ArticleCardProps {
   article: any;
@@ -16,10 +16,13 @@ interface ArticleCardProps {
 
 export function ArticleCard({ article, user }: ArticleCardProps) {
   const { t } = useTranslation();
+  
+  // Local stateful values that will drive updates
   const [likes, setLikes] = useState<number>(article.likes || 0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [commentsCount, setCommentsCount] = useState<number>(article.comments || 0);
+  const [lastServerLikes, setLastServerLikes] = useState<number>(article.likes || 0);
   
   // Format date relative to now
   const formatDate = (dateString: string) => {
@@ -42,8 +45,13 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
         
         if (response.ok) {
           const data = await response.json();
+          
+          // Keep track of server values for optimistic update calculations
           setIsLiked(data.isLiked || false);
           setIsSaved(data.isSaved || false);
+          
+          // Log the state for debugging
+          console.log(`Loaded interaction state for article ${article.id}:`, data);
         }
       } catch (error) {
         console.error('Error fetching interaction status:', error);
@@ -53,15 +61,37 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
     fetchInteractionStatus();
   }, [article.id, user]);
   
-  // When article changes, update our local state
+  // When article changes, update our local state but maintain optimistic updates
   useEffect(() => {
-    setLikes(article.likes || 0);
+    // The server-provided likes value
+    const serverLikes = article.likes || 0;
+    
+    // Only update if server value is different from what we last saw
+    // This avoids overwriting our optimistic update
+    if (serverLikes !== lastServerLikes) {
+      setLikes(serverLikes);
+      setLastServerLikes(serverLikes);
+      
+      // Log for debugging
+      console.log(`Article ${article.id} server likes updated:`, serverLikes);
+    }
+    
+    // Always update comments count - we don't do optimistic updates for that
     setCommentsCount(article.comments || 0);
-  }, [article]);
+  }, [article, lastServerLikes]);
   
   // Handlers for interaction callbacks
   const handleLikeSuccess = (newLikes: number, newIsLiked: boolean) => {
     console.log(`Article ${article.id} like updated:`, { newLikes, newIsLiked });
+    
+    // If server response, update our last known server value
+    if (!newIsLiked && isLiked) {
+      // User unliked the article
+      setLastServerLikes(newLikes);
+    } else if (newIsLiked && !isLiked) {
+      // User liked the article
+      setLastServerLikes(newLikes);
+    }
     
     // Update our local state with the new values
     setLikes(newLikes);
