@@ -14,6 +14,7 @@ import {
   Trash
 } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
+import { InteractionButtons } from "@/components/InteractionButtons";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -220,25 +221,29 @@ const ArticleListWrapper = ({
                   </div>
                 </div>
               </CardContent>
-              <CardFooter className="pt-2 text-xs text-muted-foreground border-t">
-                <div className="flex justify-between w-full">
+              <CardFooter className="pt-2 text-xs text-muted-foreground border-t flex flex-wrap">
+                <div className="w-full mb-2">
+                  <InteractionButtons 
+                    contentType="article"
+                    contentId={article.id}
+                    likes={article.likes}
+                    commentsCount={article.comments || 0}
+                    size="sm"
+                    onCommentClick={() => {
+                      window.location.href = `/articles/${article.id}#comments`;
+                    }}
+                  />
+                </div>
+                <div className="flex justify-between w-full mt-1">
                   <div className="flex items-center">
                     <Eye className="mr-1 h-3 w-3" />
                     <span>{article.views}</span>
                   </div>
                   <div className="flex items-center">
-                    <ThumbsUp className="mr-1 h-3 w-3" />
-                    <span>{article.likes}</span>
+                    <Clock className="mr-1 h-3 w-3" />
+                    {formatDate(article.createdAt).split(' ')[0]}
                   </div>
                   <div className="flex items-center">
-                    <MessageSquare className="mr-1 h-3 w-3" />
-                    <span>{article.comments || 0}</span>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <div className="flex items-center">
-                      <Clock className="mr-1 h-3 w-3" />
-                      {formatDate(article.createdAt).split(' ')[0]}
-                    </div>
                     {manualUser && (manualUser.id === article.userId || manualUser.role === 'admin') && (
                       <Button 
                         variant="ghost" 
