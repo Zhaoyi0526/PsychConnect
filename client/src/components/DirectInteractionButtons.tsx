@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ThumbsUp, MessageSquare, Bookmark, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -39,6 +39,18 @@ export function DirectInteractionButtons({
   const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
   const textClass = size === 'sm' ? 'text-xs' : 'text-sm';
   
+  // Internal state to track current values for optimistic updates
+  const [internalLikes, setInternalLikes] = useState(likes);
+  const [internalIsLiked, setInternalIsLiked] = useState(isLiked);
+  const [internalIsSaved, setInternalIsSaved] = useState(isSaved);
+  
+  // Update internal state when props change (from parent)
+  useEffect(() => {
+    setInternalLikes(likes);
+    setInternalIsLiked(isLiked);
+    setInternalIsSaved(isSaved);
+  }, [likes, isLiked, isSaved]);
+  
   // Processing states
   const [isProcessingLike, setIsProcessingLike] = useState(false);
   const [isProcessingSave, setIsProcessingSave] = useState(false);
@@ -49,13 +61,25 @@ export function DirectInteractionButtons({
     try {
       setIsProcessingLike(true);
       
-      // Calculate the new likes count locally before sending API request
-      // This ensures immediate UI feedback
-      const newLikesCount = likes + (isLiked ? -1 : 1);
-      const newIsLiked = !isLiked;
+      // Calculate new values for optimistic update
+      const optimisticIsLiked = !internalIsLiked;
+      const optimisticLikes = internalLikes + (optimisticIsLiked ? 1 : -1);
       
-      // First update UI immediately to give instant feedback
-      onLikeSuccess(newLikesCount, newIsLiked);
+      // Log the exact calculation for debugging
+      console.log('Like calculation:', {
+        currentLikes: internalLikes,
+        currentIsLiked: internalIsLiked,
+        optimisticIsLiked,
+        adding: optimisticIsLiked ? 1 : -1,
+        optimisticLikes
+      });
+      
+      // Update UI immediately for optimistic update
+      setInternalLikes(optimisticLikes);
+      setInternalIsLiked(optimisticIsLiked);
+      
+      // Notify parent component
+      onLikeSuccess(optimisticLikes, optimisticIsLiked);
       
       // Then make the API request
       const response = await apiRequest('POST', '/api/like', {
@@ -67,31 +91,29 @@ export function DirectInteractionButtons({
       console.log('Like response data:', responseData);
       
       if (responseData.success) {
-        // Only update if server response differs from our calculation
-        // This ensures consistency between local state and server state
-        if (responseData.likes !== newLikesCount || responseData.isLiked !== newIsLiked) {
-          onLikeSuccess(
-            responseData.likes,
-            responseData.isLiked
-          );
-        }
+        // Update with server values
+        setInternalLikes(responseData.likes);
+        setInternalIsLiked(responseData.isLiked);
         
-        // Aggressively revalidate the data to keep all instances in sync
+        // Update parent component
+        onLikeSuccess(responseData.likes, responseData.isLiked);
+        
+        // Refresh other components showing this data
         await Promise.all([
-          queryClient.refetchQueries({ 
-            queryKey: [`/api/${contentType}s/${contentId}`],
-            type: 'all'
+          queryClient.fetchQuery({ 
+            queryKey: [`/api/${contentType}s/${contentId}`]
           }),
-          queryClient.refetchQueries({ 
-            queryKey: [`/api/${contentType}s`],
-            type: 'all'
+          queryClient.fetchQuery({ 
+            queryKey: [`/api/${contentType}s`]
           })
         ]);
       }
     } catch (error) {
       console.error('Error liking content:', error);
       
-      // If API call fails, revert to original state
+      // Revert to original values on error
+      setInternalLikes(likes);
+      setInternalIsLiked(isLiked);
       onLikeSuccess(likes, isLiked);
       
       toast({
@@ -110,12 +132,20 @@ export function DirectInteractionButtons({
     try {
       setIsProcessingSave(true);
       
-      // Calculate the new saved state locally before sending API request
-      // This ensures immediate UI feedback
-      const newIsSaved = !isSaved;
+      // Calculate the new saved state for optimistic update
+      const optimisticIsSaved = !internalIsSaved;
       
-      // First update UI immediately to give instant feedback
-      onSaveSuccess(newIsSaved);
+      // Log the exact calculation for debugging
+      console.log('Save calculation:', {
+        currentIsSaved: internalIsSaved,
+        optimisticIsSaved
+      });
+      
+      // Update UI immediately for optimistic update
+      setInternalIsSaved(optimisticIsSaved);
+      
+      // Notify parent component
+      onSaveSuccess(optimisticIsSaved);
       
       // Then make the API request
       const response = await apiRequest('POST', '/api/save', {
@@ -126,29 +156,28 @@ export function DirectInteractionButtons({
       const responseData = await response.json();
       console.log('Save response data:', responseData);
       
-      if (responseData) {
-        // Only update if server response differs from our calculation
-        // This ensures consistency between local state and server state
-        if (responseData.isSaved !== newIsSaved) {
+      if (responseData.success) {
+        // Update with server values if they differ from our optimistic update
+        if (responseData.isSaved !== optimisticIsSaved) {
+          setInternalIsSaved(responseData.isSaved);
           onSaveSuccess(responseData.isSaved);
         }
         
-        // Aggressively revalidate the data
+        // Refresh other components showing this data
         await Promise.all([
-          queryClient.refetchQueries({ 
-            queryKey: [`/api/${contentType}s/${contentId}`],
-            type: 'all'
+          queryClient.fetchQuery({ 
+            queryKey: [`/api/${contentType}s/${contentId}`]
           }),
-          queryClient.refetchQueries({ 
-            queryKey: [`/api/${contentType}s`],
-            type: 'all'
+          queryClient.fetchQuery({ 
+            queryKey: [`/api/${contentType}s`]
           })
         ]);
       }
     } catch (error) {
       console.error('Error saving content:', error);
       
-      // If API call fails, revert to original state
+      // Revert to original values on error
+      setInternalIsSaved(isSaved);
       onSaveSuccess(isSaved);
       
       toast({
@@ -187,9 +216,9 @@ export function DirectInteractionButtons({
     }
   };
   
-  // Define class names based on state
-  const likeButtonClassName = `px-2 ${isLiked ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
-  const saveButtonClassName = `px-2 ${isSaved ? 'text-yellow-500 hover:text-yellow-600 bg-yellow-50 dark:bg-yellow-950/30' : ''}`;
+  // Define class names based on internal state for immediate visual feedback
+  const likeButtonClassName = `px-2 ${internalIsLiked ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
+  const saveButtonClassName = `px-2 ${internalIsSaved ? 'text-yellow-500 hover:text-yellow-600 bg-yellow-50 dark:bg-yellow-950/30' : ''}`;
   
   if (minimal) {
     // Show only icons without text for minimal mode
@@ -202,7 +231,7 @@ export function DirectInteractionButtons({
           className={likeButtonClassName}
           disabled={isProcessingLike}
         >
-          <ThumbsUp className={iconSize} fill={isLiked ? "currentColor" : "none"} />
+          <ThumbsUp className={iconSize} fill={internalIsLiked ? "currentColor" : "none"} />
         </Button>
         <Button variant="ghost" size={buttonSize} onClick={onCommentClick} className="px-2">
           <MessageSquare className={iconSize} />
@@ -214,7 +243,7 @@ export function DirectInteractionButtons({
           className={saveButtonClassName}
           disabled={isProcessingSave}
         >
-          <Bookmark className={iconSize} fill={isSaved ? "currentColor" : "none"} />
+          <Bookmark className={iconSize} fill={internalIsSaved ? "currentColor" : "none"} />
         </Button>
         <Button variant="ghost" size={buttonSize} onClick={handleShare} className="px-2">
           <Share2 className={iconSize} />
@@ -232,8 +261,8 @@ export function DirectInteractionButtons({
         className={`flex items-center gap-1 ${likeButtonClassName}`}
         disabled={isProcessingLike}
       >
-        <ThumbsUp className={iconSize} fill={isLiked ? "currentColor" : "none"} />
-        <span className={textClass}>{likes}</span>
+        <ThumbsUp className={iconSize} fill={internalIsLiked ? "currentColor" : "none"} />
+        <span className={textClass}>{internalLikes}</span>
       </Button>
       <Button 
         variant="ghost" 
@@ -251,7 +280,7 @@ export function DirectInteractionButtons({
         className={`flex items-center gap-1 ${saveButtonClassName}`}
         disabled={isProcessingSave}
       >
-        <Bookmark className={iconSize} fill={isSaved ? "currentColor" : "none"} />
+        <Bookmark className={iconSize} fill={internalIsSaved ? "currentColor" : "none"} />
         <span className={textClass}>Save</span>
       </Button>
       <Button 
