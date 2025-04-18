@@ -8,7 +8,8 @@ import {
   FileText,
   Users,
   Bookmark,
-  User
+  User,
+  Brain
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -87,6 +88,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
     { path: "/articles", label: t("nav.articles"), icon: <FileText className="mr-2 h-4 w-4" /> },
     { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
     { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
+    { path: "/psychology-tests", label: t("nav.psychTests") || "Psychology Tests", icon: <Brain className="mr-2 h-4 w-4" /> },
   ];
 
   const isActive = (path: string) => {
@@ -146,6 +148,18 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                 >
                   <Bookmark className="mr-2 h-4 w-4" />
                   {t("sidebar.saved")}
+                </Button>
+              </Link>
+              <Link 
+                to="/user/psychology-test-results"
+                className="block"
+              >
+                <Button
+                  variant={isActive("/user/psychology-test-results") ? "secondary" : "ghost"}
+                  className="w-full justify-start"
+                >
+                  <Brain className="mr-2 h-4 w-4" />
+                  {t("sidebar.myTestResults") || "My Test Results"}
                 </Button>
               </Link>
             </div>
