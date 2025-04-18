@@ -125,11 +125,11 @@ export default function PsychTestDetail() {
     // For now, we'll just submit the raw answers
     submitMutation.mutate({
       testId: test.id,
-      startedAt: startTime,
-      completedAt: endTime,
+      startedAt: startTime.toISOString(),
+      completedAt: endTime.toISOString(),
       duration,
-      rawResponses: answers,
-      scaleScores: {}, // This would be calculated based on the answers
+      rawResponses: JSON.stringify(answers),
+      scaleScores: JSON.stringify({}), // This would be calculated based on the answers
       interpretationSummary: "Test completed. Analysis will be provided by a professional."
     });
     
