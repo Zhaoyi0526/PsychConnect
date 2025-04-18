@@ -193,7 +193,7 @@ const AuthPage = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full bg-card rounded-xl shadow-lg p-8 text-center space-y-6 border border-border">
-          <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-20 w-auto mx-auto" />
+          <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-28 w-auto mx-auto" />
           <h1 className="text-2xl font-bold">{t("auth.loginSuccessful")}</h1>
           <p>{t("auth.redirectingMessage")}</p>
           <Button 
@@ -223,7 +223,7 @@ const AuthPage = () => {
         <div className="max-w-md w-full bg-card rounded-xl shadow-lg p-8 space-y-8 border border-border">
           <div className="text-center">
             <div className="flex justify-center">
-              <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-16 w-auto" />
+              <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-24 w-auto" />
             </div>
             <h2 className="mt-4 text-3xl font-heading font-extrabold">
               {t("auth.welcomeBack")}

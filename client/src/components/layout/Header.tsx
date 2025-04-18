@@ -123,11 +123,11 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-50 shadow-sm bg-card dark:bg-card border-b border-border">
       <div className="md:px-6 px-4">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <div className="flex items-center pl-0">
             <Link to="/">
-              <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-12 w-auto" />
+              <img src="/mindelix-logo.png" alt="Mindelix Logo" className="h-20 w-auto" />
             </Link>
           </div>
 
