@@ -12,6 +12,31 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Brain, Info, Clock, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, UserRound } from 'lucide-react';
+
+// Helper functions for test scoring
+function calculateCategoryScore(questionIds: number[], answers: Record<number, number>, options: PsychTestOption[]): number {
+  let total = 0;
+  
+  questionIds.forEach(qId => {
+    if (answers[qId]) {
+      // Find the option that was selected
+      const selectedOption = options.find(o => o.id === answers[qId]);
+      if (selectedOption) {
+        // Get the value of the option (assuming option values are 1-5)
+        const optionValue = selectedOption.optionValue !== null 
+          ? Number(selectedOption.optionValue) 
+          : 1;
+        total += optionValue;
+      }
+    }
+  });
+  
+  return total;
+}
+
+function capitalizeFirst(str: string): string {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { apiRequest, getQueryFn } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
@@ -158,14 +183,159 @@ export default function PsychTestDetail() {
     const endTime = new Date();
     const duration = Math.round((endTime.getTime() - startTime.getTime()) / 1000); // in seconds
     
-    // Calculate a very simple score for demonstration
+    // Calculate scores based on test type
     const totalQuestions = test.questions.length;
     const answeredQuestions = Object.keys(answers).length;
     
     // For debugging purposes
     console.log('Answers object:', answers);
     
-    // Try with string representation - Drizzle's JSON columns may need strings
+    // Calculate more meaningful scores based on the test type
+    let scaleScores = {};
+    let interpretationSummary = "";
+    
+    // Process test results based on test type
+    if (test.title.includes("Stress Management")) {
+      // Stress Management Assessment scores
+      const awarenessTotalScore = calculateCategoryScore([21, 22], answers, test.options);
+      const copingTotalScore = calculateCategoryScore([23, 24, 25], answers, test.options);
+      const resilienceTotalScore = calculateCategoryScore([26, 27, 28], answers, test.options);
+      const relaxationTotalScore = calculateCategoryScore([29, 30], answers, test.options);
+      const supportTotalScore = calculateCategoryScore([31, 32], answers, test.options);
+      
+      // Calculate percentage scores (0-100)
+      const awarenessScore = Math.round((awarenessTotalScore / 10) * 100);
+      const copingScore = Math.round((copingTotalScore / 15) * 100);
+      const resilienceScore = Math.round((resilienceTotalScore / 15) * 100);
+      const relaxationScore = Math.round((relaxationTotalScore / 10) * 100);
+      const supportScore = Math.round((supportTotalScore / 10) * 100);
+      
+      // Overall stress management score
+      const overallScore = Math.round(
+        (awarenessScore + copingScore + resilienceScore + relaxationScore + supportScore) / 5
+      );
+      
+      scaleScores = {
+        overall: overallScore,
+        awareness: awarenessScore,
+        coping: copingScore,
+        resilience: resilienceScore,
+        relaxation: relaxationScore,
+        support: supportScore
+      };
+      
+      // Generate interpretation
+      if (overallScore >= 80) {
+        interpretationSummary = "Your stress management skills are excellent. You demonstrate strong awareness of your stress triggers, effective coping mechanisms, high resilience, good relaxation practices, and a solid support system. Continue maintaining these beneficial habits.";
+      } else if (overallScore >= 60) {
+        interpretationSummary = "Your stress management skills are good. You have developed effective strategies in most areas, but there may be room for improvement in specific dimensions. Consider strengthening the areas where you scored lower.";
+      } else if (overallScore >= 40) {
+        interpretationSummary = "Your stress management skills are moderate. While you have some effective strategies, there are several areas that would benefit from further development. Consider learning new coping mechanisms and stress reduction techniques.";
+      } else {
+        interpretationSummary = "You may be struggling with stress management. Your results suggest opportunities for significant improvement across multiple dimensions. Consider consulting with a mental health professional to develop a personalized stress management plan.";
+      }
+    } 
+    else if (test.title.includes("Emotional Intelligence")) {
+      // Emotional Intelligence Assessment scores
+      const selfAwarenessTotalScore = calculateCategoryScore([33, 34, 35], answers, test.options);
+      const selfRegulationTotalScore = calculateCategoryScore([36, 37, 38], answers, test.options);
+      const motivationTotalScore = calculateCategoryScore([39, 40, 41], answers, test.options);
+      const empathyTotalScore = calculateCategoryScore([42, 43, 44], answers, test.options);
+      const socialSkillsTotalScore = calculateCategoryScore([45, 46, 47], answers, test.options);
+      
+      // Calculate percentage scores (0-100)
+      const selfAwarenessScore = Math.round((selfAwarenessTotalScore / 15) * 100);
+      const selfRegulationScore = Math.round((selfRegulationTotalScore / 15) * 100);
+      const motivationScore = Math.round((motivationTotalScore / 15) * 100);
+      const empathyScore = Math.round((empathyTotalScore / 15) * 100);
+      const socialSkillsScore = Math.round((socialSkillsTotalScore / 15) * 100);
+      
+      // Overall EQ score
+      const overallScore = Math.round(
+        (selfAwarenessScore + selfRegulationScore + motivationScore + empathyScore + socialSkillsScore) / 5
+      );
+      
+      scaleScores = {
+        overall: overallScore,
+        selfAwareness: selfAwarenessScore,
+        selfRegulation: selfRegulationScore,
+        motivation: motivationScore,
+        empathy: empathyScore,
+        socialSkills: socialSkillsScore
+      };
+      
+      // Generate interpretation
+      if (overallScore >= 80) {
+        interpretationSummary = "Your emotional intelligence is very high. You demonstrate excellent self-awareness, emotional regulation, motivation, empathy, and social skills. These strengths contribute positively to your personal and professional relationships.";
+      } else if (overallScore >= 60) {
+        interpretationSummary = "Your emotional intelligence is good. You have well-developed emotional skills in most areas, with some opportunities for growth. Focus on strengthening the specific dimensions where you scored lower.";
+      } else if (overallScore >= 40) {
+        interpretationSummary = "Your emotional intelligence is moderate. While you have some emotional strengths, several areas would benefit from further development. Consider practices that enhance your emotional awareness and interpersonal effectiveness.";
+      } else {
+        interpretationSummary = "You may have opportunities to significantly develop your emotional intelligence. Consider working with a coach or counselor to enhance your emotional skills across all dimensions.";
+      }
+    }
+    else if (test.title.includes("Big Five")) {
+      // Big Five Personality Assessment scores
+      const opennessScore = calculateCategoryScore([1, 2, 3, 4], answers, test.options);
+      const conscientiousnessScore = calculateCategoryScore([5, 6, 7, 8], answers, test.options);
+      const extraversionScore = calculateCategoryScore([9, 10, 11, 12], answers, test.options);
+      const agreeablenessScore = calculateCategoryScore([13, 14, 15, 16], answers, test.options);
+      const neuroticismScore = calculateCategoryScore([17, 18, 19, 20], answers, test.options);
+      
+      // Convert to percentages (0-100)
+      const openness = Math.round((opennessScore / 20) * 100);
+      const conscientiousness = Math.round((conscientiousnessScore / 20) * 100);
+      const extraversion = Math.round((extraversionScore / 20) * 100);
+      const agreeableness = Math.round((agreeablenessScore / 20) * 100);
+      const neuroticism = Math.round((neuroticismScore / 20) * 100);
+      
+      scaleScores = {
+        openness,
+        conscientiousness,
+        extraversion,
+        agreeableness,
+        neuroticism
+      };
+      
+      // Generate interpretation based on dominant traits
+      const traits = [
+        { name: "openness", score: openness },
+        { name: "conscientiousness", score: conscientiousness },
+        { name: "extraversion", score: extraversion },
+        { name: "agreeableness", score: agreeableness },
+        { name: "neuroticism", score: neuroticism }
+      ];
+      
+      // Sort by score to find dominant traits
+      traits.sort((a, b) => b.score - a.score);
+      const highTraits = traits.filter(t => t.score >= 70);
+      const lowTraits = traits.filter(t => t.score <= 30);
+      
+      let traitDescription = "";
+      
+      if (highTraits.length > 0) {
+        traitDescription += "Your results show high scores in: " + 
+          highTraits.map(t => capitalizeFirst(t.name)).join(", ") + ". ";
+      }
+      
+      if (lowTraits.length > 0) {
+        traitDescription += "You scored lower in: " + 
+          lowTraits.map(t => capitalizeFirst(t.name)).join(", ") + ". ";
+      }
+      
+      interpretationSummary = `Your Big Five personality profile reveals your unique psychological traits. ${traitDescription}
+      
+High Openness suggests you're creative and open to new experiences. High Conscientiousness indicates you're organized and responsible. High Extraversion shows you're sociable and energetic. High Agreeableness means you're cooperative and compassionate. Lower Neuroticism suggests emotional stability.
+
+These traits influence your work style, relationships, and overall approach to life. Understanding them can help you leverage strengths and navigate challenges more effectively.`;
+    }
+    else {
+      // Default simple completion score for other tests
+      scaleScores = { completion: Math.round((answeredQuestions / totalQuestions) * 100) };
+      interpretationSummary = "Test completed. Your results have been processed successfully.";
+    }
+    
     // Building the submission object with proper string conversion
     const payload = {
       testId: test.id,
@@ -174,8 +344,8 @@ export default function PsychTestDetail() {
       duration,
       // Convert to strings - this seems to be what the backend validation expects
       rawResponses: JSON.stringify(answers), 
-      scaleScores: JSON.stringify({ completion: Math.round((answeredQuestions / totalQuestions) * 100) }),
-      interpretationSummary: "Test completed. Your results have been processed successfully."
+      scaleScores: JSON.stringify(scaleScores),
+      interpretationSummary: interpretationSummary
     };
     
     console.log('Submitting payload:', payload);

@@ -1,28 +1,9 @@
 import { Loader2 } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
-interface LoadingSpinnerProps {
-  message?: string;
-  size?: 'sm' | 'md' | 'lg';
-}
-
-export default function LoadingSpinner({ 
-  message, 
-  size = 'md' 
-}: LoadingSpinnerProps) {
-  const { t } = useTranslation();
-  
-  const sizeMap = {
-    sm: 'h-4 w-4',
-    md: 'h-8 w-8',
-    lg: 'h-12 w-12'
-  };
-  
+export default function LoadingSpinner() {
   return (
-    <div className="flex flex-col items-center justify-center p-8">
-      <Loader2 className={`${sizeMap[size]} animate-spin text-primary`} />
-      {message && <p className="mt-4 text-muted-foreground">{message}</p>}
-      {!message && <p className="mt-4 text-muted-foreground">{t('Loading')}...</p>}
+    <div className="flex justify-center items-center py-12">
+      <Loader2 className="h-10 w-10 animate-spin text-primary" />
     </div>
   );
 }

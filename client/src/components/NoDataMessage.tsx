@@ -1,34 +1,32 @@
-import { Link } from 'wouter';
-import { InboxIcon } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTranslation } from 'react-i18next';
+import { Card, CardContent } from '@/components/ui/card';
+import { Link } from 'wouter';
 
 interface NoDataMessageProps {
-  message?: string;
+  message: string;
   actionLink?: string;
   actionText?: string;
-  icon?: React.ReactNode;
 }
 
-export default function NoDataMessage({
-  message,
-  actionLink,
-  actionText,
-  icon
+export default function NoDataMessage({ 
+  message, 
+  actionLink, 
+  actionText 
 }: NoDataMessageProps) {
-  const { t } = useTranslation();
-  
   return (
-    <div className="flex flex-col items-center justify-center text-center p-8 border border-dashed rounded-lg bg-muted/30">
-      {icon || <InboxIcon className="h-12 w-12 text-muted-foreground mb-3" />}
-      <h3 className="text-lg font-medium mb-2">
-        {message || t('No data available')}
-      </h3>
-      {actionLink && actionText && (
-        <Button variant="outline" className="mt-4" asChild>
-          <Link to={actionLink}>{actionText}</Link>
-        </Button>
-      )}
-    </div>
+    <Card className="shadow-sm border-muted">
+      <CardContent className="pt-6 flex flex-col items-center text-center">
+        <div className="rounded-full bg-muted p-3 mb-4">
+          <AlertCircle className="h-6 w-6 text-muted-foreground" />
+        </div>
+        <p className="text-muted-foreground mb-6">{message}</p>
+        {actionLink && actionText && (
+          <Button asChild>
+            <Link to={actionLink}>{actionText}</Link>
+          </Button>
+        )}
+      </CardContent>
+    </Card>
   );
 }
