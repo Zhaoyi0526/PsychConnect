@@ -46,7 +46,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         case 'question':
           content = await storage.getQuestionById(contentId);
           if (content) {
-            content = await storage.updateQuestion(contentId, { likes: (content.likes || 0) + 1 });
+            content = await storage.updateQuestion(contentId, { upvotes: (content.upvotes || 0) + 1 });
           }
           break;
         case 'resource':
@@ -69,7 +69,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Content not found' });
       }
       
-      res.status(200).json({ success: true, likes: content.likes });
+      // For questions, use upvotes as likes
+      if (contentType === 'question') {
+        res.status(200).json({ success: true, likes: content.upvotes });
+      } else {
+        res.status(200).json({ success: true, likes: content.likes });
+      }
     } catch (error) {
       console.error('Error in like endpoint:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });

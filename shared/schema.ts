@@ -40,6 +40,8 @@ export const insertJournalSchema = createInsertSchema(journals).omit({
   views: true,
   likes: true,
   createdAt: true
+}).extend({
+  likes: z.number().optional()
 });
 
 // Question model
@@ -65,6 +67,8 @@ export const insertQuestionSchema = createInsertSchema(questions).omit({
   upvotes: true,
   downvotes: true,
   createdAt: true
+}).extend({
+  likes: z.number().optional()
 });
 
 // Answer model
@@ -112,6 +116,8 @@ export const insertArticleSchema = createInsertSchema(articles).omit({
   views: true,
   likes: true,
   createdAt: true
+}).extend({
+  likes: z.number().optional()
 });
 
 // Community model
@@ -134,6 +140,8 @@ export const insertCommunitySchema = createInsertSchema(communities).omit({
   creatorId: true,
   membersCount: true,
   createdAt: true
+}).extend({
+  likes: z.number().optional()
 });
 
 // Resource model
@@ -161,6 +169,8 @@ export const insertResourceSchema = createInsertSchema(resources).omit({
   views: true,
   likes: true,
   createdAt: true
+}).extend({
+  likes: z.number().optional()
 });
 
 // Comment model
