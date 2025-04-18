@@ -1,0 +1,467 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { getQueryFn, apiRequest, queryClient } from '@/lib/queryClient';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Avatar } from '@/components/ui/avatar';
+import { Loader2, Send, Share2, Brain, User } from 'lucide-react';
+import { format } from 'date-fns';
+import { Link } from 'wouter';
+import Markdown from 'react-markdown';
+
+interface ChatMessage {
+  content: string;
+  role: 'user' | 'assistant' | 'system';
+  timestamp?: string;
+}
+
+interface TestResult {
+  id: number;
+  testId: number;
+  title?: string;
+  completedAt: string;
+  interpretationSummary: string;
+  category?: string;
+}
+
+const AIClinic: React.FC = () => {
+  const { user, isLoading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: 'assistant',
+      content: 'Hello! I\'m your AI psychology assistant. How can I help you today?',
+      timestamp: new Date().toISOString()
+    }
+  ]);
+  const [input, setInput] = useState('');
+  const [selectedTestId, setSelectedTestId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState('chat');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isTyping, setIsTyping] = useState(false);
+
+  // Fetch user's test results
+  const { data: testResults, isLoading: resultsLoading } = useQuery({
+    queryKey: ['/api/user/psychology-test-results'],
+    queryFn: getQueryFn({}),
+    enabled: !!user
+  });
+
+  // AI chat mutation
+  const chatMutation = useMutation({
+    mutationFn: async ({ messages, testResultId }: { messages: ChatMessage[], testResultId?: string }) => {
+      const response = await apiRequest('POST', '/api/ai/chat', {
+        messages,
+        testResultId: testResultId ? parseInt(testResultId) : undefined
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      const newMessage: ChatMessage = {
+        role: 'assistant',
+        content: data.message,
+        timestamp: new Date().toISOString()
+      };
+      setMessages(prevMessages => [...prevMessages, newMessage]);
+      setIsTyping(false);
+    },
+    onError: (error) => {
+      toast({
+        title: 'Error',
+        description: 'Failed to get a response from AI. Please try again.',
+        variant: 'destructive'
+      });
+      setIsTyping(false);
+    }
+  });
+
+  // Generate insights mutation
+  const insightsMutation = useMutation({
+    mutationFn: async (resultId: string) => {
+      const response = await apiRequest('POST', `/api/ai/insights/${resultId}`, {});
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: 'Success',
+        description: 'AI insights generated successfully',
+      });
+      
+      // Add the insights to the chat
+      if (data.insights) {
+        const insightsMessage: ChatMessage = {
+          role: 'assistant',
+          content: `Here are my insights on your test results:\n\n${data.insights}`,
+          timestamp: new Date().toISOString()
+        };
+        setMessages(prevMessages => [...prevMessages, insightsMessage]);
+      }
+      
+      // Refresh test results
+      queryClient.invalidateQueries({ queryKey: ['/api/user/psychology-test-results'] });
+      
+      setIsTyping(false);
+    },
+    onError: (error) => {
+      toast({
+        title: 'Error',
+        description: 'Failed to generate insights. Please try again.',
+        variant: 'destructive'
+      });
+      setIsTyping(false);
+    }
+  });
+
+  // Scroll to bottom of messages
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
+
+  const handleSendMessage = () => {
+    if (!input.trim()) return;
+    
+    const newMessage: ChatMessage = {
+      role: 'user',
+      content: input,
+      timestamp: new Date().toISOString()
+    };
+    
+    setMessages(prevMessages => [...prevMessages, newMessage]);
+    setInput('');
+    setIsTyping(true);
+    
+    // Send message to backend
+    chatMutation.mutate({
+      messages: [...messages, newMessage].map(({ role, content }) => ({ role, content })),
+      testResultId: selectedTestId || undefined
+    });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  const handleShareTestResults = () => {
+    if (!selectedTestId) {
+      toast({
+        title: 'No test selected',
+        description: 'Please select a test to share its results',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    setIsTyping(true);
+    insightsMutation.mutate(selectedTestId);
+  };
+
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+        <h2 className="text-2xl font-bold mb-4">Authentication Required</h2>
+        <p className="mb-6">Please log in to access the AI Clinic</p>
+        <Button asChild>
+          <Link href="/auth">Log In</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container py-6 max-w-6xl">
+      <div className="flex flex-col space-y-6">
+        <div className="flex flex-col space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">AI Clinic</h1>
+          <p className="text-muted-foreground">
+            Chat with an AI psychology assistant about mental health topics or your test results
+          </p>
+        </div>
+
+        <Tabs defaultValue="chat" value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="chat">Chat</TabsTrigger>
+            <TabsTrigger value="test-results">Share Test Results</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="chat" className="mt-6">
+            <Card className="border shadow-sm">
+              <CardContent className="p-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  {/* Chat messages area - takes up 3/4 on desktop */}
+                  <div className="md:col-span-3 flex flex-col space-y-4">
+                    <ScrollArea className="h-[500px] pr-4">
+                      <div className="flex flex-col space-y-4">
+                        {messages.map((message, i) => (
+                          <div 
+                            key={i} 
+                            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                          >
+                            <div 
+                              className={`flex items-start gap-3 max-w-[80%] ${
+                                message.role === 'user' 
+                                  ? 'flex-row-reverse' 
+                                  : 'flex-row'
+                              }`}
+                            >
+                              <div className={`rounded-full p-2 ${message.role === 'user' ? 'bg-primary' : 'bg-muted'}`}>
+                                {message.role === 'user' ? (
+                                  <User className="h-5 w-5 text-primary-foreground" />
+                                ) : (
+                                  <Brain className="h-5 w-5 text-foreground" />
+                                )}
+                              </div>
+                              <div 
+                                className={`p-4 rounded-lg ${
+                                  message.role === 'user' 
+                                    ? 'bg-primary text-primary-foreground' 
+                                    : 'bg-muted text-foreground'
+                                }`}
+                              >
+                                <div className="prose prose-sm max-w-none dark:prose-invert break-words">
+                                  <Markdown>{message.content}</Markdown>
+                                </div>
+                                {message.timestamp && (
+                                  <div className={`text-xs mt-2 ${
+                                    message.role === 'user' 
+                                      ? 'text-primary-foreground/70' 
+                                      : 'text-muted-foreground'
+                                  }`}>
+                                    {format(new Date(message.timestamp), 'h:mm a')}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                        {isTyping && (
+                          <div className="flex justify-start">
+                            <div className="flex items-start gap-3">
+                              <div className="rounded-full p-2 bg-muted">
+                                <Brain className="h-5 w-5 text-foreground" />
+                              </div>
+                              <div className="p-4 rounded-lg bg-muted text-foreground">
+                                <div className="flex items-center space-x-2">
+                                  <div className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                  <div className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '200ms' }}></div>
+                                  <div className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '400ms' }}></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        <div ref={messagesEndRef} />
+                      </div>
+                    </ScrollArea>
+
+                    <div className="flex space-x-2">
+                      <Textarea 
+                        value={input} 
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="Type your message..."
+                        className="resize-none"
+                        disabled={isTyping}
+                      />
+                      <Button 
+                        onClick={handleSendMessage} 
+                        size="icon" 
+                        className="h-full aspect-square"
+                        disabled={isTyping || !input.trim()}
+                      >
+                        <Send className="h-5 w-5" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Test selection sidebar - takes up 1/4 on desktop */}
+                  <div className="md:col-span-1">
+                    <div className="flex flex-col space-y-4">
+                      <h3 className="text-lg font-semibold">Your Test Results</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Select a test to reference in your conversation
+                      </p>
+                      
+                      {resultsLoading ? (
+                        <div className="flex justify-center p-4">
+                          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : testResults && testResults.length > 0 ? (
+                        <div className="space-y-2">
+                          <Select value={selectedTestId || ''} onValueChange={setSelectedTestId}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a test" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="">None</SelectItem>
+                              {testResults.map((result: any) => (
+                                <SelectItem key={result.result.id} value={result.result.id.toString()}>
+                                  {result.test?.title || 'Unknown Test'} ({result.result.createdAt ? 
+                                    format(new Date(result.result.createdAt), 'MMM d, yyyy') : 'Unknown date'})
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full" 
+                            onClick={() => setActiveTab('test-results')}
+                          >
+                            <Share2 className="h-4 w-4 mr-2" />
+                            Share Full Results
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="rounded-lg border p-4 text-center">
+                          <p className="text-sm text-muted-foreground mb-3">
+                            You haven't taken any psychological tests yet
+                          </p>
+                          <Button asChild variant="outline" size="sm">
+                            <Link href="/psychology-tests">Take a Test</Link>
+                          </Button>
+                        </div>
+                      )}
+                      
+                      <div className="rounded-lg bg-muted p-4 text-sm">
+                        <h4 className="font-medium mb-2">Tips for better conversations</h4>
+                        <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
+                          <li>Be specific about your questions</li>
+                          <li>Share your thoughts and feelings</li>
+                          <li>Share test results for personalized insights</li>
+                          <li>Remember: this is not a replacement for professional help</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="test-results" className="mt-6">
+            <Card className="border shadow-sm">
+              <CardContent className="p-6">
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <h2 className="text-xl font-semibold">Share Test Results with AI</h2>
+                    <p className="text-muted-foreground">
+                      Get in-depth analysis and personalized insights based on your test results
+                    </p>
+                  </div>
+                  
+                  {resultsLoading ? (
+                    <div className="flex justify-center p-12">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
+                  ) : testResults && testResults.length > 0 ? (
+                    <div className="space-y-6">
+                      <div className="space-y-4">
+                        <label className="block text-sm font-medium">
+                          Select a test result for AI analysis
+                        </label>
+                        <Select 
+                          value={selectedTestId || ''} 
+                          onValueChange={setSelectedTestId}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Choose a test result" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {testResults.map((result: any) => (
+                              <SelectItem key={result.result.id} value={result.result.id.toString()}>
+                                {result.test?.title || 'Unknown Test'} ({result.result.createdAt ? 
+                                  format(new Date(result.result.createdAt), 'MMM d, yyyy') : 'Unknown date'})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      {selectedTestId && (
+                        <div className="rounded-lg border p-4 space-y-4">
+                          {testResults.map((result: any) => 
+                            result.result.id.toString() === selectedTestId ? (
+                              <div key={result.result.id} className="space-y-2">
+                                <h3 className="font-medium">{result.test?.title || 'Test'}</h3>
+                                <p className="text-sm text-muted-foreground">
+                                  Completed on {result.result.completedAt ? 
+                                    format(new Date(result.result.completedAt), 'PPP') : 'Unknown date'}
+                                </p>
+                                <p className="text-sm">
+                                  Category: {result.test?.category || 'Psychological Assessment'}
+                                </p>
+                              </div>
+                            ) : null
+                          )}
+                          
+                          <div className="pt-2">
+                            <Button 
+                              onClick={handleShareTestResults}
+                              disabled={isTyping || insightsMutation.isPending}
+                              className="w-full"
+                            >
+                              {insightsMutation.isPending ? (
+                                <>
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  Generating Insights...
+                                </>
+                              ) : (
+                                <>
+                                  <Brain className="mr-2 h-4 w-4" />
+                                  Get AI Insights
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 space-y-4">
+                      <h3 className="text-lg font-medium">No Test Results Available</h3>
+                      <p className="text-muted-foreground">
+                        You need to complete a psychological test before you can get AI insights
+                      </p>
+                      <Button asChild>
+                        <Link href="/psychology-tests">Take a Test Now</Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default AIClinic;

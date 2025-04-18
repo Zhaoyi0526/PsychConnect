@@ -23,6 +23,7 @@ import PsychTestList from "./pages/PsychTests/PsychTestList";
 import PsychTestDetail from "./pages/PsychTests/PsychTestDetail";
 import PsychTestResults from "./pages/PsychTests/PsychTestResults";
 import UserTestResults from "./pages/PsychTests/UserTestResults";
+import AIClinic from "./pages/AIClinic/AIClinic";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -243,6 +244,13 @@ function App() {
         <Route path="/user/psychology-test-results">
           <MainLayout>
             <ProtectedRoute path="/user/psychology-test-results" component={UserTestResults} />
+          </MainLayout>
+        </Route>
+        
+        {/* AI Clinic route */}
+        <Route path="/ai-clinic">
+          <MainLayout>
+            <ProtectedRoute path="/ai-clinic" component={AIClinic} />
           </MainLayout>
         </Route>
         
