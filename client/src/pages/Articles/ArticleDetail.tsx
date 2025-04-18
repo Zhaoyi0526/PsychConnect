@@ -32,10 +32,28 @@ interface ArticleDetailProps {
 
 const ArticleDetail = ({ id }: ArticleDetailProps) => {
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
   const [commentText, setCommentText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const isAuthenticated = !!user;
+  
+  // Use direct API check for authentication
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userData = await checkAuthentication();
+        if (userData) {
+          setUser(userData);
+          console.log("Direct API auth successful in ArticleDetail", userData);
+        }
+      } catch (error) {
+        console.error("Auth check failed in ArticleDetail:", error);
+      }
+    };
+    
+    fetchUser();
+  }, []);
 
   // Fetch article details
   const { data: article, isLoading: isLoadingArticle } = useQuery({

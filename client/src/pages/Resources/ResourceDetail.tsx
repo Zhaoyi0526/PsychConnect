@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+import { checkAuthentication } from "@/lib/auth-utils";
 import {
   ChevronLeft,
   ExternalLink,
@@ -56,8 +56,26 @@ interface ResourceDetailProps {
 
 const ResourceDetail = ({ id }: ResourceDetailProps) => {
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
+  const [user, setUser] = useState<any>(null);
+  const isAuthenticated = !!user;
+  
+  // Use direct API check for authentication
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userData = await checkAuthentication();
+        if (userData) {
+          setUser(userData);
+          console.log("Direct API auth successful in ResourceDetail", userData);
+        }
+      } catch (error) {
+        console.error("Auth check failed in ResourceDetail:", error);
+      }
+    };
+    
+    fetchUser();
+  }, []);
 
   // Fetch resource details
   const { data: resource, isLoading: isLoadingResource } = useQuery({
