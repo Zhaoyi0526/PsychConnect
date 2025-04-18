@@ -162,28 +162,24 @@ export default function PsychTestDetail() {
     const totalQuestions = test.questions.length;
     const answeredQuestions = Object.keys(answers).length;
     
-    // Map raw responses to the format expected by the server (already JSON, not stringified)
-    const formattedAnswers = {};
-    Object.entries(answers).forEach(([questionId, optionId]) => {
-      formattedAnswers[questionId] = optionId;
-    });
+    // For debugging purposes
+    console.log('Answers object:', answers);
     
-    // Create a simple scale score based on percentage completed
-    const scaleScores = {
-      completion: Math.round((answeredQuestions / totalQuestions) * 100)
-    };
-    
-    // Submit results with properly formatted data
-    submitMutation.mutate({
+    // Try with string representation - Drizzle's JSON columns may need strings
+    // Building the submission object with proper string conversion
+    const payload = {
       testId: test.id,
       startedAt: startTime.toISOString(),
       completedAt: endTime.toISOString(),
       duration,
-      // Do not stringify these values - the API expects actual JSON objects
-      rawResponses: formattedAnswers,
-      scaleScores: scaleScores,
+      // Convert to strings - this seems to be what the backend validation expects
+      rawResponses: JSON.stringify(answers), 
+      scaleScores: JSON.stringify({ completion: Math.round((answeredQuestions / totalQuestions) * 100) }),
       interpretationSummary: "Test completed. Your results have been processed successfully."
-    });
+    };
+    
+    console.log('Submitting payload:', payload);
+    submitMutation.mutate(payload);
     
     setCurrentStep('results');
   };

@@ -27,10 +27,28 @@ import { eq, and, sql } from "drizzle-orm";
 
 // Helper function to validate request body
 function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
+  console.log('Validating body:', JSON.stringify(body));
+  
   const result = schema.safeParse(body);
   if (!result.success) {
-    throw new Error(`Invalid request body: ${result.error.message}`);
+    const formattedError = result.error.format();
+    console.error('Validation errors:', JSON.stringify(formattedError, null, 2));
+    
+    // Create a more detailed error message with specific field issues
+    const errorMessages = [];
+    for (const path in formattedError) {
+      if (path !== '_errors' && formattedError[path]?._errors?.length) {
+        errorMessages.push(`${path}: ${formattedError[path]._errors.join(', ')}`);
+      }
+    }
+    
+    const errorMessage = errorMessages.length > 0 
+      ? `Invalid request body: ${errorMessages.join('; ')}` 
+      : `Invalid request body: ${result.error.message}`;
+      
+    throw new Error(errorMessage);
   }
+  
   return result.data;
 }
 
@@ -875,15 +893,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Not authenticated' });
       }
       
-      const resultData = validateBody(insertPsychTestResultSchema, req.body);
-      const userId = req.user.id;
+      console.log('Test results submission body:', JSON.stringify(req.body));
       
-      const result = await storage.createPsychTestResult({
-        ...resultData,
-        userId
-      });
-      
-      res.status(201).json(result);
+      try {
+        const resultData = validateBody(insertPsychTestResultSchema, req.body);
+        console.log('Validated result data:', JSON.stringify(resultData));
+        const userId = req.user.id;
+        
+        const result = await storage.createPsychTestResult({
+          ...resultData,
+          userId
+        });
+        
+        res.status(201).json(result);
+      } catch (validationError) {
+        console.error('Validation error:', validationError);
+        throw validationError;
+      }
     } catch (error) {
       if (error instanceof Error) {
         res.status(400).json({ message: error.message });
