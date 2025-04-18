@@ -77,10 +77,18 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
         questionId: parseInt(id)
       });
       
-      // Clear answer text and refetch answers
+      // Clear answer text and refetch all relevant data
       setAnswerText("");
-      queryClient.invalidateQueries({ queryKey: [`/api/questions/${id}/answers`] });
-      refetchAnswers(); // Immediately refetch answers to update the UI
+      
+      // Invalidate both answers and the question itself to update answers count everywhere
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [`/api/questions/${id}/answers`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/questions/${id}`] }),
+        queryClient.invalidateQueries({ queryKey: ['/api/questions'] })
+      ]);
+      
+      // Immediately refetch answers to update the UI
+      await refetchAnswers();
       
       toast({
         title: "Answer submitted",
