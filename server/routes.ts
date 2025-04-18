@@ -1,7 +1,25 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertJournalSchema, insertQuestionSchema, insertAnswerSchema, insertArticleSchema, insertCommunitySchema, insertResourceSchema, insertCommentSchema, insertUserInteractionSchema, userInteractions } from "@shared/schema";
+import { 
+  insertUserSchema, 
+  insertJournalSchema, 
+  insertQuestionSchema, 
+  insertAnswerSchema, 
+  insertArticleSchema, 
+  insertCommunitySchema, 
+  insertResourceSchema, 
+  insertCommentSchema, 
+  insertUserInteractionSchema, 
+  insertPsychTestSchema,
+  insertPsychTestQuestionSchema,
+  insertPsychTestOptionSchema,
+  insertPsychTestScaleSchema,
+  insertPsychTestScaleRangeSchema,
+  insertPsychTestResultSchema,
+  userInteractions,
+  psychTests
+} from "@shared/schema";
 import { z } from "zod";
 import { setupAuth } from "./auth";
 import { db } from "./db";
@@ -686,6 +704,241 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: 'An unexpected error occurred' });
       }
+    }
+  });
+  
+  /*
+   * Psychology Tests Routes
+   */
+  
+  // Get all psychology tests
+  app.get('/api/psychology-tests', async (req: Request, res: Response) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
+      
+      const tests = await storage.getPsychTests(limit, offset);
+      res.status(200).json(tests);
+    } catch (error) {
+      console.error('Error fetching psychology tests:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get a specific psychology test by ID
+  app.get('/api/psychology-tests/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const test = await storage.getPsychTestById(id);
+      
+      if (!test) {
+        return res.status(404).json({ message: 'Psychology test not found' });
+      }
+      
+      // Get test questions with their options
+      const questions = await storage.getPsychTestQuestions(id);
+      const questionIds = questions.map(q => q.id);
+      
+      // Get all options for the questions in this test
+      const allOptions = [];
+      for (const questionId of questionIds) {
+        const options = await storage.getPsychTestOptions(questionId);
+        allOptions.push(...options);
+      }
+      
+      // Get all scales for this test
+      const scales = await storage.getPsychTestScales(id);
+      const scaleIds = scales.map(s => s.id);
+      
+      // Get all scale ranges
+      const allRanges = [];
+      for (const scaleId of scaleIds) {
+        const ranges = await storage.getPsychTestScaleRanges(scaleId);
+        allRanges.push(...ranges);
+      }
+      
+      res.status(200).json({
+        ...test,
+        questions,
+        options: allOptions,
+        scales,
+        scaleRanges: allRanges
+      });
+    } catch (error) {
+      console.error('Error fetching psychology test details:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Create a new psychology test
+  app.post('/api/psychology-tests', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const testData = validateBody(insertPsychTestSchema, req.body);
+      const createdBy = req.user.id;
+      
+      const test = await storage.createPsychTest({
+        ...testData,
+        createdBy
+      });
+      
+      res.status(201).json(test);
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(400).json({ message: error.message });
+      } else {
+        console.error('Error creating psychology test:', error);
+        res.status(500).json({ message: 'An unexpected error occurred' });
+      }
+    }
+  });
+  
+  // Update a psychology test
+  app.put('/api/psychology-tests/:id', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const id = parseInt(req.params.id);
+      const testData = validateBody(insertPsychTestSchema.partial(), req.body);
+      
+      const test = await storage.updatePsychTest(id, testData);
+      
+      if (!test) {
+        return res.status(404).json({ message: 'Psychology test not found' });
+      }
+      
+      res.status(200).json(test);
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(400).json({ message: error.message });
+      } else {
+        console.error('Error updating psychology test:', error);
+        res.status(500).json({ message: 'An unexpected error occurred' });
+      }
+    }
+  });
+  
+  // Delete a psychology test
+  app.delete('/api/psychology-tests/:id', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const id = parseInt(req.params.id);
+      const result = await storage.deletePsychTest(id);
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Psychology test not found' });
+      }
+      
+      res.status(204).end();
+    } catch (error) {
+      console.error('Error deleting psychology test:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get psychology test questions
+  app.get('/api/psychology-tests/:testId/questions', async (req: Request, res: Response) => {
+    try {
+      const testId = parseInt(req.params.testId);
+      const questions = await storage.getPsychTestQuestions(testId);
+      res.status(200).json(questions);
+    } catch (error) {
+      console.error('Error fetching psychology test questions:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get options for a question
+  app.get('/api/psychology-test-questions/:questionId/options', async (req: Request, res: Response) => {
+    try {
+      const questionId = parseInt(req.params.questionId);
+      const options = await storage.getPsychTestOptions(questionId);
+      res.status(200).json(options);
+    } catch (error) {
+      console.error('Error fetching question options:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Submit test results
+  app.post('/api/psychology-test-results', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const resultData = validateBody(insertPsychTestResultSchema, req.body);
+      const userId = req.user.id;
+      
+      const result = await storage.createPsychTestResult({
+        ...resultData,
+        userId
+      });
+      
+      res.status(201).json(result);
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(400).json({ message: error.message });
+      } else {
+        console.error('Error submitting psychology test results:', error);
+        res.status(500).json({ message: 'An unexpected error occurred' });
+      }
+    }
+  });
+  
+  // Get user's test results
+  app.get('/api/user/psychology-test-results', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const userId = req.user.id;
+      const results = await storage.getUserPsychTestResults(userId);
+      res.status(200).json(results);
+    } catch (error) {
+      console.error('Error fetching user psychology test results:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get a specific test result
+  app.get('/api/psychology-test-results/:id', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const id = parseInt(req.params.id);
+      const result = await storage.getPsychTestResultById(id);
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Test result not found' });
+      }
+      
+      // Check if this result belongs to the current user
+      if (result.userId !== req.user.id) {
+        return res.status(403).json({ message: 'Unauthorized' });
+      }
+      
+      // Get the test details
+      const test = await storage.getPsychTestById(result.testId);
+      
+      res.status(200).json({
+        ...result,
+        test
+      });
+    } catch (error) {
+      console.error('Error fetching psychology test result:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
 

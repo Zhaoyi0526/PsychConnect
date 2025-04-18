@@ -677,6 +677,246 @@ export class DatabaseStorage implements IStorage {
     
     return !!interaction;
   }
+
+  // Psychology Test operations
+  async getPsychTests(limit: number = 10, offset: number = 0): Promise<PsychTest[]> {
+    const testsData = await db
+      .select({
+        test: psychTests,
+        creator: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
+      .from(psychTests)
+      .leftJoin(users, eq(psychTests.createdBy, users.id))
+      .orderBy(desc(psychTests.popularity))
+      .limit(limit)
+      .offset(offset);
+    
+    // Transform data to include creator information
+    return testsData.map(item => ({
+      ...item.test,
+      creatorName: item.creator?.fullName || item.creator?.username || "Admin"
+    }));
+  }
+
+  async getPsychTestById(id: number): Promise<PsychTest | undefined> {
+    const [testData] = await db
+      .select({
+        test: psychTests,
+        creator: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
+      .from(psychTests)
+      .leftJoin(users, eq(psychTests.createdBy, users.id))
+      .where(eq(psychTests.id, id));
+    
+    if (!testData) return undefined;
+    
+    return {
+      ...testData.test,
+      creatorName: testData.creator?.fullName || testData.creator?.username || "Admin"
+    };
+  }
+
+  async createPsychTest(testData: InsertPsychTest & { createdBy: number }): Promise<PsychTest> {
+    const [test] = await db.insert(psychTests).values(testData).returning();
+    return test;
+  }
+
+  async updatePsychTest(id: number, testData: Partial<InsertPsychTest>): Promise<PsychTest | undefined> {
+    const [updatedTest] = await db
+      .update(psychTests)
+      .set(testData)
+      .where(eq(psychTests.id, id))
+      .returning();
+    return updatedTest;
+  }
+
+  async deletePsychTest(id: number): Promise<boolean> {
+    await db.delete(psychTests).where(eq(psychTests.id, id));
+    return true;
+  }
+
+  // Psychology Test Question operations
+  async getPsychTestQuestions(testId: number): Promise<PsychTestQuestion[]> {
+    return await db
+      .select()
+      .from(psychTestQuestions)
+      .where(eq(psychTestQuestions.testId, testId))
+      .orderBy(psychTestQuestions.questionOrder);
+  }
+
+  async getPsychTestQuestionById(id: number): Promise<PsychTestQuestion | undefined> {
+    const [question] = await db
+      .select()
+      .from(psychTestQuestions)
+      .where(eq(psychTestQuestions.id, id));
+    return question;
+  }
+
+  async createPsychTestQuestion(questionData: InsertPsychTestQuestion): Promise<PsychTestQuestion> {
+    const [question] = await db.insert(psychTestQuestions).values(questionData).returning();
+    return question;
+  }
+
+  async updatePsychTestQuestion(id: number, questionData: Partial<InsertPsychTestQuestion>): Promise<PsychTestQuestion | undefined> {
+    const [updatedQuestion] = await db
+      .update(psychTestQuestions)
+      .set(questionData)
+      .where(eq(psychTestQuestions.id, id))
+      .returning();
+    return updatedQuestion;
+  }
+
+  async deletePsychTestQuestion(id: number): Promise<boolean> {
+    await db.delete(psychTestQuestions).where(eq(psychTestQuestions.id, id));
+    return true;
+  }
+
+  // Psychology Test Option operations
+  async getPsychTestOptions(questionId: number): Promise<PsychTestOption[]> {
+    return await db
+      .select()
+      .from(psychTestOptions)
+      .where(eq(psychTestOptions.questionId, questionId))
+      .orderBy(psychTestOptions.optionOrder);
+  }
+
+  async createPsychTestOption(optionData: InsertPsychTestOption): Promise<PsychTestOption> {
+    const [option] = await db.insert(psychTestOptions).values(optionData).returning();
+    return option;
+  }
+
+  async updatePsychTestOption(id: number, optionData: Partial<InsertPsychTestOption>): Promise<PsychTestOption | undefined> {
+    const [updatedOption] = await db
+      .update(psychTestOptions)
+      .set(optionData)
+      .where(eq(psychTestOptions.id, id))
+      .returning();
+    return updatedOption;
+  }
+
+  async deletePsychTestOption(id: number): Promise<boolean> {
+    await db.delete(psychTestOptions).where(eq(psychTestOptions.id, id));
+    return true;
+  }
+
+  // Psychology Test Scale operations
+  async getPsychTestScales(testId: number): Promise<PsychTestScale[]> {
+    return await db
+      .select()
+      .from(psychTestScales)
+      .where(eq(psychTestScales.testId, testId));
+  }
+
+  async getPsychTestScaleById(id: number): Promise<PsychTestScale | undefined> {
+    const [scale] = await db
+      .select()
+      .from(psychTestScales)
+      .where(eq(psychTestScales.id, id));
+    return scale;
+  }
+
+  async createPsychTestScale(scaleData: InsertPsychTestScale): Promise<PsychTestScale> {
+    const [scale] = await db.insert(psychTestScales).values(scaleData).returning();
+    return scale;
+  }
+
+  async updatePsychTestScale(id: number, scaleData: Partial<InsertPsychTestScale>): Promise<PsychTestScale | undefined> {
+    const [updatedScale] = await db
+      .update(psychTestScales)
+      .set(scaleData)
+      .where(eq(psychTestScales.id, id))
+      .returning();
+    return updatedScale;
+  }
+
+  async deletePsychTestScale(id: number): Promise<boolean> {
+    await db.delete(psychTestScales).where(eq(psychTestScales.id, id));
+    return true;
+  }
+
+  // Psychology Test Scale Range operations
+  async getPsychTestScaleRanges(scaleId: number): Promise<PsychTestScaleRange[]> {
+    return await db
+      .select()
+      .from(psychTestScaleRanges)
+      .where(eq(psychTestScaleRanges.scaleId, scaleId))
+      .orderBy(psychTestScaleRanges.rangeMin);
+  }
+
+  async createPsychTestScaleRange(rangeData: InsertPsychTestScaleRange): Promise<PsychTestScaleRange> {
+    const [range] = await db.insert(psychTestScaleRanges).values(rangeData).returning();
+    return range;
+  }
+
+  async updatePsychTestScaleRange(id: number, rangeData: Partial<InsertPsychTestScaleRange>): Promise<PsychTestScaleRange | undefined> {
+    const [updatedRange] = await db
+      .update(psychTestScaleRanges)
+      .set(rangeData)
+      .where(eq(psychTestScaleRanges.id, id))
+      .returning();
+    return updatedRange;
+  }
+
+  async deletePsychTestScaleRange(id: number): Promise<boolean> {
+    await db.delete(psychTestScaleRanges).where(eq(psychTestScaleRanges.id, id));
+    return true;
+  }
+
+  // Psychology Test Result operations
+  async getUserPsychTestResults(userId: number): Promise<PsychTestResult[]> {
+    return await db
+      .select({
+        result: psychTestResults,
+        test: {
+          id: psychTests.id,
+          title: psychTests.title,
+          description: psychTests.description,
+          category: psychTests.category,
+          psychologySchool: psychTests.psychologySchool
+        }
+      })
+      .from(psychTestResults)
+      .leftJoin(psychTests, eq(psychTestResults.testId, psychTests.id))
+      .where(eq(psychTestResults.userId, userId))
+      .orderBy(desc(psychTestResults.createdAt));
+  }
+
+  async getPsychTestResultById(id: number): Promise<PsychTestResult | undefined> {
+    const [result] = await db
+      .select()
+      .from(psychTestResults)
+      .where(eq(psychTestResults.id, id));
+    return result;
+  }
+
+  async createPsychTestResult(resultData: InsertPsychTestResult): Promise<PsychTestResult> {
+    const [result] = await db.insert(psychTestResults).values(resultData).returning();
+    
+    // Increment the popularity counter for the test
+    await db
+      .update(psychTests)
+      .set({ popularity: sql`${psychTests.popularity} + 1` })
+      .where(eq(psychTests.id, resultData.testId));
+      
+    return result;
+  }
+
+  async updatePsychTestResult(id: number, resultData: Partial<InsertPsychTestResult>): Promise<PsychTestResult | undefined> {
+    const [updatedResult] = await db
+      .update(psychTestResults)
+      .set(resultData)
+      .where(eq(psychTestResults.id, id))
+      .returning();
+    return updatedResult;
+  }
 }
 
 export const storage = new DatabaseStorage();
