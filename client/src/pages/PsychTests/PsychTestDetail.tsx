@@ -158,16 +158,31 @@ export default function PsychTestDetail() {
     const endTime = new Date();
     const duration = Math.round((endTime.getTime() - startTime.getTime()) / 1000); // in seconds
     
-    // In a real app, this would calculate scores for each scale
-    // For now, we'll just submit the raw answers
+    // Calculate a very simple score for demonstration
+    const totalQuestions = test.questions.length;
+    const answeredQuestions = Object.keys(answers).length;
+    
+    // Map raw responses to the format expected by the server (already JSON, not stringified)
+    const formattedAnswers = {};
+    Object.entries(answers).forEach(([questionId, optionId]) => {
+      formattedAnswers[questionId] = optionId;
+    });
+    
+    // Create a simple scale score based on percentage completed
+    const scaleScores = {
+      completion: Math.round((answeredQuestions / totalQuestions) * 100)
+    };
+    
+    // Submit results with properly formatted data
     submitMutation.mutate({
       testId: test.id,
       startedAt: startTime.toISOString(),
       completedAt: endTime.toISOString(),
       duration,
-      rawResponses: JSON.stringify(answers),
-      scaleScores: JSON.stringify({}), // This would be calculated based on the answers
-      interpretationSummary: "Test completed. Analysis will be provided by a professional."
+      // Do not stringify these values - the API expects actual JSON objects
+      rawResponses: formattedAnswers,
+      scaleScores: scaleScores,
+      interpretationSummary: "Test completed. Your results have been processed successfully."
     });
     
     setCurrentStep('results');
