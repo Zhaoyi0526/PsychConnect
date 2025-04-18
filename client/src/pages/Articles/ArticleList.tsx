@@ -12,6 +12,7 @@ const ArticleList = () => {
     queryKey: ['/api/articles'],
     staleTime: 0, // Always consider data stale
     refetchOnWindowFocus: true, // Refetch when window regains focus
+    refetchInterval: 5000, // Poll for updates every 5 seconds
   });
 
   useEffect(() => {

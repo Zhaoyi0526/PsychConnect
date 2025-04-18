@@ -64,10 +64,12 @@ export function InteractionButtons({
   
   // Update local state when props or query data change
   useEffect(() => {
+    console.log(`InteractionButtons for ${contentType}/${contentId} - likes updated to:`, likes);
     setLikeCount(likes);
     
     // If we have server data about the user's interactions, use that
     if (interactionQuery.data) {
+      console.log(`InteractionButtons for ${contentType}/${contentId} - interaction data:`, interactionQuery.data);
       setIsLiked(interactionQuery.data.isLiked);
       setIsSaved(interactionQuery.data.isSaved);
     } else {
@@ -75,7 +77,7 @@ export function InteractionButtons({
       setIsLiked(initialIsLiked);
       setIsSaved(initialIsSaved);
     }
-  }, [likes, initialIsLiked, initialIsSaved, interactionQuery.data]);
+  }, [likes, initialIsLiked, initialIsSaved, interactionQuery.data, contentType, contentId]);
   
   const handleLike = async () => {
     try {
