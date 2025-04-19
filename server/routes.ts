@@ -733,11 +733,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all psychology tests
   app.get('/api/psychology-tests', async (req: Request, res: Response) => {
     try {
-      const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 100;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
       
-      const tests = await storage.getPsychTests(limit, offset);
-      res.status(200).json(tests);
+      // Get standard tests from database
+      const dbTests = await storage.getPsychTests(limit, offset);
+      
+      try {
+        // Try to load enhanced test definitions from JSON file
+        const fs = require('fs');
+        const path = require('path');
+        const testDefinitionsPath = path.join(process.cwd(), 'server/data/test_definitions.json');
+        
+        if (fs.existsSync(testDefinitionsPath)) {
+          const testDefsRaw = fs.readFileSync(testDefinitionsPath, 'utf8');
+          const testDefs = JSON.parse(testDefsRaw);
+          
+          if (testDefs && testDefs.tests && Array.isArray(testDefs.tests)) {
+            // Convert test definitions into PsychTest objects and add to results
+            const enhancedTests = testDefs.tests.map((test: any, index: number) => {
+              // Find if we have a matching DB test
+              const existingTest = dbTests.find(dbTest => 
+                dbTest.title.toLowerCase().includes(test.id.replace(/_/g, ' ')) || 
+                test.title.toLowerCase().includes(dbTest.title.toLowerCase())
+              );
+              
+              // Set ID based on existing test or new ID range (1000+)
+              const id = existingTest ? existingTest.id : 1000 + index;
+              
+              return {
+                id,
+                title: test.title,
+                description: test.description,
+                instructions: test.instructions || "Follow the on-screen instructions to complete this assessment.",
+                coverImage: existingTest?.coverImage || null,
+                category: test.category || "personality",
+                psychologySchool: test.psychologySchool || null,
+                timeToComplete: test.timeToComplete || 10,
+                difficulty: test.difficulty || "medium",
+                tags: test.tags || [],
+                createdBy: existingTest?.createdBy || 1, // Default to admin
+                isPublished: true,
+                popularity: test.popularity || 0,
+                createdAt: existingTest?.createdAt || new Date()
+              };
+            });
+            
+            // Merge any that weren't duplicates
+            const combinedTests = [...dbTests];
+            
+            for (const enhancedTest of enhancedTests) {
+              if (!dbTests.some(dbTest => dbTest.id === enhancedTest.id)) {
+                combinedTests.push(enhancedTest);
+              }
+            }
+            
+            return res.status(200).json(combinedTests);
+          }
+        }
+      } catch (importError) {
+        console.warn('Failed to load enhanced test definitions:', importError);
+        // Fall back to database tests only
+      }
+      
+      res.status(200).json(dbTests);
     } catch (error) {
       console.error('Error fetching psychology tests:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });

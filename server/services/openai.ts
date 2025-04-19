@@ -1,10 +1,11 @@
 import OpenAI from 'openai';
 
-// Initialize the OpenAI client
+// Initialize the OpenAI API client
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY, // uses the OPENAI_API_KEY environment variable
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
+// Message interface for chat history
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
@@ -45,7 +46,7 @@ export async function generatePsychologicalInsight(testTitle: string, testData: 
       max_tokens: 1500,
     });
 
-    return response.choices[0].message.content;
+    return response.choices[0].message.content || "";
   } catch (error: any) {
     console.error('Error generating psychological insights:', error);
     
@@ -63,7 +64,7 @@ export async function generatePsychologicalInsight(testTitle: string, testData: 
 }
 
 // For the AI chat feature
-export async function chatWithAI(messages: ChatMessage[], testResults?: any) {
+export async function chatWithAI(messages: ChatMessage[], testResults?: any): Promise<string> {
   try {
     // Create a copy of the messages to modify
     const chatMessages = [...messages];
@@ -103,7 +104,7 @@ You have the following test results from the user to reference in your conversat
       max_tokens: 1000,
     });
 
-    return response.choices[0].message.content;
+    return response.choices[0].message.content || "";
   } catch (error: any) {
     console.error('Error chatting with AI:', error);
     
