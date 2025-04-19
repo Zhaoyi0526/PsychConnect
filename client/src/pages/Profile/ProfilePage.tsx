@@ -389,10 +389,10 @@ const ProfilePage = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5" />
-                {t("profile.communities")}
+                Communities
               </CardTitle>
               <CardDescription>
-                {t("profile.communitiesDescription")}
+                Communities you are a member of
               </CardDescription>
             </CardHeader>
             
@@ -428,7 +428,7 @@ const ProfilePage = () => {
             <CardFooter>
               <Button variant="outline" className="w-full" asChild>
                 <Link to="/communities">
-                  {t("profile.exploreCommunities")}
+                  Explore Communities
                 </Link>
               </Button>
             </CardFooter>
@@ -489,14 +489,14 @@ const ProfilePage = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-muted-foreground">{t("profile.noArticles")}</p>
+                    <p className="text-muted-foreground">No articles yet</p>
                   )}
                 </CardContent>
                 {isOwnProfile && (
                   <CardFooter>
                     <Button asChild>
                       <Link to="/articles/create">
-                        {t("profile.writeArticle")}
+                        Write an Article
                       </Link>
                     </Button>
                   </CardFooter>
@@ -536,14 +536,14 @@ const ProfilePage = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-muted-foreground">{t("profile.noJournals")}</p>
+                    <p className="text-muted-foreground">No journals yet</p>
                   )}
                 </CardContent>
                 {isOwnProfile && (
                   <CardFooter>
                     <Button asChild>
                       <Link to="/journals/create">
-                        {t("profile.createJournal")}
+                        Create Journal
                       </Link>
                     </Button>
                   </CardFooter>
@@ -576,14 +576,14 @@ const ProfilePage = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-muted-foreground">{t("profile.noQuestions")}</p>
+                    <p className="text-muted-foreground">No questions yet</p>
                   )}
                 </CardContent>
                 {isOwnProfile && (
                   <CardFooter>
                     <Button asChild>
                       <Link to="/qa/ask">
-                        {t("profile.askQuestion")}
+                        Ask a Question
                       </Link>
                     </Button>
                   </CardFooter>
@@ -599,7 +599,7 @@ const ProfilePage = () => {
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground">
-                    {t("profile.noSavedItems")}
+                    No saved items yet
                   </p>
                 </CardContent>
               </Card>
