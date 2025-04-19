@@ -293,6 +293,61 @@ const testDefinitions = {
         }
       },
       disclaimer: "This inventory provides insights into your vocational interests but should be considered alongside other career exploration tools."
+    },
+    {
+      id: 1006,
+      title: "Burnout Assessment",
+      description: "This assessment measures three dimensions of burnout: exhaustion, cynicism, and professional efficacy, based on the Maslach Burnout Inventory (MBI) approach.",
+      instructions: "For each statement, indicate how frequently you experience these feelings on a scale from 0 (never) to 6 (every day).",
+      questions: [
+        { id: 1000, text: "I feel emotionally drained from my work", trait: "exhaustion" },
+        { id: 1001, text: "I feel used up at the end of the workday", trait: "exhaustion" },
+        { id: 1002, text: "I feel fatigued when I get up in the morning and have to face another day on the job", trait: "exhaustion" },
+        { id: 1003, text: "I've become more cynical about whether my work contributes anything", trait: "cynicism" },
+        { id: 1004, text: "I have become less enthusiastic about my work", trait: "cynicism" },
+        { id: 1005, text: "I doubt the significance of my work", trait: "cynicism" },
+        { id: 1006, text: "I can effectively solve the problems that arise in my work", trait: "efficacy", reverse: true },
+        { id: 1007, text: "I feel I am making an effective contribution to what this organization does", trait: "efficacy", reverse: true },
+        { id: 1008, text: "In my opinion, I am good at my job", trait: "efficacy", reverse: true },
+        { id: 1009, text: "I feel exhilarated when I accomplish something at work", trait: "efficacy", reverse: true }
+      ],
+      options: [
+        { id: 10000, text: "Never", value: 0 },
+        { id: 10001, text: "A few times a year", value: 1 },
+        { id: 10002, text: "Once a month", value: 2 },
+        { id: 10003, text: "A few times a month", value: 3 },
+        { id: 10004, text: "Once a week", value: 4 },
+        { id: 10005, text: "A few times a week", value: 5 },
+        { id: 10006, text: "Every day", value: 6 }
+      ],
+      scoring: {
+        "exhaustion": [1000, 1001, 1002],
+        "cynicism": [1003, 1004, 1005],
+        "efficacy": [1006, 1007, 1008, 1009]
+      },
+      interpretation: {
+        "exhaustion": {
+          "0-9": "You're experiencing low emotional exhaustion. You generally have enough emotional energy to handle your work demands.",
+          "10-19": "You're experiencing moderate emotional exhaustion. At times, you may feel emotionally drained by your work.",
+          "20-30": "You're experiencing high emotional exhaustion. You often feel emotionally overextended and exhausted by your work."
+        },
+        "cynicism": {
+          "0-9": "You maintain a positive and engaged attitude toward your work and its value.",
+          "10-19": "You sometimes experience detachment or cynicism about your work.",
+          "20-30": "You frequently feel detached from your work and question its value or significance."
+        },
+        "efficacy": {
+          "0-9": "You often question your competence and effectiveness at work.",
+          "10-19": "You sometimes feel effective at work, but may doubt your contributions in certain areas.",
+          "20-30": "You generally feel confident about your abilities and contributions at work."
+        },
+        "overall": {
+          "healthy": "Your results suggest a healthy relationship with your work with minimal burnout indicators.",
+          "moderate": "Your results suggest moderate burnout. Consider ways to address the specific dimensions where you scored higher.",
+          "severe": "Your results suggest significant burnout. It's important to address this with appropriate self-care, workplace adjustments, or professional support."
+        }
+      },
+      disclaimer: "This assessment is for educational purposes only and is not a clinical diagnosis. If you're concerned about burnout, please consult with a healthcare professional."
     }
   ]
 };
@@ -436,8 +491,11 @@ const interpretResults = (test: Test, scores: Record<string, number | string>) =
           interpretations[trait] = (interpretation as TraitInterpretation)['high'];
         }
       } else if (test.id === 1004) { // RIASEC
-        // Normalize based on max possible score (3 questions × max value 5 = 15)
-        normalizedScores[trait] = Math.round((score / 15) * 100);
+        // Count the number of questions for this trait to properly normalize
+        const maxPossibleScore = test.scoring[trait].length * 5; // Each question can have max value of 5
+        
+        // Use the actual max possible score for normalization
+        normalizedScores[trait] = Math.round((score / maxPossibleScore) * 100);
         
         // Interpret based on normalized score
         if (normalizedScores[trait] < 40) {
@@ -448,8 +506,11 @@ const interpretResults = (test: Test, scores: Record<string, number | string>) =
           interpretations[trait] = (interpretation as TraitInterpretation)['high'];
         }
       } else if (test.id === 1006) { // Burnout
-        // Normalize based on max possible score (5 questions × max value 6 = 30)
-        normalizedScores[trait] = Math.round((score / 30) * 100);
+        // Count the number of questions for this trait to properly normalize
+        const maxPossibleScore = test.scoring[trait].length * 6; // Each question can have max value of 6
+        
+        // Use the actual max possible score for normalization
+        normalizedScores[trait] = Math.round((score / maxPossibleScore) * 100);
         
         // Get the appropriate interpretation from ranges
         if (score <= 9) {

@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Clock, Calendar, BarChart2, Brain, FileText } from 'lucide-react';
+import { ArrowLeft, Clock, Calendar, BarChart2, Brain, FileText, MessageCircle } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { formatDistanceToNow, format } from 'date-fns';
 
