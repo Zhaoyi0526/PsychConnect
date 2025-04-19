@@ -193,10 +193,17 @@ const AIClinic: React.FC = () => {
     }
   });
 
-  // Scroll to bottom of messages
+  // Custom scroll handling - only scroll the container, not the page
   useEffect(() => {
+    // Find the scroll area container
     if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      // Get the scroll container - this is the direct parent with scrollable content
+      const scrollContainer = messagesEndRef.current.closest('.scroll-area-viewport');
+      
+      if (scrollContainer) {
+        // Scroll the container to the bottom
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      }
     }
   }, [messages]);
 
@@ -357,7 +364,10 @@ const AIClinic: React.FC = () => {
                       </div>
                     </ScrollArea>
 
-                    <div className="flex space-x-2">
+                    <form onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendMessage();
+                    }} className="flex space-x-2">
                       <Textarea 
                         value={input} 
                         onChange={(e) => setInput(e.target.value)}
@@ -367,14 +377,14 @@ const AIClinic: React.FC = () => {
                         disabled={isTyping}
                       />
                       <Button 
-                        onClick={handleSendMessage} 
+                        type="submit"
                         size="icon" 
                         className="h-full aspect-square"
                         disabled={isTyping || !input.trim()}
                       >
                         <Send className="h-5 w-5" />
                       </Button>
-                    </div>
+                    </form>
                   </div>
 
                   {/* Test selection sidebar - takes up 1/4 on desktop */}
