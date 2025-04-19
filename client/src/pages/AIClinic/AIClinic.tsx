@@ -193,7 +193,7 @@ const AIClinic: React.FC = () => {
     }
   });
 
-  // Custom scroll handling - only scroll the container, not the page
+  // Enhanced scroll handling with smooth animation
   useEffect(() => {
     // Find the scroll area container
     if (messagesEndRef.current) {
@@ -201,11 +201,17 @@ const AIClinic: React.FC = () => {
       const scrollContainer = messagesEndRef.current.closest('.scroll-area-viewport');
       
       if (scrollContainer) {
-        // Scroll the container to the bottom
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        // Use a small timeout to ensure content is rendered before scrolling
+        setTimeout(() => {
+          // Scroll the container to the bottom with smooth animation
+          scrollContainer.scrollTo({
+            top: scrollContainer.scrollHeight,
+            behavior: 'smooth'
+          });
+        }, 100);
       }
     }
-  }, [messages]);
+  }, [messages, isTyping]);
 
   const handleSendMessage = () => {
     if (!input.trim()) return;
