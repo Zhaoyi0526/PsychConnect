@@ -14,7 +14,7 @@ import {
   ClipboardList,
   BarChart
 } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
+// Using direct API authentication instead of useAuth
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { checkAuthentication } from "@/lib/auth-utils";
@@ -46,41 +46,32 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
   let isAuthenticated = !!externalIsAuthenticated;
   let user = externalUser;
   
-  // If props not provided, fall back to context
+  // If props not provided, use direct API authentication
   if (!externalIsAuthenticated && !externalUser) {
-    try {
-      const auth = useAuth();
-      user = auth.user;
-      isAuthenticated = !!user;
-    } catch (error) {
-      console.error("Auth context error in Sidebar:", error);
-    }
+    const [apiUser, setApiUser] = useState<any>(null);
+    const [authChecked, setAuthChecked] = useState(false);
     
-    // Direct API check as last resort if still not authenticated
-    if (!isAuthenticated) {
-      const [apiUser, setApiUser] = useState<any>(null);
-      
-      useEffect(() => {
-        // Only make API call if we don't already have a user
-        fetch('/api/user')
-          .then(res => {
-            if (res.ok) return res.json();
-            throw new Error('Not authenticated');
-          })
-          .then(userData => {
+    useEffect(() => {
+      // Use the consistent auth helper function
+      checkAuthentication()
+        .then(userData => {
+          if (userData) {
             console.log("Sidebar: Direct API auth successful:", userData);
             setApiUser(userData);
-          })
-          .catch(err => {
-            console.log("Sidebar: Auth check failed:", err.message);
-          });
-      }, []);
-      
-      // Update auth status if API check succeeded
-      if (apiUser) {
-        user = apiUser;
-        isAuthenticated = true;
-      }
+          }
+        })
+        .catch(err => {
+          console.error("Sidebar: Auth check failed:", err.message);
+        })
+        .finally(() => {
+          setAuthChecked(true);
+        });
+    }, []);
+    
+    // Update auth status if API check succeeded
+    if (apiUser) {
+      user = apiUser;
+      isAuthenticated = true;
     }
   }
 
@@ -91,8 +82,8 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
     { path: "/articles", label: t("nav.articles"), icon: <FileText className="mr-2 h-4 w-4" /> },
     { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
     { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
-    { path: "/psychology-tests", label: "PsychTests", icon: <ClipboardList className="mr-2 h-4 w-4" /> },
-    { path: "/ai-clinic", label: "AI Clinic", icon: <Stethoscope className="mr-2 h-4 w-4" /> },
+    { path: "/psychology-tests", label: t("nav.psychTests") || "PsychTests", icon: <ClipboardList className="mr-2 h-4 w-4" /> },
+    { path: "/ai-clinic", label: t("nav.aiClinic") || "AI Clinic", icon: <Stethoscope className="mr-2 h-4 w-4" /> },
   ];
 
   const isActive = (path: string) => {
@@ -163,7 +154,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                   className="w-full justify-start"
                 >
                   <BarChart className="mr-2 h-4 w-4" />
-                  {"My Test Results"}
+                  {t("sidebar.testResults") || "My Test Results"}
                 </Button>
               </Link>
             </div>
