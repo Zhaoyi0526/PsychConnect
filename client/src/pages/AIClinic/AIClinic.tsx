@@ -314,7 +314,7 @@ const AIClinic: React.FC = () => {
                                   : 'flex-row'
                               }`}
                             >
-                              <div className={`rounded-full p-2 ${message.role === 'user' ? 'bg-indigo-600' : 'bg-muted'}`}>
+                              <div className={`rounded-full p-2 ${message.role === 'user' ? 'bg-primary' : 'bg-muted'}`}>
                                 {message.role === 'user' ? (
                                   <User className="h-5 w-5 text-white" />
                                 ) : (
@@ -324,7 +324,7 @@ const AIClinic: React.FC = () => {
                               <div 
                                 className={`p-4 rounded-lg ${
                                   message.role === 'user' 
-                                    ? 'bg-indigo-600 text-white' 
+                                    ? 'bg-primary text-white' 
                                     : 'bg-muted text-foreground'
                                 }`}
                               >
