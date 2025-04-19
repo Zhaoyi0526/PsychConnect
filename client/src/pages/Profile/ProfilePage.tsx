@@ -26,6 +26,7 @@ import {
   Users,
   Bookmark,
   Settings,
+  Award,
 } from "lucide-react";
 
 // Importing placeholder data (this would normally come from an API)
@@ -345,18 +346,40 @@ const ProfilePage = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span>Joined March 2023</span>
+                  <span>{user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  }) : 'Joined recently'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>New York, USA</span>
+                  <span>{user.location || 'New York, USA'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <LinkIcon className="h-4 w-4 text-muted-foreground" />
-                  <a href="#" className="text-primary hover:underline">
-                    example.com/portfolio
+                  <a href={user.website ? `https://${user.website}` : '#'} className="text-primary hover:underline">
+                    {user.website || 'example.com/portfolio'}
                   </a>
                 </div>
+                <div className="flex items-center gap-2">
+                  <Award className="h-4 w-4 text-muted-foreground" />
+                  <span>{user.certificates || 'No certificates added'}</span>
+                </div>
+                
+                {isOwnProfile && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full mt-2" 
+                    asChild
+                  >
+                    <Link to="/settings">
+                      <Edit className="h-3 w-3 mr-2" />
+                      {t('profile.editDetails') || 'Edit Profile Details'}
+                    </Link>
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>

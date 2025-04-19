@@ -5,7 +5,8 @@ import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+// Use direct API authentication instead of useAuth
+import { checkAuthentication } from "@/lib/auth-utils";
 import { Journal, Comment } from "@shared/schema";
 import {
   Calendar,
@@ -36,11 +37,39 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
   const id = propId || params.id;
   
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const isAuthenticated = !!user;
   const { toast } = useToast();
+  
+  // Use direct authentication instead of useAuth
+  const [user, setUser] = useState<any>(null);
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Check authentication directly with API
+  useEffect(() => {
+    setIsLoadingAuth(true);
+    checkAuthentication()
+      .then(userData => {
+        if (userData) {
+          console.log("Journal Detail: Authentication successful", userData);
+          setUser(userData);
+          setIsAuthenticated(true);
+        } else {
+          console.log("Journal Detail: User not authenticated");
+          setUser(null);
+          setIsAuthenticated(false);
+        }
+      })
+      .catch(err => {
+        console.error("Journal Detail: Error checking authentication:", err);
+        setUser(null);
+        setIsAuthenticated(false);
+      })
+      .finally(() => {
+        setIsLoadingAuth(false);
+      });
+  }, []);
 
   // Fetch journal details
   const { data: journal, isLoading: isLoadingJournal } = useQuery<Journal>({
