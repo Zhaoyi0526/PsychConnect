@@ -9,7 +9,10 @@ import {
   Users,
   Bookmark,
   User,
-  Brain
+  Brain,
+  Stethoscope,
+  ClipboardList,
+  BarChart
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -88,8 +91,8 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
     { path: "/articles", label: t("nav.articles"), icon: <FileText className="mr-2 h-4 w-4" /> },
     { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
     { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
-    { path: "/psychology-tests", label: "PsychTests", icon: <Brain className="mr-2 h-4 w-4" /> },
-    { path: "/ai-clinic", label: "AI Clinic", icon: <Brain className="mr-2 h-4 w-4" /> },
+    { path: "/psychology-tests", label: "PsychTests", icon: <ClipboardList className="mr-2 h-4 w-4" /> },
+    { path: "/ai-clinic", label: "AI Clinic", icon: <Stethoscope className="mr-2 h-4 w-4" /> },
   ];
 
   const isActive = (path: string) => {
@@ -159,7 +162,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                   variant={isActive("/user/psychology-test-results") ? "secondary" : "ghost"}
                   className="w-full justify-start"
                 >
-                  <Brain className="mr-2 h-4 w-4" />
+                  <BarChart className="mr-2 h-4 w-4" />
                   {"My Test Results"}
                 </Button>
               </Link>
