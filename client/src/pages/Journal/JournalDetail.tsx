@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useRoute, useParams } from "wouter";
 import { formatDistance, format } from "date-fns";
@@ -310,7 +310,7 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
                 Please log in to post a comment
               </p>
               <Button asChild>
-                <Link to="/login">Login</Link>
+                <Link to="/auth">Login</Link>
               </Button>
             </CardContent>
           </Card>
