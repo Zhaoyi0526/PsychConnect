@@ -14,7 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { Brain, Info, Clock, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, UserRound } from 'lucide-react';
 
 // Helper functions for test scoring
-function calculateCategoryScore(questionIds: number[], answers: Record<number, number>, options: PsychTestOption[]): number {
+function calculateCategoryScore(questionIds: number[], answers: Record<number, number>, options: ExtendedPsychTestOption[]): number {
   let total = 0;
   
   questionIds.forEach(qId => {
@@ -22,10 +22,15 @@ function calculateCategoryScore(questionIds: number[], answers: Record<number, n
       // Find the option that was selected
       const selectedOption = options.find(o => o.id === answers[qId]);
       if (selectedOption) {
-        // Get the value of the option (assuming option values are 1-5)
-        const optionValue = selectedOption.optionValue !== null 
-          ? Number(selectedOption.optionValue) 
-          : 1;
+        // Get the value of the option (assuming values are 1-5)
+        let optionValue = 1; // default value
+        
+        if (selectedOption.optionValue !== null && selectedOption.optionValue !== undefined) {
+          optionValue = Number(selectedOption.optionValue);
+        } else if (selectedOption.value !== undefined) {
+          optionValue = Number(selectedOption.value);
+        }
+        
         total += optionValue;
       }
     }
@@ -42,9 +47,34 @@ import { apiRequest, getQueryFn } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { PsychTest, PsychTestQuestion, PsychTestOption } from '@shared/schema';
 
+// Extended types to handle both schema fields and hardcoded test fields
+interface ExtendedPsychTestQuestion extends Partial<PsychTestQuestion> {
+  id: number;
+  testId: number;
+  text?: string;  // For hardcoded tests
+  questionText?: string;  // From schema
+  description?: string;
+  type?: string;
+  questionType?: string;
+  position?: number;
+  questionOrder?: number;
+  required?: boolean;
+}
+
+interface ExtendedPsychTestOption extends Partial<PsychTestOption> {
+  id: number;
+  questionId: number;
+  text?: string;  // For hardcoded tests
+  optionText?: string;  // From schema
+  value?: number;  // For hardcoded tests
+  optionValue?: string | null;  // From schema
+  position?: number;
+  optionOrder?: number;
+}
+
 interface DetailedPsychTest extends PsychTest {
-  questions: PsychTestQuestion[];
-  options: PsychTestOption[];
+  questions: ExtendedPsychTestQuestion[];
+  options: ExtendedPsychTestOption[];
 }
 
 export default function PsychTestDetail() {
@@ -615,7 +645,7 @@ Understanding your personality can help you make more informed decisions about w
             
             <Card>
               <CardHeader>
-                <CardTitle className="text-xl">{currentQuestion?.questionText}</CardTitle>
+                <CardTitle className="text-xl">{currentQuestion?.questionText || currentQuestion?.text}</CardTitle>
                 {currentQuestion?.description && (
                   <CardDescription>{currentQuestion.description}</CardDescription>
                 )}
@@ -630,7 +660,7 @@ Understanding your personality can help you make more informed decisions about w
                     <div key={option.id} className="flex items-center space-x-2">
                       <RadioGroupItem value={option.id.toString()} id={`option-${option.id}`} />
                       <Label htmlFor={`option-${option.id}`} className="flex-grow cursor-pointer py-2">
-                        {option.optionText}
+                        {option.optionText || option.text}
                       </Label>
                     </div>
                   ))}
