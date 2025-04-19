@@ -87,9 +87,13 @@ const ResourceDetailWrapper = () => {
 
 const UserProfileWrapper = () => {
   const [, params] = useRoute<{ username: string }>("/profile/:username");
+  const username = params?.username;
+  
+  const ProfilePageComponent = () => <ProfilePage />;
+  
   return (
     <ErrorBoundary>
-      <ProfilePage />
+      <ProtectedRoute path={`/profile/${username}`} component={ProfilePageComponent} />
     </ErrorBoundary>
   );
 };

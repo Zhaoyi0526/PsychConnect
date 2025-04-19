@@ -144,13 +144,83 @@ const ProfilePage = () => {
     if (user && user.username === username) {
       setIsOwnProfile(true);
     }
-
-    // In a real application, you would fetch this data from your API
-    // For now, we'll use mock data
-    setCommunities(mockCommunities);
+    
+    // Fetch user's communities from API (fallback to mock data if API call fails)
+    fetch('/api/communities')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          // Map API data to Community interface
+          const communitiesData = data.slice(0, 3).map((community: any) => ({
+            id: community.id,
+            name: community.name,
+            description: community.description,
+            memberCount: community.membersCount || 0,
+            imageUrl: community.image || undefined,
+          }));
+          setCommunities(communitiesData);
+        } else {
+          setCommunities(mockCommunities);
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching communities:", err);
+        setCommunities(mockCommunities);
+      });
+      
+    // Fetch user's questions
+    fetch('/api/questions')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          // Filter and map API data to Question interface
+          const questionsData = data
+            .filter((q: any) => q.userId === user?.id)
+            .slice(0, 3)
+            .map((question: any) => ({
+              id: question.id,
+              title: question.title,
+              createdAt: question.createdAt || new Date().toISOString(),
+              answersCount: question.answersCount || 0
+            }));
+          setQuestions(questionsData.length > 0 ? questionsData : mockQuestions);
+        } else {
+          setQuestions(mockQuestions);
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching questions:", err);
+        setQuestions(mockQuestions);
+      });
+    
+    // Fetch user's articles
+    fetch('/api/articles')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          // Filter and map API data to Article interface
+          const articlesData = data
+            .filter((a: any) => a.userId === user?.id)
+            .slice(0, 3)
+            .map((article: any) => ({
+              id: article.id,
+              title: article.title || "Untitled Article",
+              createdAt: article.createdAt || new Date().toISOString(),
+              readingTime: `${Math.ceil(((article.content || '').length) / 1000)} min`
+            }));
+          setArticles(articlesData.length > 0 ? articlesData : mockArticles);
+        } else {
+          setArticles(mockArticles);
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching articles:", err);
+        setArticles(mockArticles);
+      });
+      
+    // For journals, we'll still use mock data
+    // This would be replaced with an API call in a complete implementation
     setJournals(mockJournals);
-    setQuestions(mockQuestions);
-    setArticles(mockArticles);
   }, [username, user]);
 
   // Fallback if user data couldn't be loaded
@@ -184,7 +254,11 @@ const ProfilePage = () => {
             <CardContent className="pt-6">
               <div className="flex flex-col items-center">
                 <Avatar className="h-24 w-24 mb-4">
-                  <AvatarImage src={user.avatar} />
+                  {user.avatar ? (
+                    <AvatarImage src={user.avatar} />
+                  ) : (
+                    <AvatarImage src="" />
+                  )}
                   <AvatarFallback className="text-xl">
                     {user.username?.charAt(0).toUpperCase() || "U"}
                   </AvatarFallback>
@@ -252,7 +326,11 @@ const ProfilePage = () => {
                 {communities.map((community) => (
                   <div key={community.id} className="flex items-start gap-3">
                     <Avatar className="h-10 w-10">
-                      <AvatarImage src={community.imageUrl} />
+                      {community.imageUrl ? (
+                        <AvatarImage src={community.imageUrl} />
+                      ) : (
+                        <AvatarImage src="" />
+                      )}
                       <AvatarFallback>
                         {community.name.charAt(0)}
                       </AvatarFallback>
