@@ -59,7 +59,7 @@ Response Format: Structured paragraphs with an introduction, detailed analysis, 
     // Call OpenAI API to generate enriched interpretation
     const response = await openai.chat.completions.create({
       model: MODEL,
-      messages: [{ role: "user", content: prompt }],
+      messages: [{ role: "user" as const, content: prompt }],
       temperature: 0.7,
       max_tokens: 1000,
     });
@@ -71,11 +71,11 @@ Response Format: Structured paragraphs with an introduction, detailed analysis, 
       aiInsights: enrichedText,
       disclaimer: "These AI-generated insights are for educational purposes only and not a substitute for professional psychological advice or diagnosis."
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error enriching test results with OpenAI:", error);
     return {
       enriched: false,
-      error: error.message,
+      error: error.message || "Unknown error",
       message: "Failed to generate AI insights. Please try again later."
     };
   }
@@ -135,16 +135,19 @@ You may reference these results if relevant to the user's questions, but don't f
 
     // Prepare messages including chat history if available
     const messages = [
-      { role: "system", content: systemPrompt }
+      { role: "system" as const, content: systemPrompt }
     ];
 
     // Add chat history if provided
     if (chatHistory && chatHistory.length > 0) {
-      messages.push(...chatHistory);
+      messages.push(...chatHistory.map(msg => ({
+        role: msg.role as "system" | "user" | "assistant",
+        content: msg.content
+      })));
     }
 
     // Add the current user message
-    messages.push({ role: "user", content: userMessage });
+    messages.push({ role: "user" as const, content: userMessage });
 
     // Call OpenAI API to generate response
     const response = await openai.chat.completions.create({
@@ -159,11 +162,11 @@ You may reference these results if relevant to the user's questions, but don't f
       response: response.choices[0].message.content,
       disclaimer: "This AI response is for informational and educational purposes only and not a substitute for professional psychological or medical advice."
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error generating therapeutic response:", error);
     return {
       success: false,
-      error: error.message,
+      error: error.message || "Unknown error",
       message: "Failed to generate a response. Please try again later."
     };
   }

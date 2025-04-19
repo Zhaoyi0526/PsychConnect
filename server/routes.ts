@@ -1577,11 +1577,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Get associated test details if test result exists
+      let testDetails = null;
+      if (testResult) {
+        testDetails = await storage.getPsychTestById(testResult.testId);
+      }
+
       // Chat with AI using our new service
       const aiResponse = await generateTherapeuticResponse(
         messages[messages.length - 1].content,
         testResult ? { 
-          testName: (test?.title) || 'Psychological Assessment',
+          testName: (testDetails?.title) || 'Psychological Assessment',
           scores: typeof testResult.scaleScores === 'string' ? JSON.parse(testResult.scaleScores) : testResult.scaleScores,
           interpretations: typeof testResult.interpretationSummary === 'string' ? JSON.parse(testResult.interpretationSummary) : testResult.interpretationSummary
         } : undefined,

@@ -1,5 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Recreate __dirname for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 interface TestQuestion {
   id: number;
@@ -48,6 +53,12 @@ interface Test {
   scoring: ScoringKey;
   interpretation: Interpretation;
   disclaimer: string;
+  category?: string;
+  psychologySchool?: string;
+  timeToComplete?: number;
+  difficulty?: string;
+  tags?: string[];
+  citation?: string;
 }
 
 interface TestDefinitionsJson {
