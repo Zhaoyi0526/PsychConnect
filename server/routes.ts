@@ -1074,16 +1074,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
           let questions = [];
           let allOptions = [];
           
-          // Add standard 10 questions
-          for (let i = 0; i < 10; i++) {
-            questions.push({
-              id: 1000 + i,
-              testId: id,
-              text: `Sample question ${i+1} for ${enhancedTest.title}`,
-              type: "multiple_choice",
-              required: true,
-              position: i + 1
-            });
+          // Add appropriate questions based on test type
+          if (id === 1000) { // Big Five
+            questions = [
+              { id: 1000, testId: id, text: "I am the life of the party.", type: "multiple_choice", required: true, position: 1, dimension: "extraversion" },
+              { id: 1001, testId: id, text: "I feel little concern for others.", type: "multiple_choice", required: true, position: 2, dimension: "agreeableness", reversed: true },
+              { id: 1002, testId: id, text: "I am always prepared.", type: "multiple_choice", required: true, position: 3, dimension: "conscientiousness" },
+              { id: 1003, testId: id, text: "I get stressed out easily.", type: "multiple_choice", required: true, position: 4, dimension: "neuroticism" },
+              { id: 1004, testId: id, text: "I have a rich vocabulary.", type: "multiple_choice", required: true, position: 5, dimension: "openness" },
+              { id: 1005, testId: id, text: "I don't talk a lot.", type: "multiple_choice", required: true, position: 6, dimension: "extraversion", reversed: true },
+              { id: 1006, testId: id, text: "I am interested in people.", type: "multiple_choice", required: true, position: 7, dimension: "agreeableness" },
+              { id: 1007, testId: id, text: "I leave my belongings around.", type: "multiple_choice", required: true, position: 8, dimension: "conscientiousness", reversed: true },
+              { id: 1008, testId: id, text: "I am relaxed most of the time.", type: "multiple_choice", required: true, position: 9, dimension: "neuroticism", reversed: true },
+              { id: 1009, testId: id, text: "I have difficulty understanding abstract ideas.", type: "multiple_choice", required: true, position: 10, dimension: "openness", reversed: true }
+            ];
+          } else if (id === 1001) { // PHQ-9 (Depression)
+            questions = [
+              { id: 1000, testId: id, text: "Little interest or pleasure in doing things", type: "multiple_choice", required: true, position: 1 },
+              { id: 1001, testId: id, text: "Feeling down, depressed, or hopeless", type: "multiple_choice", required: true, position: 2 },
+              { id: 1002, testId: id, text: "Trouble falling or staying asleep, or sleeping too much", type: "multiple_choice", required: true, position: 3 },
+              { id: 1003, testId: id, text: "Feeling tired or having little energy", type: "multiple_choice", required: true, position: 4 },
+              { id: 1004, testId: id, text: "Poor appetite or overeating", type: "multiple_choice", required: true, position: 5 },
+              { id: 1005, testId: id, text: "Feeling bad about yourself - or that you are a failure or have let yourself or your family down", type: "multiple_choice", required: true, position: 6 },
+              { id: 1006, testId: id, text: "Trouble concentrating on things, such as reading the newspaper or watching television", type: "multiple_choice", required: true, position: 7 },
+              { id: 1007, testId: id, text: "Moving or speaking so slowly that other people could have noticed. Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual", type: "multiple_choice", required: true, position: 8 },
+              { id: 1008, testId: id, text: "Thoughts that you would be better off dead, or of hurting yourself in some way", type: "multiple_choice", required: true, position: 9 }
+            ];
+          } else if (id === 1002) { // GAD-7 (Anxiety)
+            questions = [
+              { id: 1000, testId: id, text: "Feeling nervous, anxious, or on edge", type: "multiple_choice", required: true, position: 1 },
+              { id: 1001, testId: id, text: "Not being able to stop or control worrying", type: "multiple_choice", required: true, position: 2 },
+              { id: 1002, testId: id, text: "Worrying too much about different things", type: "multiple_choice", required: true, position: 3 },
+              { id: 1003, testId: id, text: "Trouble relaxing", type: "multiple_choice", required: true, position: 4 },
+              { id: 1004, testId: id, text: "Being so restless that it's hard to sit still", type: "multiple_choice", required: true, position: 5 },
+              { id: 1005, testId: id, text: "Becoming easily annoyed or irritable", type: "multiple_choice", required: true, position: 6 },
+              { id: 1006, testId: id, text: "Feeling afraid, as if something awful might happen", type: "multiple_choice", required: true, position: 7 }
+            ];
+          } else if (id === 1003) { // MBTI Style
+            questions = [
+              { id: 1000, testId: id, text: "I prefer to spend time with others rather than alone", type: "multiple_choice", required: true, position: 1, dimension: "E-I" },
+              { id: 1001, testId: id, text: "I focus more on details and specifics than on the big picture", type: "multiple_choice", required: true, position: 2, dimension: "S-N" },
+              { id: 1002, testId: id, text: "I make decisions based more on logic than on personal values", type: "multiple_choice", required: true, position: 3, dimension: "T-F" },
+              { id: 1003, testId: id, text: "I prefer having things decided and organized rather than keeping options open", type: "multiple_choice", required: true, position: 4, dimension: "J-P" },
+              { id: 1004, testId: id, text: "I am energized by social activities and interaction", type: "multiple_choice", required: true, position: 5, dimension: "E-I" },
+              { id: 1005, testId: id, text: "I trust experience and concrete information more than insights and theoretical possibilities", type: "multiple_choice", required: true, position: 6, dimension: "S-N" },
+              { id: 1006, testId: id, text: "I value objectivity and impartiality more than harmony and empathy", type: "multiple_choice", required: true, position: 7, dimension: "T-F" },
+              { id: 1007, testId: id, text: "I prefer planning activities in advance rather than being spontaneous", type: "multiple_choice", required: true, position: 8, dimension: "J-P" },
+              { id: 1008, testId: id, text: "I express my thoughts and feelings openly to others", type: "multiple_choice", required: true, position: 9, dimension: "E-I" },
+              { id: 1009, testId: id, text: "I prefer practical solutions more than innovative ideas", type: "multiple_choice", required: true, position: 10, dimension: "S-N" }
+            ];
+          } else if (id === 1004) { // RIASEC Career Interest (Holland Code)
+            questions = [
+              { id: 1000, testId: id, text: "Building or repairing things with my hands", type: "multiple_choice", required: true, position: 1, dimension: "realistic" },
+              { id: 1001, testId: id, text: "Solving complex mathematical or scientific problems", type: "multiple_choice", required: true, position: 2, dimension: "investigative" },
+              { id: 1002, testId: id, text: "Creating art, music, or creative writing", type: "multiple_choice", required: true, position: 3, dimension: "artistic" },
+              { id: 1003, testId: id, text: "Teaching or helping others", type: "multiple_choice", required: true, position: 4, dimension: "social" },
+              { id: 1004, testId: id, text: "Persuading others or selling products", type: "multiple_choice", required: true, position: 5, dimension: "enterprising" },
+              { id: 1005, testId: id, text: "Organizing information or maintaining accurate records", type: "multiple_choice", required: true, position: 6, dimension: "conventional" },
+              { id: 1006, testId: id, text: "Working outdoors or with plants and animals", type: "multiple_choice", required: true, position: 7, dimension: "realistic" },
+              { id: 1007, testId: id, text: "Conducting research or analyzing data", type: "multiple_choice", required: true, position: 8, dimension: "investigative" },
+              { id: 1008, testId: id, text: "Designing or decorating spaces", type: "multiple_choice", required: true, position: 9, dimension: "artistic" },
+              { id: 1009, testId: id, text: "Counseling people or promoting personal development", type: "multiple_choice", required: true, position: 10, dimension: "social" }
+            ];
+          } else if (id === 1005) { // Perceived Stress Scale
+            questions = [
+              { id: 1000, testId: id, text: "How often have you been upset because of something that happened unexpectedly?", type: "multiple_choice", required: true, position: 1 },
+              { id: 1001, testId: id, text: "How often have you felt that you were unable to control the important things in your life?", type: "multiple_choice", required: true, position: 2 },
+              { id: 1002, testId: id, text: "How often have you felt nervous and stressed?", type: "multiple_choice", required: true, position: 3 },
+              { id: 1003, testId: id, text: "How often have you felt confident about your ability to handle your personal problems?", type: "multiple_choice", required: true, position: 4, reversed: true },
+              { id: 1004, testId: id, text: "How often have you felt that things were going your way?", type: "multiple_choice", required: true, position: 5, reversed: true },
+              { id: 1005, testId: id, text: "How often have you found that you could not cope with all the things that you had to do?", type: "multiple_choice", required: true, position: 6 },
+              { id: 1006, testId: id, text: "How often have you been able to control irritations in your life?", type: "multiple_choice", required: true, position: 7, reversed: true },
+              { id: 1007, testId: id, text: "How often have you felt that you were on top of things?", type: "multiple_choice", required: true, position: 8, reversed: true },
+              { id: 1008, testId: id, text: "How often have you been angered because of things that were outside of your control?", type: "multiple_choice", required: true, position: 9 },
+              { id: 1009, testId: id, text: "How often have you felt difficulties were piling up so high that you could not overcome them?", type: "multiple_choice", required: true, position: 10 }
+            ];
+          } else if (id === 1006) { // Burnout Assessment
+            questions = [
+              { id: 1000, testId: id, text: "I feel emotionally drained from my work", type: "multiple_choice", required: true, position: 1, dimension: "exhaustion" },
+              { id: 1001, testId: id, text: "I feel used up at the end of the workday", type: "multiple_choice", required: true, position: 2, dimension: "exhaustion" },
+              { id: 1002, testId: id, text: "I feel fatigued when I get up in the morning and have to face another day on the job", type: "multiple_choice", required: true, position: 3, dimension: "exhaustion" },
+              { id: 1003, testId: id, text: "I've become more cynical about whether my work contributes anything", type: "multiple_choice", required: true, position: 4, dimension: "cynicism" },
+              { id: 1004, testId: id, text: "I have become less enthusiastic about my work", type: "multiple_choice", required: true, position: 5, dimension: "cynicism" },
+              { id: 1005, testId: id, text: "I doubt the significance of my work", type: "multiple_choice", required: true, position: 6, dimension: "cynicism" },
+              { id: 1006, testId: id, text: "I can effectively solve the problems that arise in my work", type: "multiple_choice", required: true, position: 7, dimension: "efficacy", reversed: true },
+              { id: 1007, testId: id, text: "I feel I am making an effective contribution to what this organization does", type: "multiple_choice", required: true, position: 8, dimension: "efficacy", reversed: true },
+              { id: 1008, testId: id, text: "In my opinion, I am good at my job", type: "multiple_choice", required: true, position: 9, dimension: "efficacy", reversed: true },
+              { id: 1009, testId: id, text: "I feel exhilarated when I accomplish something at work", type: "multiple_choice", required: true, position: 10, dimension: "efficacy", reversed: true }
+            ];
+          } else if (id === 1007) { // Self-Esteem Assessment
+            questions = [
+              { id: 1000, testId: id, text: "On the whole, I am satisfied with myself", type: "multiple_choice", required: true, position: 1 },
+              { id: 1001, testId: id, text: "At times I think I am no good at all", type: "multiple_choice", required: true, position: 2, reversed: true },
+              { id: 1002, testId: id, text: "I feel that I have a number of good qualities", type: "multiple_choice", required: true, position: 3 },
+              { id: 1003, testId: id, text: "I am able to do things as well as most other people", type: "multiple_choice", required: true, position: 4 },
+              { id: 1004, testId: id, text: "I feel I do not have much to be proud of", type: "multiple_choice", required: true, position: 5, reversed: true },
+              { id: 1005, testId: id, text: "I certainly feel useless at times", type: "multiple_choice", required: true, position: 6, reversed: true },
+              { id: 1006, testId: id, text: "I feel that I'm a person of worth, at least on an equal plane with others", type: "multiple_choice", required: true, position: 7 },
+              { id: 1007, testId: id, text: "I wish I could have more respect for myself", type: "multiple_choice", required: true, position: 8, reversed: true },
+              { id: 1008, testId: id, text: "All in all, I am inclined to feel that I am a failure", type: "multiple_choice", required: true, position: 9, reversed: true },
+              { id: 1009, testId: id, text: "I take a positive attitude toward myself", type: "multiple_choice", required: true, position: 10 }
+            ];
+          } else if (id === 1008) { // Social Anxiety Assessment
+            questions = [
+              { id: 1000, testId: id, text: "I feel anxious when meeting new people", type: "multiple_choice", required: true, position: 1 },
+              { id: 1001, testId: id, text: "I worry about being judged by others", type: "multiple_choice", required: true, position: 2 },
+              { id: 1002, testId: id, text: "I avoid speaking in front of groups of people", type: "multiple_choice", required: true, position: 3 },
+              { id: 1003, testId: id, text: "I fear doing things when people might be watching", type: "multiple_choice", required: true, position: 4 },
+              { id: 1004, testId: id, text: "I avoid going to parties or social events", type: "multiple_choice", required: true, position: 5 },
+              { id: 1005, testId: id, text: "I get anxious when I have to talk to authority figures", type: "multiple_choice", required: true, position: 6 },
+              { id: 1006, testId: id, text: "I worry about embarrassing myself in social situations", type: "multiple_choice", required: true, position: 7 },
+              { id: 1007, testId: id, text: "I feel uncomfortable working or eating while being observed", type: "multiple_choice", required: true, position: 8 },
+              { id: 1008, testId: id, text: "I feel tense when meeting people I don't know well", type: "multiple_choice", required: true, position: 9 },
+              { id: 1009, testId: id, text: "I avoid talking to people I don't know", type: "multiple_choice", required: true, position: 10 }
+            ];
+          } else {
+            // Default: add standard 10 questions for other tests
+            for (let i = 0; i < 10; i++) {
+              questions.push({
+                id: 1000 + i,
+                testId: id,
+                text: `Question ${i+1} for ${enhancedTest.title}`,
+                type: "multiple_choice",
+                required: true,
+                position: i + 1
+              });
+            }
           }
           
           // Create appropriate options based on test type
@@ -1109,6 +1225,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
             allOptions = questions.flatMap((q: any, idx: number) => [
               { id: 10000 + (idx * 2), questionId: q.id, text: "Yes", value: 1, position: 1 },
               { id: 10001 + (idx * 2), questionId: q.id, text: "No", value: 0, position: 2 }
+            ]);
+          } else if (id === 1005) { // Perceived Stress Scale
+            // PSS uses 0-4 scale
+            allOptions = questions.flatMap((q: any, idx: number) => [
+              { id: 10000 + (idx * 5), questionId: q.id, text: "Never", value: 0, position: 1 },
+              { id: 10001 + (idx * 5), questionId: q.id, text: "Almost never", value: 1, position: 2 },
+              { id: 10002 + (idx * 5), questionId: q.id, text: "Sometimes", value: 2, position: 3 },
+              { id: 10003 + (idx * 5), questionId: q.id, text: "Fairly often", value: 3, position: 4 },
+              { id: 10004 + (idx * 5), questionId: q.id, text: "Very often", value: 4, position: 5 }
+            ]);
+          } else if (id === 1006) { // Burnout Assessment
+            // Burnout uses 0-6 scale
+            allOptions = questions.flatMap((q: any, idx: number) => [
+              { id: 10000 + (idx * 7), questionId: q.id, text: "Never", value: 0, position: 1 },
+              { id: 10001 + (idx * 7), questionId: q.id, text: "A few times a year", value: 1, position: 2 },
+              { id: 10002 + (idx * 7), questionId: q.id, text: "Once a month", value: 2, position: 3 },
+              { id: 10003 + (idx * 7), questionId: q.id, text: "A few times a month", value: 3, position: 4 },
+              { id: 10004 + (idx * 7), questionId: q.id, text: "Once a week", value: 4, position: 5 },
+              { id: 10005 + (idx * 7), questionId: q.id, text: "A few times a week", value: 5, position: 6 },
+              { id: 10006 + (idx * 7), questionId: q.id, text: "Every day", value: 6, position: 7 }
+            ]);
+          } else if (id === 1007) { // Self-Esteem Assessment (Rosenberg)
+            // Self-Esteem uses 1-4 scale
+            allOptions = questions.flatMap((q: any, idx: number) => [
+              { id: 10000 + (idx * 4), questionId: q.id, text: "Strongly disagree", value: 1, position: 1 },
+              { id: 10001 + (idx * 4), questionId: q.id, text: "Disagree", value: 2, position: 2 },
+              { id: 10002 + (idx * 4), questionId: q.id, text: "Agree", value: 3, position: 3 },
+              { id: 10003 + (idx * 4), questionId: q.id, text: "Strongly agree", value: 4, position: 4 }
             ]);
           } else {
             // Default 1-5 scale for other tests
