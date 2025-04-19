@@ -80,10 +80,11 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
     { path: "/journals", label: t("nav.journals"), icon: <BookOpen className="mr-2 h-4 w-4" /> },
     { path: "/qa", label: t("nav.qa"), icon: <HelpCircle className="mr-2 h-4 w-4" /> },
     { path: "/articles", label: t("nav.articles"), icon: <FileText className="mr-2 h-4 w-4" /> },
-    { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
+    // Communities tab hidden temporarily
+    // { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
     { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
-    { path: "/psychology-tests", label: t("nav.psychTests") || "PsychTests", icon: <ClipboardList className="mr-2 h-4 w-4" /> },
-    { path: "/ai-clinic", label: t("nav.aiClinic") || "AI Clinic", icon: <Stethoscope className="mr-2 h-4 w-4" /> },
+    { path: "/psychology-tests", label: "Psychological Assessments", icon: <ClipboardList className="mr-2 h-4 w-4" /> },
+    { path: "/ai-clinic", label: "AI Psychology Clinic", icon: <Stethoscope className="mr-2 h-4 w-4" /> },
   ];
 
   const isActive = (path: string) => {
@@ -154,7 +155,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                   className="w-full justify-start"
                 >
                   <BarChart className="mr-2 h-4 w-4" />
-                  {t("sidebar.testResults") || "My Test Results"}
+                  My Psychological Assessment Results
                 </Button>
               </Link>
             </div>

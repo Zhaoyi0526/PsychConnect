@@ -111,9 +111,10 @@ const Header = () => {
     { path: "/journals", label: t("nav.journals") },
     { path: "/qa", label: t("nav.qa") },
     { path: "/articles", label: t("nav.articles") },
-    { path: "/communities", label: t("nav.communities") },
+    // Communities tab hidden temporarily
+    // { path: "/communities", label: t("nav.communities") },
     { path: "/resources", label: t("nav.resources") },
-    { path: "/psychology-tests", label: "PsychTests" },
+    { path: "/psychology-tests", label: "Psychological Assessments" },
   ];
 
   const isActive = (path: string) => {
@@ -208,7 +209,7 @@ const Header = () => {
                   <DropdownMenuItem asChild>
                     <Link to="/user/psychology-test-results" className="flex items-center">
                       <Brain className="mr-2 h-4 w-4" />
-                      {"My Test Results"}
+                      {"My Psychological Assessment Results"}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
