@@ -314,9 +314,9 @@ const AIClinic: React.FC = () => {
                                   : 'flex-row'
                               }`}
                             >
-                              <div className={`rounded-full p-2 ${message.role === 'user' ? 'bg-primary' : 'bg-muted'}`}>
+                              <div className={`rounded-full p-2 ${message.role === 'user' ? 'bg-indigo-600' : 'bg-muted'}`}>
                                 {message.role === 'user' ? (
-                                  <User className="h-5 w-5 text-primary-foreground" />
+                                  <User className="h-5 w-5 text-white" />
                                 ) : (
                                   <Brain className="h-5 w-5 text-foreground" />
                                 )}
@@ -324,7 +324,7 @@ const AIClinic: React.FC = () => {
                               <div 
                                 className={`p-4 rounded-lg ${
                                   message.role === 'user' 
-                                    ? 'bg-primary text-primary-foreground' 
+                                    ? 'bg-indigo-600 text-white' 
                                     : 'bg-muted text-foreground'
                                 }`}
                               >
@@ -334,7 +334,7 @@ const AIClinic: React.FC = () => {
                                 {message.timestamp && (
                                   <div className={`text-xs mt-2 ${
                                     message.role === 'user' 
-                                      ? 'text-primary-foreground/70' 
+                                      ? 'text-white/80' 
                                       : 'text-muted-foreground'
                                   }`}>
                                     {format(new Date(message.timestamp), 'h:mm a')}
