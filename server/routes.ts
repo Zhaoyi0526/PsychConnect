@@ -1409,8 +1409,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/psychology-tests/:testId/questions', async (req: Request, res: Response) => {
     try {
       const testId = parseInt(req.params.testId);
-      const questions = await storage.getPsychTestQuestions(testId);
-      res.status(200).json(questions);
+      
+      try {
+        // First try to fetch questions from the database
+        const dbQuestions = await storage.getPsychTestQuestions(testId);
+        
+        if (dbQuestions && dbQuestions.length > 0) {
+          // If found in database, return them
+          return res.status(200).json(dbQuestions);
+        }
+        
+        // If not found in database, try to get them from our new service
+        const { getTestQuestions } = await import('./services/newTestScoringService');
+        const serviceQuestions = getTestQuestions(testId);
+        
+        if (serviceQuestions && serviceQuestions.length > 0) {
+          console.log(`Found ${serviceQuestions.length} questions for test ${testId} in service`);
+          return res.status(200).json(serviceQuestions);
+        }
+        
+        // If we still don't have questions, return an empty array
+        return res.status(200).json([]);
+      } catch (fetchError) {
+        console.error('Error fetching questions:', fetchError);
+        
+        // Fallback to our service if database query fails
+        try {
+          const { getTestQuestions } = await import('./services/newTestScoringService');
+          const questions = getTestQuestions(testId);
+          console.log(`Fallback: Found ${questions.length} questions for test ${testId} in service`);
+          return res.status(200).json(questions);
+        } catch (serviceError) {
+          console.error('Service error:', serviceError);
+          throw serviceError;
+        }
+      }
     } catch (error) {
       console.error('Error fetching psychology test questions:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
@@ -1421,8 +1454,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/psychology-test-questions/:questionId/options', async (req: Request, res: Response) => {
     try {
       const questionId = parseInt(req.params.questionId);
-      const options = await storage.getPsychTestOptions(questionId);
-      res.status(200).json(options);
+      
+      try {
+        // First try to fetch options from the database
+        const dbOptions = await storage.getPsychTestOptions(questionId);
+        
+        if (dbOptions && dbOptions.length > 0) {
+          // If found in database, return them
+          return res.status(200).json(dbOptions);
+        }
+        
+        // Try to extract testId from questionId, assuming a relationship
+        // This is a fallback approach since the mapping might not be direct
+        // If your questionId follows a pattern like testId*100 + questionNumber, 
+        // you can try to extract it
+        const possibleTestIds = [1000, 1001, 1003, 1004]; // List of available test IDs
+        
+        // Try each possible test
+        for (const testId of possibleTestIds) {
+          try {
+            // Import the test service
+            const { getTestQuestions, getTestOptions } = await import('./services/newTestScoringService');
+            
+            // Get all questions for this test
+            const questions = getTestQuestions(testId);
+            
+            // Find if our questionId belongs to this test
+            const question = questions.find(q => q.id === questionId);
+            
+            if (question) {
+              // If the question has embedded options, use those
+              if (question.options) {
+                console.log(`Found embedded options for question ${questionId} in test ${testId}`);
+                return res.status(200).json(question.options);
+              }
+              
+              // Otherwise get the general options for this test
+              const options = getTestOptions(testId);
+              if (options && options.length > 0) {
+                console.log(`Found options for question ${questionId} in test ${testId}`);
+                return res.status(200).json(options);
+              }
+            }
+          } catch (testError) {
+            console.error(`Error trying test ${testId} for question ${questionId}:`, testError);
+            // Continue to the next test
+          }
+        }
+        
+        // If we couldn't find options in any test, return empty array
+        return res.status(200).json([]);
+      } catch (fetchError) {
+        console.error('Error fetching options:', fetchError);
+        
+        // Return an empty array if all fallbacks fail
+        return res.status(200).json([]);
+      }
     } catch (error) {
       console.error('Error fetching question options:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
