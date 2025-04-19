@@ -16,7 +16,8 @@ import {
 } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar } from '@/components/ui/avatar';
-import { Loader2, Send, Share2, Brain, User } from 'lucide-react';
+import { Loader2, Send, Share2, Brain, User, AlertTriangle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { format } from 'date-fns';
 import { Link } from 'wouter';
 import Markdown from 'react-markdown';
@@ -69,6 +70,10 @@ const AIClinic: React.FC = () => {
   const [activeTab, setActiveTab] = useState('chat');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [apiStatus, setApiStatus] = useState<{
+    status: 'error' | 'ok';
+    message: string;
+  } | null>(null);
 
   // Fetch user's test results
   const { data: testResults, isLoading: resultsLoading } = useQuery({
@@ -101,10 +106,22 @@ const AIClinic: React.FC = () => {
       
       if (error.message.includes('insufficient_quota')) {
         errorMessage = 'OpenAI API quota exceeded. Please contact the administrator for a new API key.';
+        setApiStatus({
+          status: 'error',
+          message: 'OpenAI API quota exceeded. The AI features are currently unavailable.'
+        });
       } else if (error.message.includes('invalid_api_key')) {
         errorMessage = 'Invalid OpenAI API key. Please contact the administrator.';
+        setApiStatus({
+          status: 'error',
+          message: 'Invalid OpenAI API key. The AI features are currently unavailable.'
+        });
       } else if (error.message.includes('rate_limit')) {
         errorMessage = 'OpenAI API rate limit reached. Please try again in a moment.';
+        setApiStatus({
+          status: 'error',
+          message: 'OpenAI API rate limit reached. Please try again later.'
+        });
       }
       
       toast({
@@ -149,10 +166,22 @@ const AIClinic: React.FC = () => {
       
       if (error.message.includes('insufficient_quota')) {
         errorMessage = 'OpenAI API quota exceeded. Please contact the administrator for a new API key.';
+        setApiStatus({
+          status: 'error',
+          message: 'OpenAI API quota exceeded. The AI features are currently unavailable.'
+        });
       } else if (error.message.includes('invalid_api_key')) {
         errorMessage = 'Invalid OpenAI API key. Please contact the administrator.';
+        setApiStatus({
+          status: 'error',
+          message: 'Invalid OpenAI API key. The AI features are currently unavailable.'
+        });
       } else if (error.message.includes('rate_limit')) {
         errorMessage = 'OpenAI API rate limit reached. Please try again in a moment.';
+        setApiStatus({
+          status: 'error',
+          message: 'OpenAI API rate limit reached. Please try again later.'
+        });
       }
       
       toast({
@@ -240,6 +269,16 @@ const AIClinic: React.FC = () => {
           <p className="text-muted-foreground">
             Chat with an AI psychology assistant about mental health topics or your test results
           </p>
+          
+          {apiStatus && apiStatus.status === 'error' && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>API Connection Error</AlertTitle>
+              <AlertDescription>
+                {apiStatus.message}
+              </AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <Tabs defaultValue="chat" value={activeTab} onValueChange={setActiveTab} className="w-full">
