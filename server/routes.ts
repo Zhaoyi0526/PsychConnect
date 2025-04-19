@@ -24,7 +24,7 @@ import { z } from "zod";
 import { setupAuth } from "./auth";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
-import { chatWithAI, generatePsychologicalInsight, ChatMessage } from "./services/openai";
+import { generateTherapeuticResponse, enrichTestResults } from "./services/openai";
 
 // Helper function to validate request body
 function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
@@ -1459,24 +1459,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         // Import the test scoring service
-        const { processTestResults, generateInterpretation } = await import('./services/testScoringService');
+        const { scoreTest } = await import('./services/testScoringService');
         
-        // Process the test results to get scale scores
-        const scaleScores = processTestResults(
-          testId.toString(), // Convert to string to match test definition IDs
-          parsedResponses
-        );
+        // Process the test results and get interpretation
+        const testResults = scoreTest(parseInt(testId), parsedResponses);
         
-        if (scaleScores.error) {
-          throw new Error(`Error processing results: ${scaleScores.error}`);
-        }
-        
-        // Generate interpretation
-        const interpretationSummary = await generateInterpretation(
-          testId.toString(),
-          scaleScores,
-          parsedResponses
-        );
+        // Extract scores and interpretations
+        const scaleScores = testResults.scores;
+        const interpretationSummary = JSON.stringify(testResults.interpretations);
         
         // Create a sanitized payload
         const payload = {
@@ -1587,8 +1577,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Chat with AI
-      const response = await chatWithAI(messages, testResult);
+      // Chat with AI using our new service
+      const aiResponse = await generateTherapeuticResponse(
+        messages[messages.length - 1].content,
+        testResult ? { 
+          testName: (test?.title) || 'Psychological Assessment',
+          scores: typeof testResult.scaleScores === 'string' ? JSON.parse(testResult.scaleScores) : testResult.scaleScores,
+          interpretations: typeof testResult.interpretationSummary === 'string' ? JSON.parse(testResult.interpretationSummary) : testResult.interpretationSummary
+        } : undefined,
+        messages.slice(0, -1).map(m => ({ role: m.role, content: m.content }))
+      );
+      
+      const response = aiResponse.response || aiResponse.message;
       
       res.status(200).json({ 
         message: response,
@@ -1645,12 +1645,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         category: test.category
       };
       
-      // Generate AI insights
-      const insights = await generatePsychologicalInsight(
+      // Generate AI insights using our new service
+      const insightsResponse = await enrichTestResults(
         test.title, 
-        testData, 
-        testResult.interpretationSummary || ''
+        {
+          scores: scaleScores,
+          interpretations: typeof testResult.interpretationSummary === 'string' 
+            ? JSON.parse(testResult.interpretationSummary) 
+            : testResult.interpretationSummary
+        }
       );
+      
+      const insights = insightsResponse.aiInsights || insightsResponse.message;
       
       // Update the test result with enhanced insights
       await storage.updatePsychTestResult(resultId, {

@@ -1,251 +1,507 @@
 {
   "tests": [
     {
-      "id": "big_five",
-      "title": "Big Five Personality Assessment",
-      "description": "The Big Five personality traits, also known as the five-factor model (FFM), is a widely used psychological model that measures five key dimensions of personality: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism (OCEAN).",
-      "instructions": "For each statement, indicate how accurately it describes you on a scale from 1 (strongly disagree) to 5 (strongly agree). There are no right or wrong answers, so please respond honestly.",
+      "id": 1000,
+      "title": "Big Five Personality Test",
+      "description": "The Big Five personality traits, also known as the Five-Factor Model (FFM), is a taxonomy for personality traits based on common language descriptors. The model suggests that personality can be measured by five broad dimensions: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism.",
+      "instructions": "Indicate for each statement whether it is 1. Very Inaccurate, 2. Moderately Inaccurate, 3. Neither Accurate Nor Inaccurate, 4. Moderately Accurate, or 5. Very Accurate as a description of you.",
       "category": "personality",
       "psychologySchool": "Trait Theory",
       "timeToComplete": 15,
       "difficulty": "medium",
-      "tags": ["personality", "traits", "psychology", "self-awareness"],
-      "popularity": 95,
-      "scales": [
-        {
-          "id": "openness",
-          "name": "Openness to Experience",
-          "description": "Reflects curiosity, creativity, and preference for variety",
-          "questions": [1, 6, 11, 16, 21, 26, 31, 36, 41, 46]
+      "tags": ["personality", "traits", "big five", "ocean", "five-factor model"],
+      "citation": "IPIP-NEO (International Personality Item Pool representation of the NEO PI-R)",
+      "questions": [
+        { "id": 1, "text": "I am the life of the party.", "trait": "extraversion", "reverse": false },
+        { "id": 2, "text": "I feel little concern for others.", "trait": "agreeableness", "reverse": true },
+        { "id": 3, "text": "I am always prepared.", "trait": "conscientiousness", "reverse": false },
+        { "id": 4, "text": "I get stressed out easily.", "trait": "neuroticism", "reverse": false },
+        { "id": 5, "text": "I have a rich vocabulary.", "trait": "openness", "reverse": false },
+        { "id": 6, "text": "I don't talk a lot.", "trait": "extraversion", "reverse": true },
+        { "id": 7, "text": "I am interested in people.", "trait": "agreeableness", "reverse": false },
+        { "id": 8, "text": "I leave my belongings around.", "trait": "conscientiousness", "reverse": true },
+        { "id": 9, "text": "I am relaxed most of the time.", "trait": "neuroticism", "reverse": true },
+        { "id": 10, "text": "I have difficulty understanding abstract ideas.", "trait": "openness", "reverse": true },
+        { "id": 11, "text": "I feel comfortable around people.", "trait": "extraversion", "reverse": false },
+        { "id": 12, "text": "I insult people.", "trait": "agreeableness", "reverse": true },
+        { "id": 13, "text": "I pay attention to details.", "trait": "conscientiousness", "reverse": false },
+        { "id": 14, "text": "I worry about things.", "trait": "neuroticism", "reverse": false },
+        { "id": 15, "text": "I have a vivid imagination.", "trait": "openness", "reverse": false },
+        { "id": 16, "text": "I keep in the background.", "trait": "extraversion", "reverse": true },
+        { "id": 17, "text": "I sympathize with others' feelings.", "trait": "agreeableness", "reverse": false },
+        { "id": 18, "text": "I make a mess of things.", "trait": "conscientiousness", "reverse": true },
+        { "id": 19, "text": "I seldom feel blue.", "trait": "neuroticism", "reverse": true },
+        { "id": 20, "text": "I am not interested in abstract ideas.", "trait": "openness", "reverse": true },
+        { "id": 21, "text": "I start conversations.", "trait": "extraversion", "reverse": false },
+        { "id": 22, "text": "I am not interested in other people's problems.", "trait": "agreeableness", "reverse": true },
+        { "id": 23, "text": "I get chores done right away.", "trait": "conscientiousness", "reverse": false },
+        { "id": 24, "text": "I am easily disturbed.", "trait": "neuroticism", "reverse": false },
+        { "id": 25, "text": "I have excellent ideas.", "trait": "openness", "reverse": false },
+        { "id": 26, "text": "I have little to say.", "trait": "extraversion", "reverse": true },
+        { "id": 27, "text": "I have a soft heart.", "trait": "agreeableness", "reverse": false },
+        { "id": 28, "text": "I often forget to put things back in their proper place.", "trait": "conscientiousness", "reverse": true },
+        { "id": 29, "text": "I get upset easily.", "trait": "neuroticism", "reverse": false },
+        { "id": 30, "text": "I do not have a good imagination.", "trait": "openness", "reverse": true },
+        { "id": 31, "text": "I talk to a lot of different people at parties.", "trait": "extraversion", "reverse": false },
+        { "id": 32, "text": "I am not really interested in others.", "trait": "agreeableness", "reverse": true },
+        { "id": 33, "text": "I like order.", "trait": "conscientiousness", "reverse": false },
+        { "id": 34, "text": "I change my mood a lot.", "trait": "neuroticism", "reverse": false },
+        { "id": 35, "text": "I am quick to understand things.", "trait": "openness", "reverse": false },
+        { "id": 36, "text": "I don't like to draw attention to myself.", "trait": "extraversion", "reverse": true },
+        { "id": 37, "text": "I take time out for others.", "trait": "agreeableness", "reverse": false },
+        { "id": 38, "text": "I shirk my duties.", "trait": "conscientiousness", "reverse": true },
+        { "id": 39, "text": "I have frequent mood swings.", "trait": "neuroticism", "reverse": false },
+        { "id": 40, "text": "I use difficult words.", "trait": "openness", "reverse": false },
+        { "id": 41, "text": "I don't mind being the center of attention.", "trait": "extraversion", "reverse": false },
+        { "id": 42, "text": "I feel others' emotions.", "trait": "agreeableness", "reverse": false },
+        { "id": 43, "text": "I follow a schedule.", "trait": "conscientiousness", "reverse": false },
+        { "id": 44, "text": "I get irritated easily.", "trait": "neuroticism", "reverse": false },
+        { "id": 45, "text": "I spend time reflecting on things.", "trait": "openness", "reverse": false },
+        { "id": 46, "text": "I am quiet around strangers.", "trait": "extraversion", "reverse": true },
+        { "id": 47, "text": "I make people feel at ease.", "trait": "agreeableness", "reverse": false },
+        { "id": 48, "text": "I am exacting in my work.", "trait": "conscientiousness", "reverse": false },
+        { "id": 49, "text": "I often feel blue.", "trait": "neuroticism", "reverse": false },
+        { "id": 50, "text": "I am full of ideas.", "trait": "openness", "reverse": false }
+      ],
+      "options": [
+        { "id": 1, "text": "Very Inaccurate", "value": 1 },
+        { "id": 2, "text": "Moderately Inaccurate", "value": 2 },
+        { "id": 3, "text": "Neither Accurate Nor Inaccurate", "value": 3 },
+        { "id": 4, "text": "Moderately Accurate", "value": 4 },
+        { "id": 5, "text": "Very Accurate", "value": 5 }
+      ],
+      "scoring": {
+        "extraversion": [1, 6, 11, 16, 21, 26, 31, 36, 41, 46],
+        "agreeableness": [2, 7, 12, 17, 22, 27, 32, 37, 42, 47],
+        "conscientiousness": [3, 8, 13, 18, 23, 28, 33, 38, 43, 48],
+        "neuroticism": [4, 9, 14, 19, 24, 29, 34, 39, 44, 49],
+        "openness": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+      },
+      "interpretation": {
+        "extraversion": {
+          "low": "You are introverted, reserved, and quiet. You prefer solitary activities and may find social situations draining.",
+          "medium": "You are moderate in sociability and assertiveness. You enjoy social interaction but also value your alone time.",
+          "high": "You are extraverted, outgoing, and energetic. You thrive in social situations and enjoy being around others."
         },
-        {
-          "id": "conscientiousness",
-          "name": "Conscientiousness",
-          "description": "Reflects organization, reliability, and self-discipline",
-          "questions": [2, 7, 12, 17, 22, 27, 32, 37, 42, 47]
+        "agreeableness": {
+          "low": "You are critical, skeptical, and competitive. You tend to express your opinions directly and may prioritize logic over people's feelings.",
+          "medium": "You balance cooperation with assertiveness. You are generally warm but can be firm when necessary.",
+          "high": "You are compassionate, cooperative, and considerate. You value harmony and tend to be trusting and helpful."
         },
-        {
-          "id": "extraversion",
-          "name": "Extraversion",
-          "description": "Reflects sociability, assertiveness, and positive emotions",
-          "questions": [3, 8, 13, 18, 23, 28, 33, 38, 43, 48]
+        "conscientiousness": {
+          "low": "You are flexible, spontaneous, and somewhat disorganized. You prefer to go with the flow rather than make detailed plans.",
+          "medium": "You balance organization with flexibility. You are reasonably reliable but not overly rigid in your approach to tasks.",
+          "high": "You are organized, disciplined, and achievement-oriented. You prefer planned activities and are good at following through."
         },
-        {
-          "id": "agreeableness",
-          "name": "Agreeableness",
-          "description": "Reflects compassion, cooperativeness, and trust",
-          "questions": [4, 9, 14, 19, 24, 29, 34, 39, 44, 49]
+        "neuroticism": {
+          "low": "You are emotionally stable, calm, and resilient. You handle stress well and rarely feel negative emotions.",
+          "medium": "You experience normal levels of emotional variation. You can feel anxious or upset in stressful situations but generally recover well.",
+          "high": "You experience emotions intensely and may feel anxious, worried, or vulnerable. You are sensitive to stress and may struggle with emotional regulation."
         },
-        {
-          "id": "neuroticism",
-          "name": "Neuroticism",
-          "description": "Reflects emotional instability, anxiety, and moodiness",
-          "questions": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+        "openness": {
+          "low": "You are practical, conventional, and prefer routine. You focus on concrete facts and may resist abstract or theoretical ideas.",
+          "medium": "You balance traditional approaches with new ideas. You are somewhat curious but also appreciate routine and familiar concepts.",
+          "high": "You are curious, creative, and open to new ideas. You have active imagination and appreciate art, beauty, and intellectual exploration."
         }
-      ]
+      },
+      "disclaimer": "This test is for self-reflection and is not a substitute for professional diagnosis or treatment."
     },
     {
-      "id": "phq_9",
-      "title": "Depression Screening (PHQ-9)",
-      "description": "The Patient Health Questionnaire-9 (PHQ-9) is a widely used screening tool that helps assess the severity of depression symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
-      "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
+      "id": 1001,
+      "title": "PHQ-9 Depression Screening",
+      "description": "The Patient Health Questionnaire (PHQ-9) is a 9-question instrument given to patients in a primary care setting to screen for the presence and severity of depression.",
+      "instructions": "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
       "category": "clinical",
       "psychologySchool": "Clinical Psychology",
       "timeToComplete": 5,
       "difficulty": "easy",
-      "tags": ["depression", "mental health", "screening", "mood"],
-      "popularity": 90,
-      "scales": [
-        {
-          "id": "depression",
-          "name": "Depression Severity",
-          "description": "Measures the severity of depression symptoms",
-          "questions": [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      "tags": ["depression", "screening", "clinical", "mood", "mental health"],
+      "citation": "Kroenke, K., Spitzer, R. L., & Williams, J. B. (2001). The PHQ-9: validity of a brief depression severity measure. Journal of general internal medicine, 16(9), 606-613.",
+      "questions": [
+        { "id": 1, "text": "Little interest or pleasure in doing things" },
+        { "id": 2, "text": "Feeling down, depressed, or hopeless" },
+        { "id": 3, "text": "Trouble falling or staying asleep, or sleeping too much" },
+        { "id": 4, "text": "Feeling tired or having little energy" },
+        { "id": 5, "text": "Poor appetite or overeating" },
+        { "id": 6, "text": "Feeling bad about yourself - or that you are a failure or have let yourself or your family down" },
+        { "id": 7, "text": "Trouble concentrating on things, such as reading the newspaper or watching television" },
+        { "id": 8, "text": "Moving or speaking so slowly that other people could have noticed. Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual" },
+        { "id": 9, "text": "Thoughts that you would be better off dead, or of hurting yourself in some way" }
+      ],
+      "options": [
+        { "id": 0, "text": "Not at all", "value": 0 },
+        { "id": 1, "text": "Several days", "value": 1 },
+        { "id": 2, "text": "More than half the days", "value": 2 },
+        { "id": 3, "text": "Nearly every day", "value": 3 }
+      ],
+      "scoring": {
+        "total": [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      },
+      "interpretation": {
+        "total": {
+          "0-4": "Minimal or no depression",
+          "5-9": "Mild depression",
+          "10-14": "Moderate depression",
+          "15-19": "Moderately severe depression",
+          "20-27": "Severe depression"
         }
-      ]
+      },
+      "disclaimer": "This test is for screening purposes only and not a substitute for professional diagnosis or treatment. If you are experiencing suicidal thoughts, please seek immediate professional help."
     },
     {
-      "id": "gad_7",
-      "title": "Anxiety Assessment (GAD-7)",
-      "description": "The Generalized Anxiety Disorder-7 (GAD-7) is a screening tool used to assess the severity of anxiety symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
-      "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
+      "id": 1002,
+      "title": "GAD-7 Anxiety Assessment",
+      "description": "The Generalized Anxiety Disorder 7-item (GAD-7) scale is a brief clinical measure for assessing generalized anxiety disorder.",
+      "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems?",
       "category": "clinical",
       "psychologySchool": "Clinical Psychology",
       "timeToComplete": 3,
       "difficulty": "easy",
-      "tags": ["anxiety", "mental health", "screening", "worry"],
-      "popularity": 88,
-      "scales": [
-        {
-          "id": "anxiety",
-          "name": "Anxiety Severity",
-          "description": "Measures the severity of anxiety symptoms",
-          "questions": [1, 2, 3, 4, 5, 6, 7]
+      "tags": ["anxiety", "screening", "clinical", "mental health"],
+      "citation": "Spitzer, R. L., Kroenke, K., Williams, J. B., & Löwe, B. (2006). A brief measure for assessing generalized anxiety disorder: the GAD-7. Archives of internal medicine, 166(10), 1092-1097.",
+      "questions": [
+        { "id": 1, "text": "Feeling nervous, anxious, or on edge" },
+        { "id": 2, "text": "Not being able to stop or control worrying" },
+        { "id": 3, "text": "Worrying too much about different things" },
+        { "id": 4, "text": "Trouble relaxing" },
+        { "id": 5, "text": "Being so restless that it's hard to sit still" },
+        { "id": 6, "text": "Becoming easily annoyed or irritable" },
+        { "id": 7, "text": "Feeling afraid, as if something awful might happen" }
+      ],
+      "options": [
+        { "id": 0, "text": "Not at all", "value": 0 },
+        { "id": 1, "text": "Several days", "value": 1 },
+        { "id": 2, "text": "More than half the days", "value": 2 },
+        { "id": 3, "text": "Nearly every day", "value": 3 }
+      ],
+      "scoring": {
+        "total": [1, 2, 3, 4, 5, 6, 7]
+      },
+      "interpretation": {
+        "total": {
+          "0-4": "Minimal anxiety",
+          "5-9": "Mild anxiety",
+          "10-14": "Moderate anxiety",
+          "15-21": "Severe anxiety"
         }
-      ]
+      },
+      "disclaimer": "This test is for screening purposes only and not a substitute for professional diagnosis or treatment."
     },
     {
-      "id": "mbti",
+      "id": 1003,
       "title": "Personality Type Indicator (MBTI-Style)",
-      "description": "This assessment is based on Carl Jung's theory of psychological types, later developed into the Myers-Briggs Type Indicator. It evaluates your preferences across four dimensions: Extraversion/Introversion, Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.",
-      "instructions": "For each pair of statements, select the one that describes you better. There are no right or wrong answers, so choose the response that feels most natural to you.",
+      "description": "Based on Carl Jung's theory of psychological types, later developed into the Myers-Briggs Type Indicator. This assessment evaluates your preferences across four dimensions: Extraversion/Introversion, Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.",
+      "instructions": "Please choose the statement in each pair that describes you better. There are no right or wrong answers; select the option that feels most natural to you.",
       "category": "personality",
       "psychologySchool": "Analytical Psychology",
       "timeToComplete": 15,
       "difficulty": "medium",
-      "tags": ["personality", "types", "Jung", "preferences"],
-      "popularity": 97,
-      "scales": [
-        {
-          "id": "ei",
-          "name": "Extraversion-Introversion",
-          "description": "Where you focus your attention and get your energy",
-          "questions": [1, 5, 9, 13, 17, 21, 25, 29]
-        },
-        {
-          "id": "sn",
-          "name": "Sensing-Intuition",
-          "description": "How you take in information and what you pay attention to",
-          "questions": [2, 6, 10, 14, 18, 22, 26, 30]
-        },
-        {
-          "id": "tf",
-          "name": "Thinking-Feeling",
-          "description": "How you make decisions",
-          "questions": [3, 7, 11, 15, 19, 23, 27, 31]
-        },
-        {
-          "id": "jp",
-          "name": "Judging-Perceiving",
-          "description": "How you deal with the outside world",
-          "questions": [4, 8, 12, 16, 20, 24, 28, 32]
+      "tags": ["personality", "types", "Jung", "preferences", "MBTI"],
+      "citation": "Based on Jung's theory of psychological types and the Myers-Briggs Type Indicator (MBTI).",
+      "questions": [
+        { "id": 1, "text": "I prefer to spend my free time:", "dimension": "E-I", "options": [
+          {"id": 1, "text": "Socializing with others", "value": "E"},
+          {"id": 2, "text": "Engaging in solitary activities", "value": "I"}
+        ]},
+        { "id": 2, "text": "I typically focus more on:", "dimension": "S-N", "options": [
+          {"id": 1, "text": "Concrete facts and details", "value": "S"},
+          {"id": 2, "text": "Patterns and possibilities", "value": "N"}
+        ]},
+        { "id": 3, "text": "When making decisions, I tend to consider:", "dimension": "T-F", "options": [
+          {"id": 1, "text": "Objective logic and consistency", "value": "T"},
+          {"id": 2, "text": "People's feelings and circumstances", "value": "F"}
+        ]},
+        { "id": 4, "text": "I prefer to:", "dimension": "J-P", "options": [
+          {"id": 1, "text": "Plan ahead and have things decided", "value": "J"},
+          {"id": 2, "text": "Stay flexible and adapt as I go", "value": "P"}
+        ]},
+        { "id": 5, "text": "I am more:", "dimension": "E-I", "options": [
+          {"id": 1, "text": "Outgoing and expressive", "value": "E"},
+          {"id": 2, "text": "Reserved and private", "value": "I"}
+        ]},
+        { "id": 6, "text": "I am more interested in:", "dimension": "S-N", "options": [
+          {"id": 1, "text": "What is real and actual", "value": "S"},
+          {"id": 2, "text": "What is possible and theoretical", "value": "N"}
+        ]},
+        { "id": 7, "text": "I tend to value more:", "dimension": "T-F", "options": [
+          {"id": 1, "text": "Clear reasoning and fairness", "value": "T"},
+          {"id": 2, "text": "Harmony and compassion", "value": "F"}
+        ]},
+        { "id": 8, "text": "I prefer situations that are:", "dimension": "J-P", "options": [
+          {"id": 1, "text": "Structured and organized", "value": "J"},
+          {"id": 2, "text": "Open-ended and spontaneous", "value": "P"}
+        ]},
+        { "id": 9, "text": "I get energy from:", "dimension": "E-I", "options": [
+          {"id": 1, "text": "Interacting with others", "value": "E"},
+          {"id": 2, "text": "Spending time alone", "value": "I"}
+        ]},
+        { "id": 10, "text": "I prefer to work with:", "dimension": "S-N", "options": [
+          {"id": 1, "text": "Established methods and facts", "value": "S"},
+          {"id": 2, "text": "New concepts and ideas", "value": "N"}
+        ]},
+        { "id": 11, "text": "When evaluating something, I first consider:", "dimension": "T-F", "options": [
+          {"id": 1, "text": "Whether it makes logical sense", "value": "T"},
+          {"id": 2, "text": "How it affects people involved", "value": "F"}
+        ]},
+        { "id": 12, "text": "I generally prefer:", "dimension": "J-P", "options": [
+          {"id": 1, "text": "Having a detailed plan", "value": "J"},
+          {"id": 2, "text": "Figuring things out as I go", "value": "P"}
+        ]}
+      ],
+      "scoring": {
+        "E-I": [1, 5, 9],
+        "S-N": [2, 6, 10],
+        "T-F": [3, 7, 11],
+        "J-P": [4, 8, 12]
+      },
+      "interpretation": {
+        "type": {
+          "ISTJ": "Quiet, serious, practical, and dependable. Values traditions and loyalty.",
+          "ISFJ": "Quiet, friendly, responsible, and conscientious. Committed to meeting obligations.",
+          "INFJ": "Seeks meaning and connection in ideas, relationships, and possessions. Insightful about others.",
+          "INTJ": "Original mind and drive for implementing ideas and achieving goals. Skeptical and independent.",
+          "ISTP": "Tolerant and flexible, observes until a problem appears, then acts quickly to find solutions.",
+          "ISFP": "Quiet, friendly, sensitive, and kind. Enjoys the present moment and what's going on around them.",
+          "INFP": "Idealistic, loyal to values and people important to them. Seeks understanding of people and ways to help.",
+          "INTP": "Seeks to develop logical explanations for everything of interest. Theoretical and abstract.",
+          "ESTP": "Flexible, tolerant, pragmatic, focused on immediate results. Learns best by doing.",
+          "ESFP": "Outgoing, friendly, and accepting. Exuberant lover of life, people, and material comforts.",
+          "ENFP": "Warmly enthusiastic and imaginative. Sees life as full of possibilities and connections.",
+          "ENTP": "Quick, ingenious, stimulating, alert, and outspoken. Resourceful in solving challenging problems.",
+          "ESTJ": "Practical, realistic, matter-of-fact. Decisive, quick to implement decisions.",
+          "ESFJ": "Warmhearted, conscientious, and cooperative. Wants harmony in the environment.",
+          "ENFJ": "Warm, empathetic, responsive, and responsible. Highly attuned to others' needs.",
+          "ENTJ": "Frank, decisive, assumes leadership readily. Skilled in logical reasoning and long-range planning."
         }
-      ]
+      },
+      "disclaimer": "This assessment is based on Jung's theory and is for self-reflection purposes only. It is not a substitute for professional assessment or the official MBTI® instrument."
     },
     {
-      "id": "riasec",
+      "id": 1004,
       "title": "Career Interest Assessment (Holland Codes)",
       "description": "Based on John Holland's RIASEC theory, this assessment identifies your dominant career interest patterns across six dimensions: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional.",
-      "instructions": "Rate how much you would enjoy performing each activity on a scale from 1 (strongly dislike) to 5 (strongly enjoy).",
+      "instructions": "Rate how much you would enjoy performing each activity using the scale from 1 (Strongly Dislike) to 5 (Strongly Enjoy).",
       "category": "career",
       "psychologySchool": "Vocational Psychology",
       "timeToComplete": 10,
-      "difficulty": "medium",
-      "tags": ["career", "interests", "vocational", "Holland"],
-      "popularity": 85,
-      "scales": [
-        {
-          "id": "realistic",
-          "name": "Realistic",
-          "description": "Practical, physical, hands-on, tool-oriented",
-          "questions": [1, 7, 13, 19, 25, 31]
+      "difficulty": "easy",
+      "tags": ["career", "vocational", "interests", "RIASEC", "Holland Codes"],
+      "citation": "Based on Holland's Theory of Vocational Choice",
+      "questions": [
+        { "id": 1, "text": "Building things with tools or machinery", "trait": "realistic" },
+        { "id": 2, "text": "Solving complex mathematical problems", "trait": "investigative" },
+        { "id": 3, "text": "Creating artwork or designing things", "trait": "artistic" },
+        { "id": 4, "text": "Teaching or helping others", "trait": "social" },
+        { "id": 5, "text": "Persuading people to follow your ideas", "trait": "enterprising" },
+        { "id": 6, "text": "Working with detailed information or data", "trait": "conventional" },
+        { "id": 7, "text": "Repairing electronic equipment", "trait": "realistic" },
+        { "id": 8, "text": "Conducting scientific research", "trait": "investigative" },
+        { "id": 9, "text": "Writing creative stories or poetry", "trait": "artistic" },
+        { "id": 10, "text": "Counseling people with personal problems", "trait": "social" },
+        { "id": 11, "text": "Starting and running your own business", "trait": "enterprising" },
+        { "id": 12, "text": "Organizing and managing information", "trait": "conventional" },
+        { "id": 13, "text": "Working outdoors with plants or animals", "trait": "realistic" },
+        { "id": 14, "text": "Analyzing data to draw conclusions", "trait": "investigative" },
+        { "id": 15, "text": "Playing music or acting in a play", "trait": "artistic" },
+        { "id": 16, "text": "Working with children or elderly people", "trait": "social" },
+        { "id": 17, "text": "Leading a team or group", "trait": "enterprising" },
+        { "id": 18, "text": "Developing efficient systems or procedures", "trait": "conventional" }
+      ],
+      "options": [
+        { "id": 1, "text": "Strongly Dislike", "value": 1 },
+        { "id": 2, "text": "Dislike", "value": 2 },
+        { "id": 3, "text": "Neutral", "value": 3 },
+        { "id": 4, "text": "Enjoy", "value": 4 },
+        { "id": 5, "text": "Strongly Enjoy", "value": 5 }
+      ],
+      "scoring": {
+        "realistic": [1, 7, 13],
+        "investigative": [2, 8, 14],
+        "artistic": [3, 9, 15],
+        "social": [4, 10, 16],
+        "enterprising": [5, 11, 17],
+        "conventional": [6, 12, 18]
+      },
+      "interpretation": {
+        "realistic": {
+          "high": "You prefer practical, hands-on activities that involve working with tools, machines, or the outdoors. Occupations matching this interest include engineering, construction, agriculture, and technical fields.",
+          "medium": "You have some interest in practical tasks and may enjoy working with your hands or outdoors occasionally.",
+          "low": "You prefer work that doesn't involve extensive physical or mechanical tasks."
         },
-        {
-          "id": "investigative",
-          "name": "Investigative",
-          "description": "Analytical, intellectual, scientific, explorative",
-          "questions": [2, 8, 14, 20, 26, 32]
+        "investigative": {
+          "high": "You enjoy analytical, intellectual, and scientific activities that involve investigation, research, and problem-solving. Careers that match include science, medicine, mathematics, and research.",
+          "medium": "You have some interest in analytical work and may enjoy solving complex problems or conducting research occasionally.",
+          "low": "You prefer work that doesn't focus heavily on analysis or scientific investigation."
         },
-        {
-          "id": "artistic",
-          "name": "Artistic",
-          "description": "Creative, original, independent, chaotic",
-          "questions": [3, 9, 15, 21, 27, 33]
+        "artistic": {
+          "high": "You prefer creative, original, and independent activities that allow for self-expression through art, music, writing, or design. Related careers include fine arts, writing, music, design, and entertainment.",
+          "medium": "You have some creative interests and may enjoy expressing yourself artistically sometimes.",
+          "low": "You prefer work that follows established methods rather than requiring creative expression."
         },
-        {
-          "id": "social",
-          "name": "Social",
-          "description": "Cooperative, supporting, helping, healing/nurturing",
-          "questions": [4, 10, 16, 22, 28, 34]
+        "social": {
+          "high": "You enjoy working with, helping, teaching, or providing service to others. Careers that match include teaching, counseling, healthcare, social work, and public service.",
+          "medium": "You have some interest in helping others and may enjoy interacting with people in your work sometimes.",
+          "low": "You prefer work that doesn't heavily involve teaching or directly helping others."
         },
-        {
-          "id": "enterprising",
-          "name": "Enterprising",
-          "description": "Competitive environments, leadership, persuading",
-          "questions": [5, 11, 17, 23, 29, 35]
+        "enterprising": {
+          "high": "You enjoy activities that involve leadership, persuasion, management, and selling. Careers include business, sales, marketing, politics, and entrepreneurship.",
+          "medium": "You have some interest in persuading or leading others and may enjoy taking charge in certain situations.",
+          "low": "You prefer work that doesn't focus on persuading others or taking leadership roles."
         },
-        {
-          "id": "conventional",
-          "name": "Conventional",
-          "description": "Detail-oriented, organizing, clerical",
-          "questions": [6, 12, 18, 24, 30, 36]
+        "conventional": {
+          "high": "You prefer organized, systematic activities that involve data, records, or machines in a set, orderly way. Careers include accounting, administration, banking, and information technology.",
+          "medium": "You have some interest in organized, systematic work and may enjoy working with data or details occasionally.",
+          "low": "You prefer work that doesn't involve highly structured tasks or detailed information management."
         }
-      ]
+      },
+      "disclaimer": "This assessment is for career exploration purposes only and should be used as just one of many tools in your career planning process."
     },
     {
-      "id": "pss",
-      "title": "Perceived Stress Scale",
-      "description": "The Perceived Stress Scale (PSS) is a classic stress assessment instrument that helps you understand how different situations affect your feelings and perceived stress levels.",
-      "instructions": "For each question, indicate how often you have felt or thought a certain way during the last month on a scale from 0 (never) to 4 (very often).",
-      "category": "wellbeing",
+      "id": 1005,
+      "title": "Perceived Stress Scale (PSS-10)",
+      "description": "The Perceived Stress Scale (PSS) is a widely used psychological instrument for measuring the perception of stress. It measures the degree to which situations in one's life are appraised as stressful.",
+      "instructions": "The questions in this scale ask you about your feelings and thoughts during the last month. In each case, please indicate how often you felt or thought a certain way.",
+      "category": "clinical",
       "psychologySchool": "Health Psychology",
       "timeToComplete": 5,
       "difficulty": "easy",
-      "tags": ["stress", "coping", "mental health", "wellbeing"],
-      "popularity": 82,
-      "scales": [
-        {
-          "id": "perceived_stress",
-          "name": "Perceived Stress Level",
-          "description": "Measures your perception of stress in your life",
-          "questions": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      "tags": ["stress", "coping", "clinical", "emotional wellbeing"],
+      "citation": "Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24, 385-396.",
+      "questions": [
+        { "id": 1, "text": "How often have you been upset because of something that happened unexpectedly?", "reverse": false },
+        { "id": 2, "text": "How often have you felt that you were unable to control the important things in your life?", "reverse": false },
+        { "id": 3, "text": "How often have you felt nervous and stressed?", "reverse": false },
+        { "id": 4, "text": "How often have you felt confident about your ability to handle your personal problems?", "reverse": true },
+        { "id": 5, "text": "How often have you felt that things were going your way?", "reverse": true },
+        { "id": 6, "text": "How often have you found that you could not cope with all the things that you had to do?", "reverse": false },
+        { "id": 7, "text": "How often have you been able to control irritations in your life?", "reverse": true },
+        { "id": 8, "text": "How often have you felt that you were on top of things?", "reverse": true },
+        { "id": 9, "text": "How often have you been angered because of things that were outside of your control?", "reverse": false },
+        { "id": 10, "text": "How often have you felt difficulties were piling up so high that you could not overcome them?", "reverse": false }
+      ],
+      "options": [
+        { "id": 0, "text": "Never", "value": 0 },
+        { "id": 1, "text": "Almost Never", "value": 1 },
+        { "id": 2, "text": "Sometimes", "value": 2 },
+        { "id": 3, "text": "Fairly Often", "value": 3 },
+        { "id": 4, "text": "Very Often", "value": 4 }
+      ],
+      "scoring": {
+        "total": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      "interpretation": {
+        "total": {
+          "0-13": "Low stress. You're coping well with life's challenges.",
+          "14-26": "Moderate stress. You're experiencing a normal amount of life stress that could benefit from some stress management techniques.",
+          "27-40": "High perceived stress. Your stress levels are high which may affect your health and wellbeing. Consider seeking additional support for stress management."
         }
-      ]
+      },
+      "disclaimer": "This scale is designed to measure your perception of stress and is not a diagnostic tool. If you're experiencing high levels of stress, consider consulting with a healthcare professional."
     },
     {
-      "id": "burnout",
-      "title": "Burnout Assessment",
-      "description": "This assessment measures three dimensions of burnout: exhaustion, cynicism, and professional efficacy, based on the Maslach Burnout Inventory (MBI) approach.",
-      "instructions": "For each statement, indicate how frequently you experience these feelings on a scale from 0 (never) to 6 (every day).",
-      "category": "wellbeing",
+      "id": 1006,
+      "title": "Burnout Assessment (MBI-Simplified)",
+      "description": "This assessment measures key dimensions of burnout: emotional exhaustion, cynicism, and professional efficacy, based on concepts from the Maslach Burnout Inventory.",
+      "instructions": "Indicate how frequently you experience the following statements about work-related feelings.",
+      "category": "occupational",
       "psychologySchool": "Occupational Psychology",
       "timeToComplete": 7,
       "difficulty": "medium",
-      "tags": ["burnout", "workplace", "stress", "exhaustion"],
-      "popularity": 80,
-      "scales": [
-        {
-          "id": "exhaustion",
-          "name": "Emotional Exhaustion",
-          "description": "Feeling emotionally overextended and exhausted by work",
-          "questions": [1, 4, 7, 10, 13, 16]
+      "tags": ["burnout", "workplace", "stress", "exhaustion", "cynicism"],
+      "citation": "Based on concepts from Maslach, C., Jackson, S. E., & Leiter, M. P. (1996). Maslach Burnout Inventory Manual (3rd ed). Palo Alto, CA: Consulting Psychologists Press.",
+      "questions": [
+        { "id": 1, "text": "I feel emotionally drained from my work", "dimension": "exhaustion" },
+        { "id": 2, "text": "I feel used up at the end of the workday", "dimension": "exhaustion" },
+        { "id": 3, "text": "I feel fatigued when I get up in the morning and have to face another day on the job", "dimension": "exhaustion" },
+        { "id": 4, "text": "Working with people all day is really a strain for me", "dimension": "exhaustion" },
+        { "id": 5, "text": "I feel burned out from my work", "dimension": "exhaustion" },
+        { "id": 6, "text": "I have become more cynical about whether my work contributes anything", "dimension": "cynicism" },
+        { "id": 7, "text": "I have become less interested in my work since I started this job", "dimension": "cynicism" },
+        { "id": 8, "text": "I have become less enthusiastic about my work", "dimension": "cynicism" },
+        { "id": 9, "text": "I just want to do my job and not be bothered", "dimension": "cynicism" },
+        { "id": 10, "text": "I doubt the significance of my work", "dimension": "cynicism" },
+        { "id": 11, "text": "I can effectively solve the problems that arise in my work", "dimension": "efficacy", "reverse": true },
+        { "id": 12, "text": "I feel I am making an effective contribution to what this organization does", "dimension": "efficacy", "reverse": true },
+        { "id": 13, "text": "In my opinion, I am good at my job", "dimension": "efficacy", "reverse": true },
+        { "id": 14, "text": "I feel exhilarated when I accomplish something at work", "dimension": "efficacy", "reverse": true },
+        { "id": 15, "text": "I have accomplished many worthwhile things in this job", "dimension": "efficacy", "reverse": true }
+      ],
+      "options": [
+        { "id": 0, "text": "Never", "value": 0 },
+        { "id": 1, "text": "A few times a year or less", "value": 1 },
+        { "id": 2, "text": "Once a month or less", "value": 2 },
+        { "id": 3, "text": "A few times a month", "value": 3 },
+        { "id": 4, "text": "Once a week", "value": 4 },
+        { "id": 5, "text": "A few times a week", "value": 5 },
+        { "id": 6, "text": "Every day", "value": 6 }
+      ],
+      "scoring": {
+        "exhaustion": [1, 2, 3, 4, 5],
+        "cynicism": [6, 7, 8, 9, 10],
+        "efficacy": [11, 12, 13, 14, 15]
+      },
+      "interpretation": {
+        "exhaustion": {
+          "0-9": "Low exhaustion. You're managing your energy well.",
+          "10-19": "Moderate exhaustion. You may be showing some signs of emotional and physical depletion.",
+          "20-30": "High exhaustion. You likely feel depleted of emotional and physical resources."
         },
-        {
-          "id": "cynicism",
-          "name": "Cynicism/Depersonalization",
-          "description": "Negative, callous, excessively detached response to work",
-          "questions": [2, 5, 8, 11, 14, 17]
+        "cynicism": {
+          "0-9": "Low cynicism. You maintain a positive view of your work and its importance.",
+          "10-19": "Moderate cynicism. You may be developing a distant or negative attitude toward your work.",
+          "20-30": "High cynicism. You likely have a detached or negative perspective on your work."
         },
-        {
-          "id": "efficacy",
-          "name": "Professional Efficacy",
-          "description": "Feelings of competence and achievement at work",
-          "questions": [3, 6, 9, 12, 15, 18]
+        "efficacy": {
+          "0-9": "Low efficacy. You may have doubts about your competence and achievements at work.",
+          "10-19": "Moderate efficacy. You generally feel effective, though you may have some doubts.",
+          "20-30": "High efficacy. You feel confident in your work abilities and accomplishments."
         }
-      ]
+      },
+      "disclaimer": "This assessment is based on burnout concepts for educational purposes and is not a substitute for professional diagnosis or treatment."
     },
     {
-      "id": "self_esteem",
-      "title": "Self-Esteem Assessment",
-      "description": "Based on the Rosenberg Self-Esteem Scale, this assessment measures your overall evaluation of your self-worth and personal value.",
-      "instructions": "For each statement, indicate your level of agreement on a scale from 1 (strongly disagree) to 4 (strongly agree).",
-      "category": "wellbeing",
-      "psychologySchool": "Positive Psychology",
+      "id": 1007,
+      "title": "Rosenberg Self-Esteem Scale",
+      "description": "The Rosenberg Self-Esteem Scale is a widely-used self-report instrument for evaluating individual self-esteem.",
+      "instructions": "Below is a list of statements dealing with your general feelings about yourself. Please indicate how strongly you agree or disagree with each statement.",
+      "category": "clinical",
+      "psychologySchool": "Social Psychology",
       "timeToComplete": 3,
       "difficulty": "easy",
-      "tags": ["self-esteem", "self-worth", "confidence", "wellbeing"],
-      "popularity": 83,
-      "scales": [
-        {
-          "id": "self_esteem",
-          "name": "Self-Esteem",
-          "description": "Measures global self-worth by measuring positive and negative feelings about oneself",
-          "questions": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      "tags": ["self-esteem", "self-worth", "self-image", "clinical"],
+      "citation": "Rosenberg, M. (1965). Society and the adolescent self-image. Princeton, NJ: Princeton University Press.",
+      "questions": [
+        { "id": 1, "text": "On the whole, I am satisfied with myself", "reverse": false },
+        { "id": 2, "text": "At times I think I am no good at all", "reverse": true },
+        { "id": 3, "text": "I feel that I have a number of good qualities", "reverse": false },
+        { "id": 4, "text": "I am able to do things as well as most other people", "reverse": false },
+        { "id": 5, "text": "I feel I do not have much to be proud of", "reverse": true },
+        { "id": 6, "text": "I certainly feel useless at times", "reverse": true },
+        { "id": 7, "text": "I feel that I'm a person of worth, at least on an equal plane with others", "reverse": false },
+        { "id": 8, "text": "I wish I could have more respect for myself", "reverse": true },
+        { "id": 9, "text": "All in all, I am inclined to feel that I am a failure", "reverse": true },
+        { "id": 10, "text": "I take a positive attitude toward myself", "reverse": false }
+      ],
+      "options": [
+        { "id": 0, "text": "Strongly Disagree", "value": 0 },
+        { "id": 1, "text": "Disagree", "value": 1 },
+        { "id": 2, "text": "Agree", "value": 2 },
+        { "id": 3, "text": "Strongly Agree", "value": 3 }
+      ],
+      "scoring": {
+        "total": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      "interpretation": {
+        "total": {
+          "0-15": "Low self-esteem. You may benefit from working on developing a more positive self-view.",
+          "16-25": "Normal self-esteem. You generally feel positive about yourself, with room for some self-doubt.",
+          "26-30": "High self-esteem. You have a very positive view of yourself."
         }
-      ]
+      },
+      "disclaimer": "This scale is a self-report measure of self-esteem and is not a diagnostic tool. If you're experiencing persistent negative self-views, consider consulting with a mental health professional."
     },
     {
-      "id": "social_anxiety",
+      "id": 1008,
       "title": "Social Anxiety Assessment",
       "description": "This assessment helps identify symptoms of social anxiety based on criteria from clinical measures like the Liebowitz Social Anxiety Scale (LSAS).",
       "instructions": "For each situation, rate both your anxiety level (0-3) and how often you would avoid the situation (0-3).",
@@ -254,21 +510,52 @@
       "timeToComplete": 8,
       "difficulty": "medium",
       "tags": ["social anxiety", "fear", "avoidance", "social situations"],
-      "popularity": 78,
-      "scales": [
-        {
-          "id": "anxiety",
-          "name": "Social Anxiety",
-          "description": "Fear experienced in social situations",
-          "questions": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]
-        },
-        {
-          "id": "avoidance",
-          "name": "Social Avoidance",
-          "description": "Tendency to avoid social situations",
-          "questions": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]
+      "citation": "Based on concepts from the Liebowitz Social Anxiety Scale (LSAS)",
+      "questions": [
+        { "id": 1, "text": "Telephoning in public", "part": "anxiety" },
+        { "id": 2, "text": "Participating in small groups", "part": "anxiety" },
+        { "id": 3, "text": "Eating in public places", "part": "anxiety" },
+        { "id": 4, "text": "Drinking with others in public places", "part": "anxiety" },
+        { "id": 5, "text": "Talking to people in authority", "part": "anxiety" },
+        { "id": 6, "text": "Being the center of attention", "part": "anxiety" },
+        { "id": 7, "text": "Speaking up at a meeting", "part": "anxiety" },
+        { "id": 8, "text": "Going to a party", "part": "anxiety" },
+        { "id": 9, "text": "Meeting strangers", "part": "anxiety" },
+        { "id": 10, "text": "Telephoning in public", "part": "avoidance" },
+        { "id": 11, "text": "Participating in small groups", "part": "avoidance" },
+        { "id": 12, "text": "Eating in public places", "part": "avoidance" },
+        { "id": 13, "text": "Drinking with others in public places", "part": "avoidance" },
+        { "id": 14, "text": "Talking to people in authority", "part": "avoidance" },
+        { "id": 15, "text": "Being the center of attention", "part": "avoidance" },
+        { "id": 16, "text": "Speaking up at a meeting", "part": "avoidance" },
+        { "id": 17, "text": "Going to a party", "part": "avoidance" },
+        { "id": 18, "text": "Meeting strangers", "part": "avoidance" }
+      ],
+      "options": [
+        { "id": 0, "text": "None", "value": 0 },
+        { "id": 1, "text": "Mild", "value": 1 },
+        { "id": 2, "text": "Moderate", "value": 2 },
+        { "id": 3, "text": "Severe", "value": 3 }
+      ],
+      "optionsAvoidance": [
+        { "id": 0, "text": "Never", "value": 0 },
+        { "id": 1, "text": "Occasionally", "value": 1 },
+        { "id": 2, "text": "Often", "value": 2 },
+        { "id": 3, "text": "Usually", "value": 3 }
+      ],
+      "scoring": {
+        "anxiety": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "avoidance": [10, 11, 12, 13, 14, 15, 16, 17, 18],
+        "total": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+      },
+      "interpretation": {
+        "total": {
+          "0-29": "You have minimal social anxiety. Social situations generally do not cause significant distress or impairment for you.",
+          "30-59": "You have moderate social anxiety. Some social situations may cause you distress and you might avoid certain social interactions.",
+          "60-108": "You have significant social anxiety. Many social situations likely cause you considerable distress and you may often avoid social interactions."
         }
-      ]
+      },
+      "disclaimer": "This assessment is for screening purposes only and not a substitute for professional diagnosis or treatment. If social anxiety is interfering with your daily life, please consult a mental health professional."
     }
   ]
 }
