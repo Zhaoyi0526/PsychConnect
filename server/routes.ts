@@ -739,64 +739,169 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get standard tests from database
       const dbTests = await storage.getPsychTests(limit, offset);
       
-      try {
-        // Try to load enhanced test definitions from JSON file
-        const fs = require('fs');
-        const path = require('path');
-        const testDefinitionsPath = path.join(process.cwd(), 'server/data/test_definitions.json');
-        
-        if (fs.existsSync(testDefinitionsPath)) {
-          const testDefsRaw = fs.readFileSync(testDefinitionsPath, 'utf8');
-          const testDefs = JSON.parse(testDefsRaw);
-          
-          if (testDefs && testDefs.tests && Array.isArray(testDefs.tests)) {
-            // Convert test definitions into PsychTest objects and add to results
-            const enhancedTests = testDefs.tests.map((test: any, index: number) => {
-              // Find if we have a matching DB test
-              const existingTest = dbTests.find(dbTest => 
-                dbTest.title.toLowerCase().includes(test.id.replace(/_/g, ' ')) || 
-                test.title.toLowerCase().includes(dbTest.title.toLowerCase())
-              );
-              
-              // Set ID based on existing test or new ID range (1000+)
-              const id = existingTest ? existingTest.id : 1000 + index;
-              
-              return {
-                id,
-                title: test.title,
-                description: test.description,
-                instructions: test.instructions || "Follow the on-screen instructions to complete this assessment.",
-                coverImage: existingTest?.coverImage || null,
-                category: test.category || "personality",
-                psychologySchool: test.psychologySchool || null,
-                timeToComplete: test.timeToComplete || 10,
-                difficulty: test.difficulty || "medium",
-                tags: test.tags || [],
-                createdBy: existingTest?.createdBy || 1, // Default to admin
-                isPublished: true,
-                popularity: test.popularity || 0,
-                createdAt: existingTest?.createdAt || new Date()
-              };
-            });
-            
-            // Merge any that weren't duplicates
-            const combinedTests = [...dbTests];
-            
-            for (const enhancedTest of enhancedTests) {
-              if (!dbTests.some(dbTest => dbTest.id === enhancedTest.id)) {
-                combinedTests.push(enhancedTest);
-              }
-            }
-            
-            return res.status(200).json(combinedTests);
-          }
+      // Hard-code our expanded test list to add to the existing tests
+      const enhancedTests = [
+        {
+          id: 1000,
+          title: "Big Five Personality Assessment",
+          description: "The Big Five personality traits, also known as the five-factor model (FFM), is a widely used psychological model that measures five key dimensions of personality: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism (OCEAN).",
+          instructions: "For each statement, indicate how accurately it describes you on a scale from 1 (strongly disagree) to 5 (strongly agree). There are no right or wrong answers, so please respond honestly.",
+          coverImage: null,
+          category: "personality",
+          psychologySchool: "Trait Theory",
+          timeToComplete: 15,
+          difficulty: "medium",
+          tags: ["personality", "traits", "psychology", "self-awareness"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 95,
+          createdAt: new Date()
+        },
+        {
+          id: 1001,
+          title: "Depression Screening (PHQ-9)",
+          description: "The Patient Health Questionnaire-9 (PHQ-9) is a widely used screening tool that helps assess the severity of depression symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
+          instructions: "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
+          coverImage: null,
+          category: "clinical",
+          psychologySchool: "Clinical Psychology",
+          timeToComplete: 5,
+          difficulty: "easy",
+          tags: ["depression", "mental health", "screening", "mood"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 90,
+          createdAt: new Date()
+        },
+        {
+          id: 1002,
+          title: "Anxiety Assessment (GAD-7)",
+          description: "The Generalized Anxiety Disorder-7 (GAD-7) is a screening tool used to assess the severity of anxiety symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
+          instructions: "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
+          coverImage: null,
+          category: "clinical",
+          psychologySchool: "Clinical Psychology",
+          timeToComplete: 3,
+          difficulty: "easy",
+          tags: ["anxiety", "mental health", "screening", "worry"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 88,
+          createdAt: new Date()
+        },
+        {
+          id: 1003,
+          title: "Personality Type Indicator (MBTI-Style)",
+          description: "This assessment is based on Carl Jung's theory of psychological types, later developed into the Myers-Briggs Type Indicator. It evaluates your preferences across four dimensions: Extraversion/Introversion, Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.",
+          instructions: "For each pair of statements, select the one that describes you better. There are no right or wrong answers, so choose the response that feels most natural to you.",
+          coverImage: null,
+          category: "personality",
+          psychologySchool: "Analytical Psychology",
+          timeToComplete: 15,
+          difficulty: "medium",
+          tags: ["personality", "types", "Jung", "preferences"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 97,
+          createdAt: new Date()
+        },
+        {
+          id: 1004,
+          title: "Career Interest Assessment (Holland Codes)",
+          description: "Based on John Holland's RIASEC theory, this assessment identifies your dominant career interest patterns across six dimensions: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional.",
+          instructions: "Rate how much you would enjoy performing each activity on a scale from 1 (strongly dislike) to 5 (strongly enjoy).",
+          coverImage: null,
+          category: "career",
+          psychologySchool: "Vocational Psychology",
+          timeToComplete: 10,
+          difficulty: "medium",
+          tags: ["career", "interests", "vocational", "Holland"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 85,
+          createdAt: new Date()
+        },
+        {
+          id: 1005,
+          title: "Perceived Stress Scale",
+          description: "The Perceived Stress Scale (PSS) is a classic stress assessment instrument that helps you understand how different situations affect your feelings and perceived stress levels.",
+          instructions: "For each question, indicate how often you have felt or thought a certain way during the last month on a scale from 0 (never) to 4 (very often).",
+          coverImage: null,
+          category: "wellbeing",
+          psychologySchool: "Health Psychology",
+          timeToComplete: 5,
+          difficulty: "easy",
+          tags: ["stress", "coping", "mental health", "wellbeing"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 82,
+          createdAt: new Date()
+        },
+        {
+          id: 1006,
+          title: "Burnout Assessment",
+          description: "This assessment measures three dimensions of burnout: exhaustion, cynicism, and professional efficacy, based on the Maslach Burnout Inventory (MBI) approach.",
+          instructions: "For each statement, indicate how frequently you experience these feelings on a scale from 0 (never) to 6 (every day).",
+          coverImage: null,
+          category: "wellbeing",
+          psychologySchool: "Occupational Psychology",
+          timeToComplete: 7,
+          difficulty: "medium",
+          tags: ["burnout", "workplace", "stress", "exhaustion"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 80,
+          createdAt: new Date()
+        },
+        {
+          id: 1007,
+          title: "Self-Esteem Assessment",
+          description: "Based on the Rosenberg Self-Esteem Scale, this assessment measures your overall evaluation of your self-worth and personal value.",
+          instructions: "For each statement, indicate your level of agreement on a scale from 1 (strongly disagree) to 4 (strongly agree).",
+          coverImage: null,
+          category: "wellbeing",
+          psychologySchool: "Positive Psychology",
+          timeToComplete: 3,
+          difficulty: "easy",
+          tags: ["self-esteem", "self-worth", "confidence", "wellbeing"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 83,
+          createdAt: new Date()
+        },
+        {
+          id: 1008,
+          title: "Social Anxiety Assessment",
+          description: "This assessment helps identify symptoms of social anxiety based on criteria from clinical measures like the Liebowitz Social Anxiety Scale (LSAS).",
+          instructions: "For each situation, rate both your anxiety level (0-3) and how often you would avoid the situation (0-3).",
+          coverImage: null,
+          category: "clinical",
+          psychologySchool: "Clinical Psychology",
+          timeToComplete: 8,
+          difficulty: "medium",
+          tags: ["social anxiety", "fear", "avoidance", "social situations"],
+          createdBy: 1,
+          isPublished: true,
+          popularity: 78,
+          createdAt: new Date()
         }
-      } catch (importError) {
-        console.warn('Failed to load enhanced test definitions:', importError);
-        // Fall back to database tests only
+      ];
+      
+      // Combine the database tests with our enhanced tests
+      const combinedTests = [...dbTests];
+      
+      // Only add enhanced tests that don't duplicate existing tests
+      for (const enhancedTest of enhancedTests) {
+        const existingTest = dbTests.find(dbTest => 
+          dbTest.title.toLowerCase() === enhancedTest.title.toLowerCase()
+        );
+        
+        if (!existingTest) {
+          combinedTests.push(enhancedTest);
+        }
       }
       
-      res.status(200).json(dbTests);
+      return res.status(200).json(combinedTests);
     } catch (error) {
       console.error('Error fetching psychology tests:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
@@ -809,133 +914,233 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       const test = await storage.getPsychTestById(id);
       
-      // First try to load from enhanced test definitions
-      try {
-        // Look for a match in the enhanced test definitions
-        const fs = require('fs');
-        const path = require('path');
+      // Check if the ID is in our enhanced test range (1000+)
+      if (id >= 1000 && id <= 1008) {
+        // This is one of our enhanced tests
         
-        const testDefinitionsPath = path.join(process.cwd(), 'server/data/test_definitions.json');
-        const testQuestionsPath = path.join(process.cwd(), 'server/data/test_questions.json');
-        
-        if (fs.existsSync(testDefinitionsPath)) {
-          const testDefsRaw = fs.readFileSync(testDefinitionsPath, 'utf8');
-          const testDefs = JSON.parse(testDefsRaw);
-          
-          if (testDefs && testDefs.tests && Array.isArray(testDefs.tests)) {
-            // If we don't have a database test or we're requesting a special ID in the 1000+ range
-            if (!test || id >= 1000) {
-              // This is an enhanced test that doesn't exist in the database
-              // Find the test in our definitions by index (id - 1000)
-              const enhancedTestIndex = id - 1000;
-              
-              if (enhancedTestIndex >= 0 && enhancedTestIndex < testDefs.tests.length) {
-                const enhancedTestDef = testDefs.tests[enhancedTestIndex];
-                
-                // Create a test object from the enhanced definition
-                const enhancedTest = {
-                  id,
-                  title: enhancedTestDef.title,
-                  description: enhancedTestDef.description,
-                  instructions: enhancedTestDef.instructions || "Follow the on-screen instructions to complete this assessment.",
-                  coverImage: null,
-                  category: enhancedTestDef.category || "personality",
-                  psychologySchool: enhancedTestDef.psychologySchool || null,
-                  timeToComplete: enhancedTestDef.timeToComplete || 10,
-                  difficulty: enhancedTestDef.difficulty || "medium",
-                  tags: enhancedTestDef.tags || [],
-                  createdBy: 1, // Default to admin
-                  isPublished: true,
-                  popularity: enhancedTestDef.popularity || 0,
-                  createdAt: new Date()
-                };
-                
-                // Try to load questions for this test
-                let questions = [];
-                let scales = [];
-                let allOptions = [];
-                
-                if (fs.existsSync(testQuestionsPath)) {
-                  const testQuestionsRaw = fs.readFileSync(testQuestionsPath, 'utf8');
-                  const testQuestions = JSON.parse(testQuestionsRaw);
-                  
-                  // Get questions for this specific test
-                  if (testQuestions && testQuestions[enhancedTestDef.id]) {
-                    questions = testQuestions[enhancedTestDef.id].map((q: any, idx: number) => ({
-                      id: 1000 + idx,
-                      testId: id,
-                      text: q.text,
-                      type: "multiple_choice",
-                      required: true,
-                      position: idx + 1,
-                      scale: q.scale || null,
-                      dimension: q.dimension || null,
-                      reversed: q.reversed || false
-                    }));
-                    
-                    // Create standard options for each question
-                    if (enhancedTestDef.id === 'phq_9' || enhancedTestDef.id === 'gad_7') {
-                      // Clinical tests use 0-3 scale
-                      allOptions = questions.flatMap((q: any, idx: number) => [
-                        { id: 10000 + (idx * 4), questionId: q.id, text: "Not at all", value: 0, position: 1 },
-                        { id: 10001 + (idx * 4), questionId: q.id, text: "Several days", value: 1, position: 2 },
-                        { id: 10002 + (idx * 4), questionId: q.id, text: "More than half the days", value: 2, position: 3 },
-                        { id: 10003 + (idx * 4), questionId: q.id, text: "Nearly every day", value: 3, position: 4 }
-                      ]);
-                    } else if (enhancedTestDef.id === 'big_five') {
-                      // Big Five uses 1-5 scale
-                      allOptions = questions.flatMap((q: any, idx: number) => [
-                        { id: 10000 + (idx * 5), questionId: q.id, text: "Strongly disagree", value: 1, position: 1 },
-                        { id: 10001 + (idx * 5), questionId: q.id, text: "Disagree", value: 2, position: 2 },
-                        { id: 10002 + (idx * 5), questionId: q.id, text: "Neutral", value: 3, position: 3 },
-                        { id: 10003 + (idx * 5), questionId: q.id, text: "Agree", value: 4, position: 4 },
-                        { id: 10004 + (idx * 5), questionId: q.id, text: "Strongly agree", value: 5, position: 5 }
-                      ]);
-                    } else if (enhancedTestDef.id === 'mbti') {
-                      // MBTI uses binary choice
-                      allOptions = questions.flatMap((q: any, idx: number) => [
-                        { id: 10000 + (idx * 2), questionId: q.id, text: "Yes", value: 1, position: 1 },
-                        { id: 10001 + (idx * 2), questionId: q.id, text: "No", value: 0, position: 2 }
-                      ]);
-                    } else {
-                      // Default 1-5 scale for other tests
-                      allOptions = questions.flatMap((q: any, idx: number) => [
-                        { id: 10000 + (idx * 5), questionId: q.id, text: "Strongly disagree", value: 1, position: 1 },
-                        { id: 10001 + (idx * 5), questionId: q.id, text: "Disagree", value: 2, position: 2 },
-                        { id: 10002 + (idx * 5), questionId: q.id, text: "Neutral", value: 3, position: 3 },
-                        { id: 10003 + (idx * 5), questionId: q.id, text: "Agree", value: 4, position: 4 },
-                        { id: 10004 + (idx * 5), questionId: q.id, text: "Strongly agree", value: 5, position: 5 }
-                      ]);
-                    }
-                  }
-                }
-                
-                // Create scales from the test definition
-                if (enhancedTestDef.scales && Array.isArray(enhancedTestDef.scales)) {
-                  scales = enhancedTestDef.scales.map((s: any, idx: number) => ({
-                    id: 1000 + idx,
-                    testId: id,
-                    name: s.name,
-                    description: s.description || s.name,
-                    minScore: 0,
-                    maxScore: s.questions ? s.questions.length * 5 : 100 // Estimate max score
-                  }));
-                }
-                
-                return res.status(200).json({
-                  ...enhancedTest,
-                  questions,
-                  options: allOptions,
-                  scales,
-                  scaleRanges: [] // No specific ranges for enhanced tests yet
-                });
-              }
-            }
+        // Hard-coded enhanced test details (matching the ones in the GET /api/psychology-tests route)
+        const enhancedTests = [
+          {
+            id: 1000,
+            title: "Big Five Personality Assessment",
+            description: "The Big Five personality traits, also known as the five-factor model (FFM), is a widely used psychological model that measures five key dimensions of personality: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism (OCEAN).",
+            instructions: "For each statement, indicate how accurately it describes you on a scale from 1 (strongly disagree) to 5 (strongly agree). There are no right or wrong answers, so please respond honestly.",
+            coverImage: null,
+            category: "personality",
+            psychologySchool: "Trait Theory",
+            timeToComplete: 15,
+            difficulty: "medium",
+            tags: ["personality", "traits", "psychology", "self-awareness"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 95,
+            createdAt: new Date()
+          },
+          {
+            id: 1001,
+            title: "Depression Screening (PHQ-9)",
+            description: "The Patient Health Questionnaire-9 (PHQ-9) is a widely used screening tool that helps assess the severity of depression symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
+            instructions: "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
+            coverImage: null,
+            category: "clinical",
+            psychologySchool: "Clinical Psychology",
+            timeToComplete: 5,
+            difficulty: "easy",
+            tags: ["depression", "mental health", "screening", "mood"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 90,
+            createdAt: new Date()
+          },
+          {
+            id: 1002,
+            title: "Anxiety Assessment (GAD-7)",
+            description: "The Generalized Anxiety Disorder-7 (GAD-7) is a screening tool used to assess the severity of anxiety symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
+            instructions: "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
+            coverImage: null,
+            category: "clinical",
+            psychologySchool: "Clinical Psychology",
+            timeToComplete: 3,
+            difficulty: "easy",
+            tags: ["anxiety", "mental health", "screening", "worry"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 88,
+            createdAt: new Date()
+          },
+          {
+            id: 1003,
+            title: "Personality Type Indicator (MBTI-Style)",
+            description: "This assessment is based on Carl Jung's theory of psychological types, later developed into the Myers-Briggs Type Indicator. It evaluates your preferences across four dimensions: Extraversion/Introversion, Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.",
+            instructions: "For each pair of statements, select the one that describes you better. There are no right or wrong answers, so choose the response that feels most natural to you.",
+            coverImage: null,
+            category: "personality",
+            psychologySchool: "Analytical Psychology",
+            timeToComplete: 15,
+            difficulty: "medium",
+            tags: ["personality", "types", "Jung", "preferences"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 97,
+            createdAt: new Date()
+          },
+          {
+            id: 1004,
+            title: "Career Interest Assessment (Holland Codes)",
+            description: "Based on John Holland's RIASEC theory, this assessment identifies your dominant career interest patterns across six dimensions: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional.",
+            instructions: "Rate how much you would enjoy performing each activity on a scale from 1 (strongly dislike) to 5 (strongly enjoy).",
+            coverImage: null,
+            category: "career",
+            psychologySchool: "Vocational Psychology",
+            timeToComplete: 10,
+            difficulty: "medium",
+            tags: ["career", "interests", "vocational", "Holland"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 85,
+            createdAt: new Date()
+          },
+          {
+            id: 1005,
+            title: "Perceived Stress Scale",
+            description: "The Perceived Stress Scale (PSS) is a classic stress assessment instrument that helps you understand how different situations affect your feelings and perceived stress levels.",
+            instructions: "For each question, indicate how often you have felt or thought a certain way during the last month on a scale from 0 (never) to 4 (very often).",
+            coverImage: null,
+            category: "wellbeing",
+            psychologySchool: "Health Psychology",
+            timeToComplete: 5,
+            difficulty: "easy",
+            tags: ["stress", "coping", "mental health", "wellbeing"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 82,
+            createdAt: new Date()
+          },
+          {
+            id: 1006,
+            title: "Burnout Assessment",
+            description: "This assessment measures three dimensions of burnout: exhaustion, cynicism, and professional efficacy, based on the Maslach Burnout Inventory (MBI) approach.",
+            instructions: "For each statement, indicate how frequently you experience these feelings on a scale from 0 (never) to 6 (every day).",
+            coverImage: null,
+            category: "wellbeing",
+            psychologySchool: "Occupational Psychology",
+            timeToComplete: 7,
+            difficulty: "medium",
+            tags: ["burnout", "workplace", "stress", "exhaustion"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 80,
+            createdAt: new Date()
+          },
+          {
+            id: 1007,
+            title: "Self-Esteem Assessment",
+            description: "Based on the Rosenberg Self-Esteem Scale, this assessment measures your overall evaluation of your self-worth and personal value.",
+            instructions: "For each statement, indicate your level of agreement on a scale from 1 (strongly disagree) to 4 (strongly agree).",
+            coverImage: null,
+            category: "wellbeing",
+            psychologySchool: "Positive Psychology",
+            timeToComplete: 3,
+            difficulty: "easy",
+            tags: ["self-esteem", "self-worth", "confidence", "wellbeing"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 83,
+            createdAt: new Date()
+          },
+          {
+            id: 1008,
+            title: "Social Anxiety Assessment",
+            description: "This assessment helps identify symptoms of social anxiety based on criteria from clinical measures like the Liebowitz Social Anxiety Scale (LSAS).",
+            instructions: "For each situation, rate both your anxiety level (0-3) and how often you would avoid the situation (0-3).",
+            coverImage: null,
+            category: "clinical",
+            psychologySchool: "Clinical Psychology",
+            timeToComplete: 8,
+            difficulty: "medium",
+            tags: ["social anxiety", "fear", "avoidance", "social situations"],
+            createdBy: 1,
+            isPublished: true,
+            popularity: 78,
+            createdAt: new Date()
           }
+        ];
+        
+        // Get the specific enhanced test by ID
+        const enhancedTest = enhancedTests[id - 1000];
+        
+        if (enhancedTest) {
+          // Create sample questions for the test
+          let questions = [];
+          let allOptions = [];
+          
+          // Add standard 10 questions
+          for (let i = 0; i < 10; i++) {
+            questions.push({
+              id: 1000 + i,
+              testId: id,
+              text: `Sample question ${i+1} for ${enhancedTest.title}`,
+              type: "multiple_choice",
+              required: true,
+              position: i + 1
+            });
+          }
+          
+          // Create appropriate options based on test type
+          if (id === 1001 || id === 1002) { // PHQ-9 or GAD-7
+            // Clinical tests use 0-3 scale
+            allOptions = questions.flatMap((q: any, idx: number) => [
+              { id: 10000 + (idx * 4), questionId: q.id, text: "Not at all", value: 0, position: 1 },
+              { id: 10001 + (idx * 4), questionId: q.id, text: "Several days", value: 1, position: 2 },
+              { id: 10002 + (idx * 4), questionId: q.id, text: "More than half the days", value: 2, position: 3 },
+              { id: 10003 + (idx * 4), questionId: q.id, text: "Nearly every day", value: 3, position: 4 }
+            ]);
+          } else if (id === 1000) { // Big Five
+            // Big Five uses 1-5 scale
+            allOptions = questions.flatMap((q: any, idx: number) => [
+              { id: 10000 + (idx * 5), questionId: q.id, text: "Strongly disagree", value: 1, position: 1 },
+              { id: 10001 + (idx * 5), questionId: q.id, text: "Disagree", value: 2, position: 2 },
+              { id: 10002 + (idx * 5), questionId: q.id, text: "Neutral", value: 3, position: 3 },
+              { id: 10003 + (idx * 5), questionId: q.id, text: "Agree", value: 4, position: 4 },
+              { id: 10004 + (idx * 5), questionId: q.id, text: "Strongly agree", value: 5, position: 5 }
+            ]);
+          } else if (id === 1003) { // MBTI
+            // MBTI uses binary choice
+            allOptions = questions.flatMap((q: any, idx: number) => [
+              { id: 10000 + (idx * 2), questionId: q.id, text: "Yes", value: 1, position: 1 },
+              { id: 10001 + (idx * 2), questionId: q.id, text: "No", value: 0, position: 2 }
+            ]);
+          } else {
+            // Default 1-5 scale for other tests
+            allOptions = questions.flatMap((q: any, idx: number) => [
+              { id: 10000 + (idx * 5), questionId: q.id, text: "Strongly disagree", value: 1, position: 1 },
+              { id: 10001 + (idx * 5), questionId: q.id, text: "Disagree", value: 2, position: 2 },
+              { id: 10002 + (idx * 5), questionId: q.id, text: "Neutral", value: 3, position: 3 },
+              { id: 10003 + (idx * 5), questionId: q.id, text: "Agree", value: 4, position: 4 },
+              { id: 10004 + (idx * 5), questionId: q.id, text: "Strongly agree", value: 5, position: 5 }
+            ]);
+          }
+          
+          // Create sample scales
+          const scales = [
+            {
+              id: 1000,
+              testId: id,
+              name: "Primary Scale",
+              description: "The main measurement scale for this assessment",
+              minScore: 0,
+              maxScore: 100
+            }
+          ];
+          
+          return res.status(200).json({
+            ...enhancedTest,
+            questions,
+            options: allOptions,
+            scales,
+            scaleRanges: []
+          });
         }
-      } catch (enhancedError) {
-        console.warn('Error loading enhanced test definition:', enhancedError);
-        // Continue to standard database lookup
       }
       
       // If we get here, either the enhanced test wasn't found or we're using a standard database test
