@@ -1067,7 +1067,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ];
         
         // Get the specific enhanced test by ID
-        const enhancedTest = enhancedTests[id - 1000];
+        const enhancedTest = enhancedTests.find(test => test.id === id);
+        
+        // Log what test we're looking for to help debug
+        console.log(`Looking for test with ID: ${id}, found: ${enhancedTest ? 'Yes' : 'No'}`);
         
         if (enhancedTest) {
           // Create sample questions for the test
