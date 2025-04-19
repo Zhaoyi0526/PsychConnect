@@ -114,7 +114,8 @@ const Header = () => {
     // Communities tab hidden temporarily
     // { path: "/communities", label: t("nav.communities") },
     { path: "/resources", label: t("nav.resources") },
-    { path: "/psychology-tests", label: "Psychological Assessments" },
+    { path: "/psychology-tests", label: "Psych Test Hub" },
+    { path: "/ai-clinic", label: "Chat & Chill" },
   ];
 
   const isActive = (path: string) => {
@@ -209,7 +210,7 @@ const Header = () => {
                   <DropdownMenuItem asChild>
                     <Link to="/user/psychology-test-results" className="flex items-center">
                       <Brain className="mr-2 h-4 w-4" />
-                      {"My Psychological Assessment Results"}
+                      {"My Test Results"}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

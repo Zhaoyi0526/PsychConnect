@@ -83,8 +83,8 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
     // Communities tab hidden temporarily
     // { path: "/communities", label: t("nav.communities"), icon: <Users className="mr-2 h-4 w-4" /> },
     { path: "/resources", label: t("nav.resources"), icon: <Bookmark className="mr-2 h-4 w-4" /> },
-    { path: "/psychology-tests", label: "Psychological Assessments", icon: <ClipboardList className="mr-2 h-4 w-4" /> },
-    { path: "/ai-clinic", label: "AI Psychology Clinic", icon: <Stethoscope className="mr-2 h-4 w-4" /> },
+    { path: "/psychology-tests", label: "Psych Test Hub", icon: <ClipboardList className="mr-2 h-4 w-4" /> },
+    { path: "/ai-clinic", label: "Chat & Chill", icon: <Stethoscope className="mr-2 h-4 w-4" /> },
   ];
 
   const isActive = (path: string) => {
@@ -155,7 +155,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                   className="w-full justify-start"
                 >
                   <BarChart className="mr-2 h-4 w-4" />
-                  My Psychological Assessment Results
+                  My Test Results
                 </Button>
               </Link>
             </div>
