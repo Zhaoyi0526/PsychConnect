@@ -378,7 +378,7 @@ const SettingsPage = () => {
                           <Label htmlFor="avatar" className="cursor-pointer">
                             <div className="flex items-center space-x-2">
                               <Upload className="h-4 w-4" />
-                              <span>{t("settings.uploadAvatar")}</span>
+                              <span>Upload Avatar</span>
                             </div>
                           </Label>
                           <Input 
@@ -389,7 +389,7 @@ const SettingsPage = () => {
                             onChange={handleAvatarUpload}
                           />
                           <p className="text-sm text-muted-foreground">
-                            {t("settings.avatarRequirements")}
+                            JPG, PNG, or GIF. Max 1MB. Recommended 250×250px.
                           </p>
                         </div>
                       </div>
@@ -403,7 +403,7 @@ const SettingsPage = () => {
                           name="fullName"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>{t("settings.fullName")}</FormLabel>
+                              <FormLabel>Full Name</FormLabel>
                               <FormControl>
                                 <Input placeholder="John Doe" {...field} />
                               </FormControl>
@@ -416,12 +416,12 @@ const SettingsPage = () => {
                           name="username"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>{t("settings.username")}</FormLabel>
+                              <FormLabel>Username</FormLabel>
                               <FormControl>
                                 <Input placeholder="johndoe" {...field} />
                               </FormControl>
                               <FormDescription>
-                                {t("settings.usernameRequirements")}
+                                Your unique username used for login and mentions.
                               </FormDescription>
                               <FormMessage />
                             </FormItem>
@@ -435,7 +435,7 @@ const SettingsPage = () => {
                         name="email"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t("settings.email")}</FormLabel>
+                            <FormLabel>Email Address</FormLabel>
                             <FormControl>
                               <Input type="email" placeholder="johndoe@example.com" {...field} />
                             </FormControl>
@@ -450,10 +450,10 @@ const SettingsPage = () => {
                         name="bio"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t("settings.bio")}</FormLabel>
+                            <FormLabel>Bio</FormLabel>
                             <FormControl>
                               <Textarea 
-                                placeholder={t("settings.bioPlaceholder")}
+                                placeholder="Tell us a little about yourself..."
                                 {...field}
                                 className="resize-none"
                                 rows={3}
