@@ -460,7 +460,7 @@ const SettingsPage = () => {
                               />
                             </FormControl>
                             <FormDescription>
-                              {t("settings.bioDescription")}
+                              Write a short description about yourself that will be visible on your profile.
                             </FormDescription>
                             <FormMessage />
                           </FormItem>
@@ -473,7 +473,7 @@ const SettingsPage = () => {
                           name="location"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>{t("settings.location")}</FormLabel>
+                              <FormLabel>Location</FormLabel>
                               <FormControl>
                                 <Input placeholder="New York, USA" {...field} />
                               </FormControl>
@@ -486,7 +486,7 @@ const SettingsPage = () => {
                           name="website"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>{t("settings.website")}</FormLabel>
+                              <FormLabel>Website</FormLabel>
                               <FormControl>
                                 <Input placeholder="https://example.com" {...field} />
                               </FormControl>
@@ -497,7 +497,7 @@ const SettingsPage = () => {
                       </div>
                       
                       <Button type="submit" className="w-full sm:w-auto">
-                        {t("settings.saveProfile")}
+                        Save Profile
                       </Button>
                     </form>
                   </Form>
@@ -522,7 +522,7 @@ const SettingsPage = () => {
                         name="currentPassword"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t("settings.currentPassword")}</FormLabel>
+                            <FormLabel>Current Password</FormLabel>
                             <FormControl>
                               <Input type="password" {...field} />
                             </FormControl>
@@ -536,12 +536,12 @@ const SettingsPage = () => {
                         name="newPassword"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t("settings.newPassword")}</FormLabel>
+                            <FormLabel>New Password</FormLabel>
                             <FormControl>
                               <Input type="password" {...field} />
                             </FormControl>
                             <FormDescription>
-                              {t("settings.passwordRequirements")}
+                              Password must be at least 8 characters and include a combination of letters, numbers, and special characters.
                             </FormDescription>
                             <FormMessage />
                           </FormItem>
@@ -553,7 +553,7 @@ const SettingsPage = () => {
                         name="confirmPassword"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t("settings.confirmPassword")}</FormLabel>
+                            <FormLabel>Confirm Password</FormLabel>
                             <FormControl>
                               <Input type="password" {...field} />
                             </FormControl>
