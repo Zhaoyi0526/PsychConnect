@@ -6,9 +6,44 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Clock, Calendar, BarChart2, Brain, FileText, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Calendar, Brain, MessageCircle } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import { formatDistanceToNow, format } from 'date-fns';
+import { format } from 'date-fns';
+
+// Import specialized result components
+import BigFiveResult from '@/components/Results/BigFiveResult';
+import PHQ9Result from '@/components/Results/PHQ9Result';
+import GAD7Result from '@/components/Results/GAD7Result';
+import MBTIResult from '@/components/Results/MBTIResult';
+import HollandResult from '@/components/Results/HollandResult';
+import PSS10Result from '@/components/Results/PSS10Result';
+import BurnoutResult from '@/components/Results/BurnoutResult';
+import RosenbergResult from '@/components/Results/RosenbergResult';
+import SocialAnxietyResult from '@/components/Results/SocialAnxietyResult';
+import GenericResult from '@/components/Results/GenericResult';
+
+// Test result mapping to appropriate components
+const TEST_RESULT_COMPONENTS = {
+  // Map test IDs to their respective result components
+  // Big Five Personality Test
+  "1001": BigFiveResult,
+  // PHQ-9 Depression Screening
+  "1002": PHQ9Result,
+  // MBTI Style Personality Assessment
+  "1003": MBTIResult,
+  // GAD-7 Anxiety Screening
+  "1004": GAD7Result,
+  // Holland Career Interest (RIASEC)
+  "1005": HollandResult,
+  // Perceived Stress Scale (PSS-10)
+  "2002": PSS10Result,
+  // Burnout Assessment (MBI-GS) 
+  "1006": BurnoutResult,
+  // Rosenberg Self-Esteem Scale
+  "1007": RosenbergResult,
+  // Social Anxiety Screening
+  "1008": SocialAnxietyResult,
+};
 
 export default function PsychTestResults() {
   const { id } = useParams();
@@ -38,6 +73,44 @@ export default function PsychTestResults() {
     return `${minutes}m ${remainingSeconds}s`;
   };
   
+  // Parse interpretation summary if it's a string
+  let interpretationSummary = {};
+  try {
+    interpretationSummary = typeof result.interpretationSummary === 'string'
+      ? JSON.parse(result.interpretationSummary)
+      : result.interpretationSummary || {};
+  } catch (error) {
+    console.error('Error parsing interpretationSummary:', error);
+  }
+  
+  // Parse scale scores if it's a string
+  let scaleScores = {};
+  try {
+    scaleScores = typeof result.scaleScores === 'string'
+      ? JSON.parse(result.scaleScores)
+      : result.scaleScores || {};
+  } catch (error) {
+    console.error('Error parsing scaleScores:', error);
+  }
+  
+  // Prepare data for the specialized result components
+  const resultData = {
+    testId: result.test?.id,
+    testTitle: result.test?.title,
+    resultBand: scaleScores.type || interpretationSummary.level || 'Completed',
+    resultText: typeof interpretationSummary === 'string' 
+      ? interpretationSummary 
+      : interpretationSummary.type || interpretationSummary.summary || '',
+    traitBreakdown: scaleScores,
+    overallScore: scaleScores.total || scaleScores.score,
+    suggestedCareers: scaleScores.careers || []
+  };
+  
+  // Determine which component to use based on test ID
+  const ResultComponent = result.test?.id 
+    ? TEST_RESULT_COMPONENTS[result.test.id.toString()]
+    : null;
+  
   return (
     <div className="container mx-auto p-4">
       <Button 
@@ -49,7 +122,7 @@ export default function PsychTestResults() {
         {t('Back to My Results')}
       </Button>
       
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -71,6 +144,7 @@ export default function PsychTestResults() {
                 {result.test?.description}
               </CardDescription>
             </CardHeader>
+            
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div className="flex items-center">
@@ -91,65 +165,15 @@ export default function PsychTestResults() {
               
               <Separator className="my-4" />
               
-              <div className="mb-6">
-                <h3 className="text-xl font-semibold mb-4 flex items-center">
-                  <BarChart2 className="h-5 w-5 mr-2" />
-                  {t('Your Results')}
-                </h3>
-                
-                {result.scaleScores ? (
-                  <div className="space-y-4">
-                    {(() => {
-                      // Parse scale scores with error handling
-                      let scaleScoresObj = {};
-                      try {
-                        scaleScoresObj = typeof result.scaleScores === 'string' 
-                          ? JSON.parse(result.scaleScores) 
-                          : result.scaleScores;
-                      } catch (error) {
-                        console.error('Error parsing scaleScores:', error);
-                        return <p>{t('Error processing test scores')}</p>;
-                      }
-                      
-                      return Object.entries(scaleScoresObj).map(([scale, score]) => (
-                        <div key={scale}>
-                          <div className="flex justify-between items-center mb-1">
-                            <p className="font-medium">{scale}</p>
-                            <p className="text-sm">{score}/100</p>
-                          </div>
-                          <div className="h-2 bg-muted rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-primary rounded-full" 
-                              style={{ width: `${typeof score === 'number' ? score : 0}%` }}
-                            />
-                          </div>
-                        </div>
-                      ));
-                    })()}
-                  </div>
-                ) : (
-                  <Card className="bg-muted/50">
-                    <CardContent className="pt-6">
-                      <div className="flex flex-col items-center text-center p-4">
-                        <FileText className="h-8 w-8 text-muted-foreground mb-2" />
-                        <h4 className="text-lg font-medium">{t('Interpretation Summary')}</h4>
-                        <p className="text-muted-foreground mt-2">
-                          {result.interpretationSummary || t('Your test results are being processed. A detailed interpretation will be available soon.')}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-              
-              <div className="bg-muted/30 p-4 rounded-lg">
-                <h4 className="font-medium mb-2">{t('Note')}</h4>
-                <p className="text-sm text-muted-foreground">
-                  {t('These results are for informational purposes only and do not constitute professional advice or diagnosis. If you have concerns about your mental health, please consult with a qualified healthcare provider.')}
-                </p>
-              </div>
+              {/* Render the specialized component if available, otherwise use GenericResult */}
+              {ResultComponent ? (
+                <ResultComponent data={resultData} />
+              ) : (
+                <GenericResult data={resultData} />
+              )}
             </CardContent>
-            <CardFooter className="flex flex-col md:flex-row gap-4 justify-between">
+            
+            <CardFooter className="flex flex-col md:flex-row gap-4 justify-between mt-4">
               <div className="flex gap-2 w-full md:w-auto">
                 <Button 
                   variant="outline"
