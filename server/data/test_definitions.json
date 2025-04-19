@@ -3,300 +3,270 @@
     {
       "id": "big_five",
       "title": "Big Five Personality Assessment",
-      "description": "The Big Five Personality Test measures the five major dimensions of personality: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism (OCEAN).",
-      "instructions": "Read each statement carefully and rate how accurately it describes you on a scale from 1 (Strongly Disagree) to 5 (Strongly Agree).",
+      "description": "The Big Five personality traits, also known as the five-factor model (FFM), is a widely used psychological model that measures five key dimensions of personality: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism (OCEAN).",
+      "instructions": "For each statement, indicate how accurately it describes you on a scale from 1 (strongly disagree) to 5 (strongly agree). There are no right or wrong answers, so please respond honestly.",
       "category": "personality",
-      "psychologySchool": "trait",
-      "timeToComplete": 10,
-      "popularity": 100,
+      "psychologySchool": "Trait Theory",
+      "timeToComplete": 15,
+      "difficulty": "medium",
+      "tags": ["personality", "traits", "psychology", "self-awareness"],
+      "popularity": 95,
       "scales": [
         {
           "id": "openness",
-          "name": "Openness",
-          "description": "Openness reflects a person's willingness to try new things, their creativity, and their intellectual curiosity.",
-          "minScore": 0,
-          "maxScore": 100,
-          "questions": [1, 2, 3, 4]
+          "name": "Openness to Experience",
+          "description": "Reflects curiosity, creativity, and preference for variety",
+          "questions": [1, 6, 11, 16, 21, 26, 31, 36, 41, 46]
         },
         {
           "id": "conscientiousness",
           "name": "Conscientiousness",
-          "description": "Conscientiousness reflects a person's tendency to be organized, goal-directed, and to delay gratification.",
-          "minScore": 0,
-          "maxScore": 100,
-          "questions": [5, 6, 7, 8]
+          "description": "Reflects organization, reliability, and self-discipline",
+          "questions": [2, 7, 12, 17, 22, 27, 32, 37, 42, 47]
         },
         {
           "id": "extraversion",
           "name": "Extraversion",
-          "description": "Extraversion reflects a person's tendency to seek stimulation and social interaction.",
-          "minScore": 0,
-          "maxScore": 100,
-          "questions": [9, 10, 11, 12]
+          "description": "Reflects sociability, assertiveness, and positive emotions",
+          "questions": [3, 8, 13, 18, 23, 28, 33, 38, 43, 48]
         },
         {
           "id": "agreeableness",
           "name": "Agreeableness",
-          "description": "Agreeableness reflects a person's tendency to be compassionate, cooperative, and trusting of others.",
-          "minScore": 0,
-          "maxScore": 100,
-          "questions": [13, 14, 15, 16]
+          "description": "Reflects compassion, cooperativeness, and trust",
+          "questions": [4, 9, 14, 19, 24, 29, 34, 39, 44, 49]
         },
         {
           "id": "neuroticism",
           "name": "Neuroticism",
-          "description": "Neuroticism reflects a person's tendency to experience negative emotions and emotional instability.",
-          "minScore": 0,
-          "maxScore": 100,
-          "questions": [17, 18, 19, 20]
+          "description": "Reflects emotional instability, anxiety, and moodiness",
+          "questions": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
         }
       ]
     },
     {
       "id": "phq_9",
-      "title": "PHQ-9 Depression Screening",
-      "description": "The Patient Health Questionnaire (PHQ-9) is a self-administered tool used for screening, diagnosing, monitoring, and measuring the severity of depression.",
-      "instructions": "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
+      "title": "Depression Screening (PHQ-9)",
+      "description": "The Patient Health Questionnaire-9 (PHQ-9) is a widely used screening tool that helps assess the severity of depression symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
+      "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
       "category": "clinical",
-      "psychologySchool": "cognitive",
+      "psychologySchool": "Clinical Psychology",
       "timeToComplete": 5,
+      "difficulty": "easy",
+      "tags": ["depression", "mental health", "screening", "mood"],
       "popularity": 90,
       "scales": [
         {
           "id": "depression",
           "name": "Depression Severity",
-          "description": "PHQ-9 score indicating severity of depressive symptoms.",
-          "minScore": 0,
-          "maxScore": 27,
-          "questions": [101, 102, 103, 104, 105, 106, 107, 108, 109]
+          "description": "Measures the severity of depression symptoms",
+          "questions": [1, 2, 3, 4, 5, 6, 7, 8, 9]
         }
       ]
     },
     {
       "id": "gad_7",
-      "title": "GAD-7 Anxiety Assessment",
-      "description": "The Generalized Anxiety Disorder 7 (GAD-7) is a self-reported questionnaire for screening and measuring the severity of generalized anxiety disorder.",
-      "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems?",
+      "title": "Anxiety Assessment (GAD-7)",
+      "description": "The Generalized Anxiety Disorder-7 (GAD-7) is a screening tool used to assess the severity of anxiety symptoms. This is not a diagnostic tool but can help identify if professional support might be beneficial.",
+      "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems? Rate each item from 0 (not at all) to 3 (nearly every day).",
       "category": "clinical",
-      "psychologySchool": "cognitive",
+      "psychologySchool": "Clinical Psychology",
       "timeToComplete": 3,
-      "popularity": 85,
+      "difficulty": "easy",
+      "tags": ["anxiety", "mental health", "screening", "worry"],
+      "popularity": 88,
       "scales": [
         {
           "id": "anxiety",
           "name": "Anxiety Severity",
-          "description": "GAD-7 score indicating severity of anxiety symptoms.",
-          "minScore": 0,
-          "maxScore": 21,
-          "questions": [201, 202, 203, 204, 205, 206, 207]
+          "description": "Measures the severity of anxiety symptoms",
+          "questions": [1, 2, 3, 4, 5, 6, 7]
         }
       ]
     },
     {
       "id": "mbti",
-      "title": "Myers-Briggs Type Indicator (MBTI)",
-      "description": "The Myers-Briggs Type Indicator assesses psychological preferences in how people perceive the world and make decisions.",
-      "instructions": "For each question, choose the option that best describes your natural tendencies, not what you think is expected of you.",
+      "title": "Personality Type Indicator (MBTI-Style)",
+      "description": "This assessment is based on Carl Jung's theory of psychological types, later developed into the Myers-Briggs Type Indicator. It evaluates your preferences across four dimensions: Extraversion/Introversion, Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.",
+      "instructions": "For each pair of statements, select the one that describes you better. There are no right or wrong answers, so choose the response that feels most natural to you.",
       "category": "personality",
-      "psychologySchool": "jungian",
+      "psychologySchool": "Analytical Psychology",
       "timeToComplete": 15,
-      "popularity": 95,
+      "difficulty": "medium",
+      "tags": ["personality", "types", "Jung", "preferences"],
+      "popularity": 97,
       "scales": [
         {
-          "id": "extraversion_introversion",
-          "name": "Extraversion vs. Introversion",
+          "id": "ei",
+          "name": "Extraversion-Introversion",
           "description": "Where you focus your attention and get your energy",
-          "minScore": -20,
-          "maxScore": 20,
-          "questions": [301, 302, 303, 304, 305, 306, 307, 308, 309, 310]
+          "questions": [1, 5, 9, 13, 17, 21, 25, 29]
         },
         {
-          "id": "sensing_intuition",
-          "name": "Sensing vs. Intuition",
-          "description": "How you take in information",
-          "minScore": -20,
-          "maxScore": 20,
-          "questions": [311, 312, 313, 314, 315, 316, 317, 318, 319, 320]
+          "id": "sn",
+          "name": "Sensing-Intuition",
+          "description": "How you take in information and what you pay attention to",
+          "questions": [2, 6, 10, 14, 18, 22, 26, 30]
         },
         {
-          "id": "thinking_feeling",
-          "name": "Thinking vs. Feeling",
+          "id": "tf",
+          "name": "Thinking-Feeling",
           "description": "How you make decisions",
-          "minScore": -20,
-          "maxScore": 20,
-          "questions": [321, 322, 323, 324, 325, 326, 327, 328, 329, 330]
+          "questions": [3, 7, 11, 15, 19, 23, 27, 31]
         },
         {
-          "id": "judging_perceiving",
-          "name": "Judging vs. Perceiving",
-          "description": "How you deal with the outer world",
-          "minScore": -20,
-          "maxScore": 20,
-          "questions": [331, 332, 333, 334, 335, 336, 337, 338, 339, 340]
+          "id": "jp",
+          "name": "Judging-Perceiving",
+          "description": "How you deal with the outside world",
+          "questions": [4, 8, 12, 16, 20, 24, 28, 32]
         }
       ]
     },
     {
       "id": "riasec",
-      "title": "Holland Code Career Assessment (RIASEC)",
-      "description": "This assessment helps identify your career interests based on six personality types: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional.",
-      "instructions": "Rate how much you would enjoy the following activities on a scale from 1 (Strongly Dislike) to 5 (Strongly Enjoy).",
+      "title": "Career Interest Assessment (Holland Codes)",
+      "description": "Based on John Holland's RIASEC theory, this assessment identifies your dominant career interest patterns across six dimensions: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional.",
+      "instructions": "Rate how much you would enjoy performing each activity on a scale from 1 (strongly dislike) to 5 (strongly enjoy).",
       "category": "career",
-      "psychologySchool": "vocational",
+      "psychologySchool": "Vocational Psychology",
       "timeToComplete": 10,
-      "popularity": 80,
+      "difficulty": "medium",
+      "tags": ["career", "interests", "vocational", "Holland"],
+      "popularity": 85,
       "scales": [
         {
           "id": "realistic",
           "name": "Realistic",
           "description": "Practical, physical, hands-on, tool-oriented",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410]
+          "questions": [1, 7, 13, 19, 25, 31]
         },
         {
           "id": "investigative",
           "name": "Investigative",
           "description": "Analytical, intellectual, scientific, explorative",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [411, 412, 413, 414, 415, 416, 417, 418, 419, 420]
+          "questions": [2, 8, 14, 20, 26, 32]
         },
         {
           "id": "artistic",
           "name": "Artistic",
           "description": "Creative, original, independent, chaotic",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [421, 422, 423, 424, 425, 426, 427, 428, 429, 430]
+          "questions": [3, 9, 15, 21, 27, 33]
         },
         {
           "id": "social",
           "name": "Social",
           "description": "Cooperative, supporting, helping, healing/nurturing",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [431, 432, 433, 434, 435, 436, 437, 438, 439, 440]
+          "questions": [4, 10, 16, 22, 28, 34]
         },
         {
           "id": "enterprising",
           "name": "Enterprising",
           "description": "Competitive environments, leadership, persuading",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [441, 442, 443, 444, 445, 446, 447, 448, 449, 450]
+          "questions": [5, 11, 17, 23, 29, 35]
         },
         {
           "id": "conventional",
           "name": "Conventional",
           "description": "Detail-oriented, organizing, clerical",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [451, 452, 453, 454, 455, 456, 457, 458, 459, 460]
+          "questions": [6, 12, 18, 24, 30, 36]
         }
       ]
     },
     {
       "id": "pss",
-      "title": "Perceived Stress Scale (PSS)",
-      "description": "The Perceived Stress Scale measures your perception of stress in your life, focusing on how unpredictable, uncontrollable, and overloaded you find your life.",
-      "instructions": "For each question, indicate how often you felt or thought a certain way during the last month.",
-      "category": "stress",
-      "psychologySchool": "cognitive",
+      "title": "Perceived Stress Scale",
+      "description": "The Perceived Stress Scale (PSS) is a classic stress assessment instrument that helps you understand how different situations affect your feelings and perceived stress levels.",
+      "instructions": "For each question, indicate how often you have felt or thought a certain way during the last month on a scale from 0 (never) to 4 (very often).",
+      "category": "wellbeing",
+      "psychologySchool": "Health Psychology",
       "timeToComplete": 5,
-      "popularity": 75,
+      "difficulty": "easy",
+      "tags": ["stress", "coping", "mental health", "wellbeing"],
+      "popularity": 82,
       "scales": [
         {
           "id": "perceived_stress",
-          "name": "Perceived Stress",
-          "description": "Level of psychological stress experienced in the past month",
-          "minScore": 0,
-          "maxScore": 40,
-          "questions": [501, 502, 503, 504, 505, 506, 507, 508, 509, 510]
+          "name": "Perceived Stress Level",
+          "description": "Measures your perception of stress in your life",
+          "questions": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         }
       ]
     },
     {
       "id": "burnout",
-      "title": "Burnout Assessment Scale",
-      "description": "This assessment measures your risk of burnout across different dimensions: emotional exhaustion, depersonalization, and personal accomplishment.",
-      "instructions": "How often do you experience the following? Rate from 1 (Never) to 5 (Very Often).",
-      "category": "work",
-      "psychologySchool": "occupational",
+      "title": "Burnout Assessment",
+      "description": "This assessment measures three dimensions of burnout: exhaustion, cynicism, and professional efficacy, based on the Maslach Burnout Inventory (MBI) approach.",
+      "instructions": "For each statement, indicate how frequently you experience these feelings on a scale from 0 (never) to 6 (every day).",
+      "category": "wellbeing",
+      "psychologySchool": "Occupational Psychology",
       "timeToComplete": 7,
-      "popularity": 82,
+      "difficulty": "medium",
+      "tags": ["burnout", "workplace", "stress", "exhaustion"],
+      "popularity": 80,
       "scales": [
         {
-          "id": "emotional_exhaustion",
+          "id": "exhaustion",
           "name": "Emotional Exhaustion",
-          "description": "Feelings of being emotionally overextended and exhausted by work",
-          "minScore": 0,
-          "maxScore": 45,
-          "questions": [601, 602, 603, 604, 605, 606, 607, 608, 609]
+          "description": "Feeling emotionally overextended and exhausted by work",
+          "questions": [1, 4, 7, 10, 13, 16]
         },
         {
-          "id": "depersonalization",
-          "name": "Depersonalization",
-          "description": "Impersonal response toward recipients of one's service or care",
-          "minScore": 0,
-          "maxScore": 25,
-          "questions": [610, 611, 612, 613, 614]
+          "id": "cynicism",
+          "name": "Cynicism/Depersonalization",
+          "description": "Negative, callous, excessively detached response to work",
+          "questions": [2, 5, 8, 11, 14, 17]
         },
         {
-          "id": "personal_accomplishment",
-          "name": "Personal Accomplishment",
-          "description": "Feelings of competence and achievement in one's work",
-          "minScore": 0,
-          "maxScore": 40,
-          "questions": [615, 616, 617, 618, 619, 620, 621, 622]
+          "id": "efficacy",
+          "name": "Professional Efficacy",
+          "description": "Feelings of competence and achievement at work",
+          "questions": [3, 6, 9, 12, 15, 18]
         }
       ]
     },
     {
       "id": "self_esteem",
-      "title": "Rosenberg Self-Esteem Scale",
-      "description": "The Rosenberg Self-Esteem Scale measures global self-worth by measuring both positive and negative feelings about the self.",
-      "instructions": "Below is a list of statements dealing with your general feelings about yourself. Please indicate how strongly you agree or disagree with each statement.",
-      "category": "self-perception",
-      "psychologySchool": "humanistic",
+      "title": "Self-Esteem Assessment",
+      "description": "Based on the Rosenberg Self-Esteem Scale, this assessment measures your overall evaluation of your self-worth and personal value.",
+      "instructions": "For each statement, indicate your level of agreement on a scale from 1 (strongly disagree) to 4 (strongly agree).",
+      "category": "wellbeing",
+      "psychologySchool": "Positive Psychology",
       "timeToComplete": 3,
-      "popularity": 78,
+      "difficulty": "easy",
+      "tags": ["self-esteem", "self-worth", "confidence", "wellbeing"],
+      "popularity": 83,
       "scales": [
         {
           "id": "self_esteem",
           "name": "Self-Esteem",
-          "description": "Overall sense of being capable, worthy, and competent",
-          "minScore": 0,
-          "maxScore": 30,
-          "questions": [701, 702, 703, 704, 705, 706, 707, 708, 709, 710]
+          "description": "Measures global self-worth by measuring positive and negative feelings about oneself",
+          "questions": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         }
       ]
     },
     {
       "id": "social_anxiety",
-      "title": "Social Anxiety Scale",
-      "description": "This assessment measures social anxiety and fear of negative evaluation in social situations.",
-      "instructions": "For each statement, indicate how characteristic it is of you on a scale from 1 (Not at all characteristic) to 5 (Extremely characteristic).",
-      "category": "anxiety",
-      "psychologySchool": "cognitive",
+      "title": "Social Anxiety Assessment",
+      "description": "This assessment helps identify symptoms of social anxiety based on criteria from clinical measures like the Liebowitz Social Anxiety Scale (LSAS).",
+      "instructions": "For each situation, rate both your anxiety level (0-3) and how often you would avoid the situation (0-3).",
+      "category": "clinical",
+      "psychologySchool": "Clinical Psychology",
       "timeToComplete": 8,
-      "popularity": 73,
+      "difficulty": "medium",
+      "tags": ["social anxiety", "fear", "avoidance", "social situations"],
+      "popularity": 78,
       "scales": [
         {
-          "id": "social_avoidance",
-          "name": "Social Avoidance and Distress",
-          "description": "Tendency to avoid social interactions and experience distress during unavoidable social situations",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [801, 802, 803, 804, 805, 806, 807, 808, 809, 810]
+          "id": "anxiety",
+          "name": "Social Anxiety",
+          "description": "Fear experienced in social situations",
+          "questions": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]
         },
         {
-          "id": "fear_negative_evaluation",
-          "name": "Fear of Negative Evaluation",
-          "description": "Apprehension about others' evaluations, distress over negative evaluations, and avoidance of evaluative situations",
-          "minScore": 0,
-          "maxScore": 50,
-          "questions": [811, 812, 813, 814, 815, 816, 817, 818, 819, 820]
+          "id": "avoidance",
+          "name": "Social Avoidance",
+          "description": "Tendency to avoid social situations",
+          "questions": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]
         }
       ]
     }

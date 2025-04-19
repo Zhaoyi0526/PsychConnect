@@ -1,103 +1,107 @@
 {
   "big_five": {
     "openness": {
-      "low": "You tend to be practical and prefer familiarity over novelty. You likely value tradition, routine, and concrete thinking over abstract concepts. This trait can be beneficial in roles requiring consistency and attention to established procedures.",
-      "mid": "You balance traditional approaches with new ideas. You appreciate both concrete facts and abstract concepts, making you adaptable across different contexts and situations.",
-      "high": "You are intellectually curious and open to new experiences. You likely have an active imagination, appreciation for art and beauty, and willingness to try new things. Research suggests this trait correlates with creativity and divergent thinking."
+      "high": "You have a high level of openness to experience, which suggests you're curious, imaginative, and open to new ideas. You likely enjoy exploring artistic, cultural, or intellectual pursuits and may seek out novel experiences. You tend to think in abstract or complex ways and may appreciate unconventional ideas or approaches.",
+      "mid": "You have a moderate level of openness to experience, which suggests a balanced approach to new ideas and experiences. While you can appreciate innovation and artistic expression, you also value practical thinking and established methods.",
+      "low": "You have a low level of openness to experience, which suggests you prefer familiar routines and practical, straightforward thinking. You tend to be conventional in your outlook and may approach problems with practical, time-tested solutions rather than exploring novel approaches."
     },
     "conscientiousness": {
-      "low": "You tend to be flexible and spontaneous rather than organized and planned. You may prefer to focus on the present moment rather than long-term goals. This trait can be advantageous in roles requiring adaptability and creative thinking.",
-      "mid": "You balance spontaneity with organization. You can be methodical when necessary but also flexible when situations change, giving you versatility in your approach to tasks and goals.",
-      "high": "You are organized, disciplined, and achievement-oriented. You likely prefer planning ahead, follow through on commitments, and maintain high standards. Research links this trait to career success, health-promoting behaviors, and longevity."
+      "high": "You have a high level of conscientiousness, which suggests you're organized, reliable, and self-disciplined. You likely approach tasks methodically, pay attention to details, and follow through on your commitments. You tend to plan ahead and work systematically toward your goals rather than acting spontaneously.",
+      "mid": "You have a moderate level of conscientiousness, maintaining a balance between structure and flexibility. You're generally reliable and can focus when necessary, but you also allow yourself room for spontaneity and don't get overly concerned with perfect order.",
+      "low": "You have a low level of conscientiousness, which suggests you prefer a flexible, spontaneous approach rather than rigid structure. You may be more relaxed about deadlines or details and prefer to keep your options open. While this can lead to greater adaptability, it might sometimes result in procrastination or disorganization."
     },
     "extraversion": {
-      "low": "You tend to be more reserved and gain energy from solitude rather than social interaction. You likely prefer deeper one-on-one conversations to large group settings. Research suggests introverts often process information more deeply before responding.",
-      "mid": "You balance sociability with reflective solitude. You can engage comfortably in social settings but also value and need time alone, making you adaptable to varied social contexts.",
-      "high": "You are sociable, energetic, and draw energy from interaction with others. You likely enjoy being the center of attention and feel comfortable in group settings. Research connects this trait to positive emotions, reward sensitivity, and leadership emergence."
+      "high": "You have a high level of extraversion, which suggests you gain energy from social interactions and enjoy being around others. You're likely outgoing, talkative, and assertive in groups. You may seek excitement and stimulation and generally maintain a positive, energetic outlook.",
+      "mid": "You have a moderate level of extraversion, balancing social engagement with independent activities. You can enjoy social gatherings but also value your alone time. You're comfortable speaking up when needed but don't always feel the need to be the center of attention.",
+      "low": "You have a low level of extraversion, which suggests you gain energy from solitary activities and may find extensive social interaction draining. You're likely reserved in groups and may prefer deep one-on-one conversations to large gatherings. You tend to think before speaking and may enjoy quiet, reflective activities."
     },
     "agreeableness": {
-      "low": "You tend to be direct, competitive, and willing to challenge others' views. You may prioritize truth over tact in your communication style. This trait can be valuable in roles requiring critical thinking and negotiation.",
-      "mid": "You balance cooperation with healthy assertiveness. You can work well with others while still maintaining appropriate boundaries and standing up for your own needs when necessary.",
-      "high": "You are compassionate, cooperative, and value social harmony. You likely give others the benefit of the doubt and avoid conflict when possible. Research links this trait to stronger relationships, prosocial behavior, and better team collaboration."
+      "high": "You have a high level of agreeableness, which suggests you're cooperative, empathetic, and concerned with others' wellbeing. You're likely to be seen as warm, friendly, and considerate. You tend to trust others and prioritize harmony in relationships, sometimes putting others' needs before your own.",
+      "mid": "You have a moderate level of agreeableness, balancing cooperation with self-assertion. You're generally considerate of others but can stand your ground when needed. You're selective about who you trust and can negotiate effectively between others' needs and your own.",
+      "low": "You have a low level of agreeableness, which suggests you're straightforward, competitive, and skeptical. You may be seen as tough-minded and willing to challenge others' views. While this can make you an effective critic and negotiator, it might sometimes create friction in personal relationships."
     },
     "neuroticism": {
-      "low": "You tend to be emotionally stable and resilient in the face of stress. You likely recover quickly from setbacks and maintain calm under pressure. Research suggests lower neuroticism correlates with leadership effectiveness and stress resistance.",
-      "mid": "You experience a normal range of emotions without excessive reactivity or detachment. You can feel deeply but generally maintain emotional balance across varied situations.",
-      "high": "You experience emotions intensely and may be more sensitive to stress and negative feedback. You likely notice potential problems before others do. Research connects higher neuroticism with artistic creativity and empathic awareness, though it can also correlate with anxiety and stress vulnerability."
+      "high": "You have a high level of neuroticism, which suggests you experience emotions intensely and may be sensitive to stressors. You're likely to be self-aware and attuned to potential problems or risks. While this emotional sensitivity can enhance empathy and vigilance, it may also lead to worry or self-doubt in challenging situations.",
+      "mid": "You have a moderate level of emotional stability, experiencing normal ups and downs but generally maintaining equilibrium. You can be concerned about important matters without becoming overwhelmed, and you recover relatively quickly from negative emotions.",
+      "low": "You have a low level of neuroticism, which suggests you're emotionally stable and resilient to stress. You're likely calm under pressure and quick to bounce back from setbacks. You tend to maintain a steady mood and may seem unfazed by situations that would upset others."
     },
     "profile_types": {
-      "entrepreneur": {
-        "pattern": "high extraversion, high openness, low neuroticism",
-        "description": "Your personality profile shares traits with successful entrepreneurs. Your combination of social confidence, intellectual curiosity, and emotional resilience enables you to pursue new opportunities while handling the uncertainty inherent in innovation."
+      "resilient": {
+        "pattern": "high extraversion, high conscientiousness, high agreeableness, low neuroticism",
+        "description": "**Resilient Profile**: You show a pattern often described as psychological resilience. You combine emotional stability with sociability, responsibility, and cooperation. These traits typically help you manage stress effectively, maintain positive relationships, and overcome challenges. People with this profile tend to adapt well to various situations and recover quickly from setbacks."
       },
-      "leader": {
-        "pattern": "high extraversion, high conscientiousness, low neuroticism",
-        "description": "Your personality profile aligns with effective leadership. Your combination of social confidence, organizational skills, and emotional stability creates a foundation for directing teams and handling the complexities of management roles."
+      "overcontrolled": {
+        "pattern": "low extraversion, high conscientiousness, high neuroticism",
+        "description": "**Overcontrolled Profile**: Your pattern combines introversion, strong conscientiousness, and emotional sensitivity. This may lead to being highly self-disciplined but also prone to worry, especially in social situations. People with this profile often excel at careful, detailed work but may benefit from developing additional coping strategies for stress and gradually expanding their comfort zone in social settings."
+      },
+      "undercontrolled": {
+        "pattern": "high extraversion, low conscientiousness, high neuroticism",
+        "description": "**Undercontrolled Profile**: Your combination of high sociability, emotional reactivity, and lower self-discipline suggests you may be spontaneous and expressive but sometimes struggle with follow-through or emotional regulation. People with this profile often have vibrant social lives and creative potential but may benefit from developing organizational systems and emotional management techniques."
       },
       "creative": {
         "pattern": "high openness, low conscientiousness",
-        "description": "Your personality profile resembles those in creative professions. Your intellectual curiosity and flexible approach to structure allow you to explore unconventional ideas and make novel connections between concepts."
+        "description": "**Creative Profile**: Your combination of high openness and lower conscientiousness is often associated with creative thinking and artistic potential. You're likely comfortable with ambiguity, imaginative in your thinking, and prefer flexibility over rigid structure. This profile is common among artists, writers, and innovators who value originality over convention."
       },
-      "analyst": {
+      "analytical": {
         "pattern": "high openness, high conscientiousness, low extraversion",
-        "description": "Your personality profile matches analytical professions. Your combination of intellectual curiosity, organizational ability, and thoughtful reflection enables you to deeply examine complex problems and develop systematic solutions."
+        "description": "**Analytical Profile**: Your pattern combines intellectual curiosity with methodical work habits and introversion. This combination often supports deep, focused thought and careful analysis. People with this profile frequently excel in research, philosophy, programming, and other fields requiring sustained intellectual effort and attention to detail."
       },
-      "caregiver": {
-        "pattern": "high agreeableness, high conscientiousness",
-        "description": "Your personality profile aligns with caring professions. Your combination of compassion and reliability creates a foundation for supporting others consistently and building trust in relationships."
+      "compassionate": {
+        "pattern": "high agreeableness, high openness",
+        "description": "**Compassionate Profile**: Your combination of high agreeableness and openness suggests you're both empathetic and intellectually receptive. This often translates to a nuanced understanding of others' perspectives and a willingness to consider diverse viewpoints. This profile is valuable in counseling, teaching, mediation, and other roles requiring both emotional intelligence and intellectual flexibility."
       }
     }
   },
   "phq_9": {
     "severity": {
       "0-4": {
-        "level": "Minimal",
-        "description": "Your responses suggest minimal depressive symptoms. It's normal to occasionally experience some of these feelings as part of life's natural ups and downs.",
-        "recommendations": "Continue your regular self-care practices, including physical activity, social connection, and adequate sleep. Monitor your mood and reach out if symptoms increase."
+        "level": "minimal",
+        "description": "Your responses suggest minimal symptoms of depression. Most people in this range are experiencing the normal ups and downs of life, but are generally coping well.",
+        "recommendations": "Continue maintaining your overall mental wellbeing through regular exercise, healthy sleep patterns, social connection, and stress management. If you notice your symptoms increasing, consider implementing additional self-care strategies."
       },
       "5-9": {
-        "level": "Mild",
-        "description": "Your responses suggest mild depressive symptoms. While these symptoms don't necessarily indicate a depressive disorder, they may be affecting your quality of life to some degree.",
-        "recommendations": "Consider enhancing self-care strategies, such as regular exercise, maintaining social connections, establishing consistent sleep patterns, and potentially learning basic mindfulness skills. If symptoms persist for more than two weeks or worsen, consider consulting a healthcare provider."
+        "level": "mild",
+        "description": "Your responses suggest mild symptoms of depression. At this level, symptoms may be noticeable but are typically not significantly interfering with daily functioning.",
+        "recommendations": "Consider enhancing your self-care routine with regular physical activity, mindfulness practices, and social support. If symptoms persist for more than two weeks or begin to impact your daily life, consulting with a healthcare provider might be beneficial."
       },
       "10-14": {
-        "level": "Moderate",
-        "description": "Your responses suggest moderate depressive symptoms. These symptoms may be impacting your daily functioning, relationships, or work performance.",
-        "recommendations": "Consider consulting with a healthcare provider to discuss these symptoms and potential treatment options. Cognitive-behavioral therapy (CBT) and other evidence-based approaches can be effective for moderate depression. Meanwhile, prioritize self-care, maintain social connections, and establish structure in your daily routine."
+        "level": "moderate",
+        "description": "Your responses suggest moderate symptoms of depression. At this level, symptoms are more persistent and may be affecting your energy, mood, appetite, sleep, and daily activities.",
+        "recommendations": "It would be advisable to consult with a healthcare provider who can help evaluate your symptoms more thoroughly. Evidence-based approaches like cognitive-behavioral therapy (CBT) or other therapeutic interventions might be helpful at this level."
       },
       "15-19": {
-        "level": "Moderately Severe",
-        "description": "Your responses suggest moderately severe depressive symptoms. These symptoms are likely having a significant impact on your daily life and well-being.",
-        "recommendations": "We recommend consulting with a healthcare provider soon to discuss treatment options, which might include psychotherapy, medication, or a combination approach. Regular physical activity, social support, and stress management techniques can complement professional treatment."
+        "level": "moderately severe",
+        "description": "Your responses suggest moderately severe symptoms of depression. These symptoms are likely impacting multiple areas of your life, including work, relationships, and self-care.",
+        "recommendations": "It's important to consult with a healthcare provider soon to discuss your symptoms and treatment options. Professional support, which might include therapy, medication, or a combination of approaches, can be very effective for managing symptoms at this level."
       },
       "20-27": {
-        "level": "Severe",
-        "description": "Your responses suggest severe depressive symptoms. This level of symptoms typically has substantial impacts on daily functioning and quality of life.",
-        "recommendations": "We strongly recommend consulting with a healthcare provider as soon as possible. Effective treatments exist for depression, including psychotherapy, medication, or combination approaches. If you're experiencing thoughts of harming yourself, please contact a crisis service immediately, such as the National Suicide Prevention Lifeline at 988."
+        "level": "severe",
+        "description": "Your responses suggest severe symptoms of depression. At this level, symptoms significantly interfere with daily functioning and wellbeing.",
+        "recommendations": "It's strongly recommended that you seek professional help promptly. Please contact a healthcare provider, mental health professional, or visit an emergency department if you're experiencing thoughts of harming yourself. Remember that severe depression is treatable, and many people find substantial relief with appropriate care."
       }
     }
   },
   "gad_7": {
     "severity": {
       "0-4": {
-        "level": "Minimal",
-        "description": "Your responses suggest minimal anxiety symptoms. Some worry and tension are normal parts of life, especially during challenging times.",
-        "recommendations": "Continue practicing healthy coping strategies, such as regular physical activity, adequate sleep, and connecting with supportive people in your life."
+        "level": "minimal",
+        "description": "Your responses suggest minimal anxiety symptoms. Most people in this range experience normal levels of concern or nervousness in response to stressful situations.",
+        "recommendations": "Continue practicing general stress management techniques like regular exercise, adequate sleep, and mindfulness. Monitor your anxiety levels if you experience significant life changes or stressors."
       },
       "5-9": {
-        "level": "Mild",
-        "description": "Your responses suggest mild anxiety symptoms. While these symptoms don't necessarily indicate an anxiety disorder, they may be affecting your comfort or quality of life to some degree.",
-        "recommendations": "Consider incorporating specific stress management techniques into your routine, such as deep breathing exercises, progressive muscle relaxation, or mindfulness meditation. Regular physical activity and consistent sleep patterns can also help manage anxiety. If symptoms persist for more than two weeks or worsen, consider consulting a healthcare provider."
+        "level": "mild",
+        "description": "Your responses suggest mild anxiety symptoms. At this level, you might notice some worry, tension, or nervousness that's more persistent than usual but generally manageable.",
+        "recommendations": "Consider incorporating specific anxiety management techniques like deep breathing exercises, progressive muscle relaxation, or meditation into your routine. If symptoms persist for more than two weeks or begin to affect your daily functioning, consulting with a healthcare provider could be helpful."
       },
       "10-14": {
-        "level": "Moderate",
-        "description": "Your responses suggest moderate anxiety symptoms. These symptoms may be impacting your daily functioning, relationships, or work performance.",
-        "recommendations": "Consider consulting with a healthcare provider to discuss these symptoms and potential treatment options. Cognitive-behavioral therapy (CBT) is particularly effective for anxiety. Meanwhile, regular practice of relaxation techniques, physical activity, and maintaining social connections can help manage symptoms."
+        "level": "moderate",
+        "description": "Your responses suggest moderate anxiety symptoms. At this level, worry and physical symptoms of anxiety may be more persistent and could be affecting your concentration, sleep, and overall wellbeing.",
+        "recommendations": "It would be beneficial to consult with a healthcare provider who can help evaluate your symptoms more thoroughly. Evidence-based approaches like cognitive-behavioral therapy (CBT) and lifestyle modifications can be very effective for moderate anxiety."
       },
       "15-21": {
-        "level": "Severe",
-        "description": "Your responses suggest severe anxiety symptoms. This level of anxiety typically has substantial impacts on daily functioning and quality of life.",
-        "recommendations": "We strongly recommend consulting with a healthcare provider to discuss treatment options, which might include psychotherapy, medication, or a combination approach. Cognitive-behavioral therapy (CBT) is particularly effective for anxiety disorders. In the meantime, relaxation techniques, reducing caffeine and alcohol, and maintaining routines can help manage symptoms."
+        "level": "severe",
+        "description": "Your responses suggest severe anxiety symptoms. At this level, anxiety is likely interfering significantly with your daily activities, relationships, work or school performance, and overall quality of life.",
+        "recommendations": "It's strongly recommended that you consult with a healthcare provider promptly to discuss treatment options. Effective treatments for severe anxiety may include therapy, medication, or a combination approach. Remember that severe anxiety is treatable, and many people experience significant improvement with appropriate care."
       }
     }
   },
@@ -105,322 +109,219 @@
     "types": {
       "ISTJ": {
         "name": "The Inspector",
-        "description": "Quiet, serious, and thorough with great attention to detail. Practical, matter-of-fact, and responsible, you make up your mind about things carefully and systematically, then proceed steadily regardless of distractions.",
-        "strengths": "Reliable, practical, factual, organized, honest, and direct",
-        "growth_areas": "May miss broader context, can be rigid, and may struggle with unexpected change",
-        "career_matches": "Accounting, administration, engineering, law enforcement, technical fields"
+        "description": "You tend to be practical, responsible, and detail-oriented. You value facts, reliability, and careful planning. You approach life in a systematic way, preferring established methods and clear rules. Your logical thinking and dedication make you excel at implementing detailed plans and maintaining systems. You may sometimes need to develop more comfort with change and abstract possibilities."
       },
       "ISFJ": {
         "name": "The Protector",
-        "description": "Quiet, friendly, and conscientious with strong commitment to meeting obligations. You're thorough, painstaking, and accurate, with a remarkable memory for details and people who are important to you.",
-        "strengths": "Reliable, patient, practical, supportive, detailed, and service-oriented",
-        "growth_areas": "May struggle to say no, can overlook long-term needs, and might resist innovation",
-        "career_matches": "Healthcare, education, customer service, counseling, administration"
+        "description": "You tend to be supportive, detail-oriented, and conscientious. You value harmony, stability, and helping others in practical ways. Your excellent memory for details about people and your reliability make you a dependable presence in others' lives. You may sometimes need to prioritize your own needs and become more comfortable with change."
       },
       "INFJ": {
         "name": "The Counselor",
-        "description": "Insightful and creative with deep convictions and a desire to contribute to the greater good. You seek meaning and connection in ideas, relationships, and material possessions.",
-        "strengths": "Insightful, creative, principled, passionate, altruistic, and complex",
-        "growth_areas": "May be perfectionistic, can be too private, and might burn out from helping others",
-        "career_matches": "Counseling, psychology, writing, education, art therapy, human resources"
+        "description": "You tend to be insightful, principled, and visionary. You value meaningful connections, integrity, and making a positive difference. Your ability to understand complex patterns and people's underlying motivations allows you to provide unique perspectives and guidance. You may sometimes need to develop more comfort with conflict and practical details."
       },
       "INTJ": {
         "name": "The Mastermind",
-        "description": "Independent-minded with original and innovative perspective. You drive yourself to achieve your goals with a skeptical, critical, and logical approach to improving systems.",
-        "strengths": "Strategic, independent, analytical, conceptual, knowledgeable, and determined",
-        "growth_areas": "May appear arrogant, can be overly critical, and might neglect emotions",
-        "career_matches": "Scientific research, engineering, technology, medicine, finance, academia"
+        "description": "You tend to be analytical, strategic, and independent. You value competence, knowledge, and efficiency. Your ability to see patterns and create long-range plans makes you a natural at developing innovative systems and strategies. You may sometimes need to develop more sensitivity to others' emotional needs and flexibility with established procedures."
       },
       "ISTP": {
         "name": "The Craftsman",
-        "description": "Observant and analytical problem-solver with a talent for understanding how mechanical things work. You value efficiency and are adaptable in your approach to challenges.",
-        "strengths": "Practical, logical, adaptable, independent, hands-on, and calm under pressure",
-        "growth_areas": "May avoid commitment, can seem detached, and might take unnecessary risks",
-        "career_matches": "Engineering, mechanics, forensics, technical trades, emergency services"
+        "description": "You tend to be adaptable, logical, and hands-on. You value efficiency, independence, and practical problem-solving. Your combination of logical analysis and real-world observation makes you excellent at understanding how things work. You may sometimes need to develop more comfort with advance planning and considering others' emotional responses."
       },
       "ISFP": {
         "name": "The Composer",
-        "description": "Gentle, caring, and artistic with sensitivity to sensory details and aesthetics. You prefer to live in the present moment and value personal freedom to explore your own path.",
-        "strengths": "Artistic, sensitive, loyal, adaptable, practical, and present-focused",
-        "growth_areas": "May avoid conflict, can struggle with criticism, and might be overly private",
-        "career_matches": "Art, design, healthcare, animal care, music, counseling, personal services"
+        "description": "You tend to be gentle, adaptable, and aesthetically aware. You value authenticity, harmony, and personal freedom. Your strong sense of aesthetics and in-the-moment awareness helps you create or appreciate beauty and respond compassionately to others. You may sometimes need to develop more comfort with advance planning and theoretical discussions."
       },
       "INFP": {
         "name": "The Healer",
-        "description": "Idealistic and loyal to your values with a strong desire for authenticity. You're curious about possibilities, especially for people, and seek to understand others deeply.",
-        "strengths": "Empathetic, creative, idealistic, adaptable, loyal, and dedicated to values",
-        "growth_areas": "May be overly idealistic, can take criticism personally, and might avoid practical matters",
-        "career_matches": "Counseling, writing, teaching, art, psychology, human services"
+        "description": "You tend to be idealistic, empathetic, and authentic. You value inner harmony, personal growth, and meaningful connections. Your rich inner world and strong values drive you to seek purpose and help others develop their potential. You may sometimes need to develop more comfort with criticism and attention to practical details."
       },
       "INTP": {
         "name": "The Architect",
-        "description": "Analytical and theoretical problem-solver with a talent for abstract thinking. You seek logical explanations for everything that interests you and value knowledge and competence.",
-        "strengths": "Analytical, objective, theoretical, original, adaptable, and independent",
-        "growth_areas": "May neglect social niceties, can be overly critical, and might leave projects unfinished",
-        "career_matches": "Computer science, research, academia, engineering, architecture, analysis"
+        "description": "You tend to be analytical, curious, and objective. You value precision, logical consistency, and intellectual exploration. Your ability to analyze complex problems and develop conceptual models helps you design innovative solutions and systems. You may sometimes need to develop more comfort with emotional expression and practical implementation."
       },
       "ESTP": {
         "name": "The Dynamo",
-        "description": "Energetic and practical problem-solver who enjoys living in the moment. You're adaptable, observant, and drawn to action with an appreciation for material comforts and mechanical things.",
-        "strengths": "Energetic, practical, persuasive, adaptable, observant, and straightforward",
-        "growth_areas": "May take unnecessary risks, can be impatient with theory, and might neglect long-term consequences",
-        "career_matches": "Sales, entrepreneurship, emergency services, sports, entertainment, trade work"
+        "description": "You tend to be energetic, pragmatic, and adaptable. You value action, impact, and real-world results. Your ability to quickly assess situations and respond resourcefully makes you effective in crisis management and negotiations. You may sometimes need to develop more comfort with advance planning and considering long-term consequences."
       },
       "ESFP": {
         "name": "The Performer",
-        "description": "Outgoing and spontaneous with a love of life, people, and material comforts. You're flexible and adaptable, learning best by trying new skills with other people.",
-        "strengths": "Enthusiastic, friendly, practical, adaptable, persuasive, and observant",
-        "growth_areas": "May avoid conflict, can be easily distracted, and might focus too much on immediate enjoyment",
-        "career_matches": "Entertainment, sales, teaching, healthcare, hospitality, personal care"
+        "description": "You tend to be outgoing, observant, and supportive. You value connection, enjoyment, and practical help. Your enthusiasm and ability to engage with people in the present moment helps create positive experiences and bring people together. You may sometimes need to develop more comfort with theoretical discussions and long-term planning."
       },
       "ENFP": {
         "name": "The Champion",
-        "description": "Enthusiastic and creative with a strong people-orientation and a talent for perceiving connections. You value helping others find their potential and are highly adaptable.",
-        "strengths": "Enthusiastic, creative, perceptive, warm, communicative, and inspirational",
-        "growth_areas": "May be scattered, can overextend yourself, and might avoid difficult details",
-        "career_matches": "Counseling, teaching, marketing, arts, entrepreneurship, human resources"
+        "description": "You tend to be enthusiastic, creative, and people-oriented. You value innovation, authenticity, and possibility. Your ability to connect ideas and inspire others helps you encourage growth and positive change. You may sometimes need to develop more comfort with routine follow-through and attention to concrete details."
       },
       "ENTP": {
         "name": "The Visionary",
-        "description": "Quick, ingenious, and outspoken with a passion for novel ideas and strategic analysis. You enjoy challenging others and yourself intellectually and finding clever solutions to problems.",
-        "strengths": "Innovative, analytical, adaptable, enthusiastic, theoretical, and verbally quick",
-        "growth_areas": "May debate excessively, can neglect routine details, and might leave projects unfinished",
-        "career_matches": "Entrepreneurship, law, consulting, engineering, creative fields, science"
+        "description": "You tend to be innovative, adaptable, and intellectually playful. You value ideas, competence, and creative problem-solving. Your ability to see possibilities and challenge assumptions helps you develop innovative solutions and strategies. You may sometimes need to develop more follow-through and sensitivity to others' emotional needs."
       },
       "ESTJ": {
         "name": "The Supervisor",
-        "description": "Practical, matter-of-fact organizer with a clear set of logical standards. You value tradition, security, and clear structures, implementing your plans systematically and efficiently.",
-        "strengths": "Organized, logical, decisive, direct, structured, and efficient",
-        "growth_areas": "May be too rule-bound, can overlook emotions, and might make decisions too quickly",
-        "career_matches": "Management, administration, law, finance, project management, military"
+        "description": "You tend to be practical, direct, and organized. You value efficiency, clear procedures, and getting results. Your logical approach to planning and implementation helps you create and maintain effective systems. You may sometimes need to develop more flexibility and attention to others' feelings and needs for autonomy."
       },
       "ESFJ": {
         "name": "The Provider",
-        "description": "Warm-hearted, conscientious, and cooperative with a focus on harmony in your environment. You notice others' needs and are motivated to help, valuing traditions and institutions.",
-        "strengths": "Cooperative, loyal, traditional, practical, empathetic, and organized",
-        "growth_areas": "May seek too much external validation, can neglect own needs, and might be sensitive to criticism",
-        "career_matches": "Healthcare, education, counseling, customer service, human resources"
+        "description": "You tend to be supportive, organized, and conscientious. You value harmony, structure, and meeting others' needs. Your attention to social expectations and ability to organize resources helps you create supportive environments for others. You may sometimes need to develop more comfort with change and trusting your own judgment."
       },
       "ENFJ": {
         "name": "The Teacher",
-        "description": "Charismatic, empathetic leader with a talent for bringing out the best in others. You're responsive to others' needs and values authenticity, growth, and cooperation.",
-        "strengths": "Empathetic, charismatic, organized, loyal, idealistic, and inspiring",
-        "growth_areas": "May avoid necessary conflict, can be approval-seeking, and might neglect own needs",
-        "career_matches": "Teaching, counseling, human resources, social work, coaching, politics"
+        "description": "You tend to be empathetic, organized, and persuasive. You value connection, growth, and positive impact. Your ability to understand others' potential and orchestrate resources helps you facilitate personal and organizational development. You may sometimes need to develop more comfort with conflict and attention to logical analysis."
       },
       "ENTJ": {
         "name": "The Commander",
-        "description": "Strategic, logical leader with a drive for improvement and efficiency. You're quick to see inefficiency and conceptualize new solutions, organizing people and resources toward goals.",
-        "strengths": "Strategic, logical, decisive, efficient, direct, and organized",
-        "growth_areas": "May be too dominant, can be impatient with others, and might neglect emotional considerations",
-        "career_matches": "Executive leadership, entrepreneurship, law, consulting, engineering, politics"
+        "description": "You tend to be strategic, assertive, and efficient. You value competence, structure, and achievement. Your ability to see possibilities and organize resources helps you develop and implement effective plans. You may sometimes need to develop more sensitivity to others' feelings and comfort with stepping back from leadership."
       }
     }
   },
   "riasec": {
     "types": {
-      "realistic": {
-        "high": "You show a strong preference for practical, hands-on work involving tools, machines, or physical skills. You're likely methodical, straightforward, and appreciate tangible results from your efforts.",
-        "medium": "You have a moderate interest in practical, hands-on activities, though you may balance this with other preferences.",
-        "low": "You tend to prefer work that doesn't involve extensive manual labor or mechanical tasks."
-      },
-      "investigative": {
-        "high": "You have a strong analytical orientation and enjoy solving complex problems through observation, research, and logical analysis. You likely value precision, independence, and intellectual challenges.",
-        "medium": "You have some interest in analytical or scientific activities, though you may balance this with other preferences.",
-        "low": "You may prefer more straightforward tasks over complex analytical problems requiring extensive research."
-      },
-      "artistic": {
-        "high": "You exhibit a strong creative orientation and value self-expression, aesthetics, and originality. You likely appreciate unstructured environments that allow for innovation and unique approaches.",
-        "medium": "You have some interest in creative and expressive activities, though you may balance this with other preferences.",
-        "low": "You tend to prefer more conventional or structured approaches over highly creative or artistic endeavors."
-      },
-      "social": {
-        "high": "You demonstrate a strong interest in working with and helping others. You likely value interpersonal relationships, teamwork, and making a difference in people's lives through service, teaching, or support.",
-        "medium": "You have some interest in helping others and working collaboratively, though you may balance this with other preferences.",
-        "low": "You may prefer work that doesn't require extensive interpersonal interaction or emotional support of others."
-      },
-      "enterprising": {
-        "high": "You show a strong orientation toward leadership, persuasion, and achieving economic or organizational goals. You likely enjoy taking charge, influencing others, and operating in competitive environments.",
-        "medium": "You have some interest in leadership and persuasive roles, though you may balance this with other preferences.",
-        "low": "You may prefer roles that don't involve extensive persuasion, competition, or management responsibilities."
-      },
-      "conventional": {
-        "high": "You demonstrate a strong preference for organized, systematic activities and clearly defined tasks. You likely value precision, attention to detail, and working within established systems and procedures.",
-        "medium": "You have some interest in organized, detail-oriented work, though you may balance this with other preferences.",
-        "low": "You may prefer less structured environments with fewer rules and procedures to follow."
-      }
+      "realistic": "You show a preference for activities involving physical activity, hands-on work, and concrete problems. People with strong Realistic interests often enjoy working with tools, machines, or natural elements like plants and animals. They tend to be practical, straightforward, and may prefer action over extensive discussion. Careers that often appeal to Realistic types include engineering, construction, agriculture, athletics, and technical fields.",
+      "investigative": "You show a preference for analytical, intellectual, and research-oriented activities that involve investigation and problem-solving. People with strong Investigative interests often enjoy gathering and analyzing information, working with abstract ideas, and exploring complex questions. They tend to be curious, independent, and precise. Careers that often appeal to Investigative types include scientific research, medicine, computer programming, academia, and technical analysis.",
+      "artistic": "You show a preference for creative, expressive, and unstructured activities. People with strong Artistic interests often enjoy self-expression through various media like writing, music, visual arts, or performance. They tend to be imaginative, intuitive, and value aesthetic qualities. Careers that often appeal to Artistic types include design, writing, performing arts, photography, and creative direction.",
+      "social": "You show a preference for activities involving helping, teaching, or providing service to others. People with strong Social interests often enjoy working with people to inform, train, develop, or care for them. They tend to be empathetic, cooperative, and supportive. Careers that often appeal to Social types include teaching, counseling, healthcare, human resources, and social services.",
+      "enterprising": "You show a preference for leadership, persuasion, and managing activities. People with strong Enterprising interests often enjoy influencing others, taking charge, and pursuing organizational goals. They tend to be energetic, ambitious, and confident. Careers that often appeal to Enterprising types include management, sales, entrepreneurship, law, and politics.",
+      "conventional": "You show a preference for organized, systematic, and well-defined activities. People with strong Conventional interests often enjoy working with data, maintaining records, and following clear procedures. They tend to be detail-oriented, orderly, and efficient. Careers that often appeal to Conventional types include accounting, administration, data analysis, quality control, and logistics."
     },
-    "combinations": {
-      "RI": "Your combination of Realistic and Investigative interests suggests careers that combine hands-on work with analytical problem-solving, such as engineering, computer hardware, medical technology, or certain trades requiring technical expertise.",
-      "RA": "Your combination of Realistic and Artistic interests suggests careers that blend practical skills with creative expression, such as craftsmanship, technical design, construction design, or architectural implementation.",
-      "RS": "Your combination of Realistic and Social interests suggests careers that use practical skills to directly help others, such as physical therapy, occupational therapy, protective services, or athletic training.",
-      "RE": "Your combination of Realistic and Enterprising interests suggests careers that combine practical abilities with leadership, such as construction management, agricultural management, or technical supervision.",
-      "RC": "Your combination of Realistic and Conventional interests suggests careers involving systematic, detail-oriented physical work, such as quality control, inspection, production planning, or technical support.",
-      "IA": "Your combination of Investigative and Artistic interests suggests careers that blend analysis with creativity, such as research science, architecture, user experience design, or medical illustration.",
-      "IS": "Your combination of Investigative and Social interests suggests careers that apply analytical thinking to human problems, such as psychology, medicine, educational research, or therapy development.",
-      "IE": "Your combination of Investigative and Enterprising interests suggests careers that leverage analysis for business or organizational goals, such as management consulting, medical administration, or technical entrepreneurship.",
-      "IC": "Your combination of Investigative and Conventional interests suggests careers involving systematic research and data management, such as data science, actuarial science, quality analysis, or financial analysis.",
-      "AS": "Your combination of Artistic and Social interests suggests careers that use creative approaches to help others, such as art therapy, counseling, teaching arts, or recreational therapy.",
-      "AE": "Your combination of Artistic and Enterprising interests suggests careers combining creativity with persuasion, such as marketing, media production management, public relations, or creative direction.",
-      "AC": "Your combination of Artistic and Conventional interests suggests careers involving creative work within organized systems, such as technical writing, digital media management, or museum curation.",
-      "SE": "Your combination of Social and Enterprising interests suggests careers involving leadership in human services, such as healthcare administration, educational leadership, nonprofit management, or training and development.",
-      "SC": "Your combination of Social and Conventional interests suggests careers combining helping others within organized systems, such as healthcare records management, educational administration, or human resources.",
-      "EC": "Your combination of Enterprising and Conventional interests suggests careers in business operations and management, such as accounting management, administrative leadership, or operations management."
+    "patterns": {
+      "RSE": "Your top interests combine practical skills (Realistic), helping others (Social), and leadership (Enterprising). This suggests you might enjoy career paths that blend hands-on work with team leadership and service, such as construction management, physical therapy, outdoor education leadership, or technical training.",
+      "RIE": "Your top interests combine practical skills (Realistic), analytical thinking (Investigative), and leadership (Enterprising). This suggests you might enjoy career paths in engineering management, technical entrepreneurship, systems development, or scientific equipment sales.",
+      "RSC": "Your top interests combine practical skills (Realistic), helping others (Social), and organization (Conventional). This suggests you might enjoy structured service roles like medical technology, dental hygiene, occupational safety, or vocational education.",
+      "RIC": "Your top interests combine practical skills (Realistic), analytical thinking (Investigative), and organization (Conventional). This suggests you might enjoy technical fields with systematic approaches like surveying, quality control, laboratory technology, or drafting.",
+      "RIA": "Your top interests combine practical skills (Realistic), analytical thinking (Investigative), and creativity (Artistic). This suggests you might enjoy fields that blend technical knowledge with design such as architecture, product design, or medical illustration.",
+      "ISA": "Your top interests combine analytical thinking (Investigative), helping others (Social), and creativity (Artistic). This suggests you might enjoy fields like psychology, art therapy, health education, or research in human development.",
+      "ISE": "Your top interests combine analytical thinking (Investigative), helping others (Social), and leadership (Enterprising). This suggests you might enjoy roles in healthcare administration, educational leadership, or organizational development.",
+      "ISC": "Your top interests combine analytical thinking (Investigative), helping others (Social), and organization (Conventional). This suggests you might enjoy structured helping professions like nursing, dietetics, or educational assessment.",
+      "IEC": "Your top interests combine analytical thinking (Investigative), leadership (Enterprising), and organization (Conventional). This suggests you might enjoy data-driven business roles like financial analysis, actuarial science, or information systems management.",
+      "IAE": "Your top interests combine analytical thinking (Investigative), creativity (Artistic), and leadership (Enterprising). This suggests you might enjoy innovative leadership roles like scientific research direction, product development, or creative technology entrepreneurship.",
+      "ASE": "Your top interests combine creativity (Artistic), helping others (Social), and leadership (Enterprising). This suggests you might enjoy creative leadership in human services like art direction for nonprofits, music therapy program management, or creative educational leadership.",
+      "ASI": "Your top interests combine creativity (Artistic), helping others (Social), and analytical thinking (Investigative). This suggests you might enjoy roles that blend creative approaches with human understanding like counseling psychology, user experience research, or educational program development.",
+      "AES": "Your top interests combine creativity (Artistic), leadership (Enterprising), and helping others (Social). This suggests you might enjoy creative leadership roles with a human focus like creative direction, arts administration, or public relations for social causes.",
+      "AEC": "Your top interests combine creativity (Artistic), leadership (Enterprising), and organization (Conventional). This suggests you might enjoy structured creative management like publishing, event planning, or media production management.",
+      "AIR": "Your top interests combine creativity (Artistic), analytical thinking (Investigative), and practical skills (Realistic). This suggests you might enjoy technical creative fields like sound engineering, digital animation, or experimental materials development.",
+      "SCE": "Your top interests combine helping others (Social), organization (Conventional), and leadership (Enterprising). This suggests you might enjoy administrative roles in human services like healthcare administration, educational coordination, or human resources management.",
+      "SCA": "Your top interests combine helping others (Social), organization (Conventional), and creativity (Artistic). This suggests you might enjoy structured creative service roles like recreational therapy, educational resource development, or community arts programming.",
+      "SIR": "Your top interests combine helping others (Social), analytical thinking (Investigative), and practical skills (Realistic). This suggests you might enjoy technical helping professions like physical therapy, occupational safety education, or ergonomics consulting.",
+      "SEC": "Your top interests combine helping others (Social), leadership (Enterprising), and organization (Conventional). This suggests you might enjoy administrative leadership in service fields like nonprofit management, educational administration, or social services coordination.",
+      "SEA": "Your top interests combine helping others (Social), leadership (Enterprising), and creativity (Artistic). This suggests you might enjoy creative leadership in service settings like educational program development, community engagement direction, or nonprofit creative initiatives.",
+      "ECS": "Your top interests combine leadership (Enterprising), organization (Conventional), and helping others (Social). This suggests you might enjoy administrative leadership roles like human resources management, healthcare administration, or educational leadership.",
+      "ECA": "Your top interests combine leadership (Enterprising), organization (Conventional), and creativity (Artistic). This suggests you might enjoy creative business management roles like marketing management, public relations, or event planning.",
+      "ESA": "Your top interests combine leadership (Enterprising), helping others (Social), and creativity (Artistic). This suggests you might enjoy creative leadership in service-oriented settings like nonprofit direction, educational program development, or community arts administration.",
+      "ESC": "Your top interests combine leadership (Enterprising), helping others (Social), and organization (Conventional). This suggests you might enjoy structured leadership in human services like healthcare management, educational administration, or social services program direction.",
+      "EIC": "Your top interests combine leadership (Enterprising), analytical thinking (Investigative), and organization (Conventional). This suggests you might enjoy analytical business roles like business analysis, financial management, or technical product management.",
+      "CIS": "Your top interests combine organization (Conventional), analytical thinking (Investigative), and helping others (Social). This suggests you might enjoy structured analytical roles in human services like health information management, educational assessment, or program evaluation.",
+      "CIE": "Your top interests combine organization (Conventional), analytical thinking (Investigative), and leadership (Enterprising). This suggests you might enjoy structured analytical business roles like accounting, auditing, or compliance management.",
+      "CSE": "Your top interests combine organization (Conventional), helping others (Social), and leadership (Enterprising). This suggests you might enjoy administrative roles in human services like office management in healthcare, educational administration, or social services coordination.",
+      "CSA": "Your top interests combine organization (Conventional), helping others (Social), and creativity (Artistic). This suggests you might enjoy structured creative support roles like medical records management, educational resource organization, or administrative support for creative services.",
+      "CER": "Your top interests combine organization (Conventional), leadership (Enterprising), and practical skills (Realistic). This suggests you might enjoy structured management of practical operations like production management, facilities administration, or logistics coordination."
     }
   },
   "pss": {
     "severity": {
       "0-13": {
-        "level": "Low Stress",
-        "description": "Your responses indicate a low level of perceived stress. This suggests you generally feel able to cope with life's challenges and don't frequently feel overwhelmed or out of control.",
-        "recommendations": "Continue practicing your current stress management strategies. Consider sharing your effective coping techniques with others who might benefit from them. Maintain awareness of stressors as life circumstances change."
+        "level": "low",
+        "description": "Your results suggest a relatively low level of perceived stress. You appear to generally feel in control of your life situations and cope effectively with challenges as they arise.",
+        "recommendations": "Continue practicing your existing coping strategies. Consider strengthening your resilience through regular exercise, maintaining social connections, and engaging in enjoyable activities. This preventive approach can help maintain your current low stress levels even when facing new challenges."
       },
       "14-26": {
-        "level": "Moderate Stress",
-        "description": "Your responses indicate a moderate level of perceived stress. You may sometimes feel overwhelmed by life demands or experience difficulty coping with specific stressors.",
-        "recommendations": "Consider implementing additional stress management strategies such as regular exercise, mindfulness practices, time management techniques, and setting healthy boundaries. Ensure you're getting adequate sleep and nutrition. If stress persists or increases, consider speaking with a mental health professional."
+        "level": "moderate",
+        "description": "Your results suggest a moderate level of perceived stress. You may occasionally feel overwhelmed by certain life situations, while handling others effectively.",
+        "recommendations": "Focus on enhancing your stress management toolkit with techniques like deep breathing, progressive muscle relaxation, or mindfulness meditation. Try to identify specific stressors in your life and develop targeted strategies for those situations. Maintaining healthy sleep patterns, regular physical activity, and social connections can also help buffer against stress."
       },
       "27-40": {
-        "level": "High Stress",
-        "description": "Your responses indicate a high level of perceived stress. You likely frequently feel overwhelmed, out of control, or unable to cope with life's demands. This level of stress can impact physical and mental health if sustained over time.",
-        "recommendations": "We strongly recommend prioritizing stress reduction. Consider consulting with a mental health professional who can provide personalized strategies. Immediate steps might include identifying major stressors, practicing relaxation techniques, seeking social support, adjusting expectations, and ensuring basic needs like sleep and nutrition are met. Remember that seeking help is a sign of strength, not weakness."
+        "level": "high",
+        "description": "Your results suggest a high level of perceived stress. You may frequently feel overwhelmed, that demands exceed your coping resources, or that situations are unpredictable or uncontrollable.",
+        "recommendations": "Consider prioritizing stress reduction as a significant health goal. Regular stress management practices like mindfulness meditation, yoga, or progressive relaxation may be beneficial. Examine demands that could be reduced, delegated, or eliminated. If stress is significantly affecting your quality of life or health, consulting with a healthcare provider or mental health professional could provide additional support and strategies."
       }
     }
   },
   "burnout": {
-    "emotional_exhaustion": {
-      "0-16": {
-        "level": "Low",
-        "description": "Your responses suggest you're experiencing minimal emotional exhaustion. You likely feel energetic most days and find your work emotionally sustainable.",
-        "recommendations": "Continue your current self-care practices and work-life balance strategies. Regularly check in with yourself to maintain awareness of your emotional state as work demands change."
+    "severity": {
+      "exhaustion": {
+        "low": "You're experiencing low levels of emotional exhaustion, suggesting you generally have sufficient energy for your work and activities. You likely feel able to engage emotionally with tasks and people without feeling drained.",
+        "moderate": "You're experiencing moderate levels of emotional exhaustion. You may occasionally feel drained by your work or responsibilities and might sometimes find it difficult to engage emotionally with tasks or people.",
+        "high": "You're experiencing high levels of emotional exhaustion. You likely often feel emotionally drained, fatigued, or depleted by your work or responsibilities. This consistent emotional depletion can make it difficult to engage with tasks or people with your full energy."
       },
-      "17-26": {
-        "level": "Moderate",
-        "description": "Your responses suggest moderate emotional exhaustion. You may sometimes feel drained by work demands or find yourself emotionally depleted at the end of workdays.",
-        "recommendations": "Consider implementing additional emotional renewal strategies such as clearer work/home boundaries, regular breaks during workdays, mindfulness practices, or creative outlets. Review your current responsibilities and see if adjustments or delegations are possible."
+      "cynicism": {
+        "low": "You show low levels of cynicism or depersonalization, suggesting you maintain a positive, engaged attitude toward your work and the people you interact with professionally.",
+        "moderate": "You show moderate levels of cynicism or depersonalization. You may sometimes feel detached from your work or adopt a more impersonal approach to the people you interact with professionally.",
+        "high": "You show high levels of cynicism or depersonalization. You may frequently feel detached from your work, question its value, or adopt an impersonal or distant approach to the people you interact with professionally."
       },
-      "27-45": {
-        "level": "High",
-        "description": "Your responses suggest significant emotional exhaustion. You likely frequently feel emotionally drained, fatigued, and depleted by your work, which can impact your effectiveness and wellbeing.",
-        "recommendations": "This is an important warning sign that requires attention. Consider speaking with a mental health professional. Immediate steps might include temporary workload adjustments, increasing social support, practicing emotion regulation strategies, and ensuring adequate rest and recovery time."
+      "efficacy": {
+        "low": "You're experiencing low professional efficacy or accomplishment. You may frequently question the value or impact of your work and have difficulty recognizing your achievements or contributions.",
+        "moderate": "You're experiencing moderate professional efficacy. While you can recognize some of your achievements and contributions, you may sometimes question the value or impact of your work.",
+        "high": "You're experiencing high professional efficacy. You generally feel competent in your work and can recognize the value of your achievements and contributions. This sense of accomplishment helps maintain motivation and engagement."
       }
     },
-    "depersonalization": {
-      "0-6": {
-        "level": "Low",
-        "description": "Your responses suggest minimal depersonalization. You likely maintain empathetic connections with those you work with or serve.",
-        "recommendations": "Continue nurturing your capacity for empathy and connection. Regularly acknowledge the meaningful impact of your work and the humanity of those you interact with professionally."
-      },
-      "7-12": {
-        "level": "Moderate",
-        "description": "Your responses suggest moderate depersonalization. You may sometimes find yourself emotionally detached from your work or treating those you serve in an impersonal way.",
-        "recommendations": "Consider reconnecting with the meaning behind your work through reflective practices, success stories, or mentoring relationships. Try to build brief moments of genuine connection into your daily interactions. If specific situations trigger depersonalization, explore the underlying causes."
-      },
-      "13-25": {
-        "level": "High",
-        "description": "Your responses suggest significant depersonalization. You likely frequently experience emotional detachment from your work and may have developed a cynical or impersonal attitude toward those you serve.",
-        "recommendations": "This dimension of burnout often improves when emotional exhaustion is addressed. Consider speaking with a mental health professional. Activities that reconnect you with your values and the meaning behind your work can help, as can temporary changes in responsibilities if possible."
-      }
-    },
-    "personal_accomplishment": {
-      "0-31": {
-        "level": "Low",
-        "description": "Your responses suggest diminished feelings of personal accomplishment. You may frequently doubt the significance or quality of your work and struggle to recognize your contributions.",
-        "recommendations": "Consider keeping a 'success journal' to document positive outcomes, developing clearer metrics for evaluating your work, seeking feedback from trusted colleagues, or working with a coach or therapist to address negative thought patterns. Learning new skills or taking on a manageable challenge can also help rebuild confidence."
-      },
-      "32-38": {
-        "level": "Moderate",
-        "description": "Your responses suggest moderate feelings of personal accomplishment. You likely recognize your contributions in some areas while feeling less effective in others.",
-        "recommendations": "Focus on areas where you feel most effective and consider how to leverage these strengths. Set realistic goals with measurable outcomes, celebrate achievements, and seek constructive feedback to help identify growth areas."
-      },
-      "39-48": {
-        "level": "High",
-        "description": "Your responses suggest strong feelings of personal accomplishment. You likely feel effective in your work and can recognize the value of your contributions.",
-        "recommendations": "Continue focusing on your strengths while remaining open to growth. Consider mentoring others or sharing your expertise. Reflect on what makes your work meaningful to maintain motivation during challenging periods."
-      }
-    },
-    "overall": {
-      "low_burnout": {
-        "description": "Your overall profile suggests low burnout risk. You appear to be maintaining good balance and finding satisfaction in your work.",
-        "recommendations": "Continue your current approaches to work-life balance and professional engagement. Regular self-assessment can help you notice changes early if your burnout risk increases due to changing circumstances."
-      },
-      "moderate_burnout": {
-        "description": "Your overall profile suggests moderate burnout risk. While you're maintaining function, some aspects of your work experience may be becoming unsustainable.",
-        "recommendations": "Take proactive steps to address the dimensions showing warning signs. This might include workload adjustments, boundary-setting, reconnecting with meaningful aspects of your work, or developing additional coping strategies. Consider what organizational or personal changes might help reduce your burnout risk."
-      },
-      "high_burnout": {
-        "description": "Your overall profile suggests significant burnout risk or active burnout. This situation typically requires intervention to prevent worsening and support recovery.",
-        "recommendations": "Consider this an important warning sign requiring attention. We recommend consulting with a mental health professional for personalized support. Immediate steps might include temporary workload adjustments if possible, accessing social support, and prioritizing basic self-care like sleep, nutrition, and exercise. Remember that burnout is a response to systemic conditions, not a personal failing."
-      }
+    "profile_types": {
+      "overextended": "Your profile shows high exhaustion with lower cynicism and maintained professional efficacy. This pattern is often called 'overextended burnout' and suggests you're working beyond your energy capacity while still caring about and feeling effective in your work. This pattern is often responsive to interventions focused on workload management, energy renewal, and boundary setting.",
+      "disengaged": "Your profile shows high cynicism with lower exhaustion and maintained professional efficacy. This pattern is often called 'disengaged burnout' and suggests you're protecting yourself by emotionally withdrawing from work while still maintaining energy and a sense of competence. This pattern is often responsive to interventions that reconnect you with meaning, purpose, and positive social connections in your work.",
+      "ineffective": "Your profile shows low professional efficacy with lower exhaustion and cynicism. This pattern suggests you're primarily struggling with doubts about your impact and effectiveness while still maintaining energy and engagement. This pattern is often responsive to interventions focused on skill development, feedback, recognition, and clarifying achievable success metrics.",
+      "burnout": "Your profile shows high exhaustion and cynicism along with reduced professional efficacy. This pattern represents a more comprehensive experience of burnout. Addressing this typically requires a multi-faceted approach that includes reducing workload, renewing emotional resources, reconnecting with meaning in work, and rebuilding confidence through manageable successes."
     }
   },
   "self_esteem": {
     "severity": {
-      "0-14": {
-        "level": "Low Self-Esteem",
-        "description": "Your responses suggest you may have a negative overall view of yourself and struggle to recognize your worth and capabilities. This may manifest as self-criticism, difficulty accepting compliments, or comparing yourself unfavorably to others.",
-        "recommendations": "Consider working with a mental health professional to develop a healthier relationship with yourself. Cognitive-behavioral therapy (CBT) has shown effectiveness for improving self-esteem. Practice challenging negative self-talk, acknowledging your strengths and accomplishments, and setting boundaries in relationships. Self-compassion practices can also be particularly helpful."
+      "10-20": {
+        "level": "low",
+        "description": "Your responses suggest a low level of self-esteem. You may tend to be highly self-critical and have difficulty recognizing your positive qualities and accomplishments.",
+        "recommendations": "Working with a mental health professional can be particularly beneficial for building self-esteem. Additionally, practices like keeping a daily accomplishment or gratitude journal, challenging negative self-talk with evidence-based alternatives, and gradually engaging in activities slightly outside your comfort zone can help build a more positive self-concept over time."
       },
-      "15-21": {
-        "level": "Moderate Self-Esteem",
-        "description": "Your responses suggest you have a mixed view of yourself, with some areas of confidence and others where you may be more self-critical. This is actually quite common and represents a relatively normal range.",
-        "recommendations": "Consider identifying specific domains where your self-esteem might be lower and work on building confidence in those areas. Practice self-compassion when you make mistakes. Challenge perfectionist thinking if you notice it affecting how you view yourself. Regular reflection on your accomplishments and qualities can help build a more consistent sense of self-worth."
+      "21-30": {
+        "level": "moderate",
+        "description": "Your responses suggest a moderate level of self-esteem. While you likely recognize some of your positive qualities and accomplishments, you may still struggle with self-doubt in certain areas or situations.",
+        "recommendations": "Consider identifying specific situations or domains where your self-confidence could be stronger. Practicing positive but realistic self-talk, setting achievable goals in these areas, and acknowledging your progress can help build more consistent self-esteem. Mindfulness practices can also help you observe self-critical thoughts without automatically accepting them as truth."
       },
-      "22-30": {
-        "level": "High Self-Esteem",
-        "description": "Your responses suggest you generally have a positive view of yourself and can recognize your worth and capabilities. You likely accept yourself with your strengths and limitations and maintain healthy confidence in most situations.",
-        "recommendations": "Continue nurturing your self-worth through self-care practices, maintaining healthy relationships, setting meaningful goals, and reflecting on your values and accomplishments. Remember that healthy self-esteem doesn't mean never experiencing self-doubt, but rather having the resilience to work through it when it occurs."
+      "31-40": {
+        "level": "high",
+        "description": "Your responses suggest a high level of self-esteem. You likely have a generally positive view of yourself while maintaining awareness of areas for growth. Healthy self-esteem allows for self-acceptance alongside the recognition that we all have strengths and limitations.",
+        "recommendations": "Continue nurturing your self-esteem by setting meaningful goals, maintaining supportive relationships, and practicing self-compassion when facing challenges. While healthy self-esteem is valuable, remember that it's also normal to experience occasional self-doubt, particularly when facing new challenges or setbacks."
       }
     }
   },
   "social_anxiety": {
     "severity": {
-      "social_avoidance": {
-        "0-17": {
-          "level": "Low Social Avoidance",
-          "description": "Your responses suggest you experience minimal anxiety or avoidance in social situations. You likely feel comfortable in most social contexts and rarely avoid social interaction due to anxiety.",
-          "recommendations": "Continue engaging in social activities that you enjoy. Being aware of situations that might trigger mild discomfort can help you develop strategies before anxiety escalates."
+      "anxiety": {
+        "0-12": {
+          "level": "minimal",
+          "description": "Your responses suggest minimal anxiety in social situations. You likely feel relatively comfortable in most social interactions and can engage without significant distress.",
+          "recommendations": "Continue building on your social comfort by gradually exploring new social environments or activities that interest you. Maintaining a practice of positive social interactions can further build your confidence and social skills."
         },
-        "18-33": {
-          "level": "Moderate Social Avoidance",
-          "description": "Your responses suggest you experience moderate anxiety or avoidance in some social situations. You might feel comfortable in familiar social contexts but anxious or avoidant in others, particularly those involving scrutiny or new people.",
-          "recommendations": "Consider gradually expanding your comfort zone through controlled exposure to mildly challenging social situations. Relaxation techniques, mindfulness, and cognitive reframing can help manage anxiety during social interactions. If social avoidance interferes with important life areas, consider consulting with a mental health professional."
+        "13-24": {
+          "level": "mild",
+          "description": "Your responses suggest mild anxiety in social situations. You may experience noticeable nervousness in some social contexts, but this likely doesn't severely limit your participation.",
+          "recommendations": "Consider practicing relaxation techniques like deep breathing or progressive muscle relaxation before entering anxiety-provoking social situations. Gradually increasing exposure to mildly challenging social scenarios while using these techniques can help build confidence. Focusing on the conversation rather than monitoring yourself can also reduce self-consciousness."
         },
-        "34-50": {
-          "level": "High Social Avoidance",
-          "description": "Your responses suggest you experience significant anxiety and avoidance in many social situations. This may substantially impact your daily functioning, relationships, work, or academic performance.",
-          "recommendations": "We recommend consulting with a mental health professional who specializes in anxiety disorders. Cognitive-behavioral therapy (CBT) and particularly exposure therapy have strong evidence for treating social anxiety. Group therapy can also provide a supportive environment to practice social skills. Remember that social anxiety is treatable, and seeking help is a courageous step toward greater freedom and connection."
+        "25-36": {
+          "level": "moderate",
+          "description": "Your responses suggest moderate anxiety in social situations. Your discomfort may be significant enough to make certain social interactions quite challenging, though you likely still participate in necessary social activities.",
+          "recommendations": "Learning and regularly practicing stress reduction techniques like meditation, deep breathing, or progressive muscle relaxation can help manage physical symptoms of anxiety. Cognitive-behavioral strategies like identifying and challenging unhelpful thoughts about social situations may also be beneficial. If social anxiety is affecting your quality of life, consulting with a mental health professional could provide additional support and strategies."
+        },
+        "37-48": {
+          "level": "severe",
+          "description": "Your responses suggest severe anxiety in social situations. Your discomfort may be intense enough to cause significant distress and potentially lead to avoiding important social interactions.",
+          "recommendations": "Working with a mental health professional would be highly beneficial. Cognitive-behavioral therapy (CBT) has strong research support for treating social anxiety. In the meantime, learning basic relaxation techniques like deep breathing can help manage immediate physical symptoms. Remember that social anxiety is a common condition that responds well to proper treatment."
         }
       },
-      "fear_negative_evaluation": {
-        "0-17": {
-          "level": "Low Fear of Negative Evaluation",
-          "description": "Your responses suggest minimal concern about others' judgments. You likely feel relatively comfortable being yourself around others without excessive worry about criticism or rejection.",
-          "recommendations": "Continue nurturing this healthy perspective. Being comfortable with the possibility of occasional negative evaluation provides resilience and authenticity in relationships."
+      "avoidance": {
+        "0-12": {
+          "level": "minimal",
+          "description": "Your responses suggest you rarely avoid social situations due to anxiety. You likely participate in most social activities that interest you without significant hesitation.",
+          "recommendations": "Continue engaging in a variety of social activities that align with your interests and values. This natural exposure helps maintain social comfort and develop diverse social skills."
         },
-        "18-33": {
-          "level": "Moderate Fear of Negative Evaluation",
-          "description": "Your responses suggest moderate concern about others' judgments in some contexts. You might sometimes worry about making mistakes in front of others or worry what people think of you.",
-          "recommendations": "Practice challenging thoughts about being judged by recognizing that people are typically less focused on evaluating others than we imagine. Mindfulness techniques can help you notice when you're concerned about evaluation and bring attention back to the present moment. Consider the perspectives of people you trust when your fear of judgment feels overwhelming."
+        "13-24": {
+          "level": "mild",
+          "description": "Your responses suggest mild avoidance of some social situations. While you participate in many social activities, there may be certain situations you find yourself reluctant to engage in due to discomfort.",
+          "recommendations": "Try setting small, specific goals for engaging in mildly challenging social situations, perhaps starting with those where you feel most comfortable. Having a supportive friend accompany you to more challenging social situations can also be helpful. Remember that some initial discomfort is normal and typically decreases with repeated exposure."
         },
-        "34-50": {
-          "level": "High Fear of Negative Evaluation",
-          "description": "Your responses suggest significant concern about others' judgments across many situations. You likely frequently worry about criticism, embarrassment, or rejection, which may lead to considerable distress and affect your behavior around others.",
-          "recommendations": "Cognitive-behavioral techniques can be particularly helpful for addressing fear of negative evaluation. These include identifying and challenging negative thoughts, gradual exposure to feared situations, and developing more realistic perspectives on others' judgments. Working with a mental health professional can provide structured support for addressing these concerns."
-        }
-      },
-      "overall": {
-        "low": {
-          "description": "Your overall scores suggest minimal social anxiety. You appear comfortable in most social situations and aren't significantly concerned about negative evaluation.",
-          "recommendations": "Continue engaging in social activities that you enjoy and value. Being aware of any specific contexts that create mild anxiety can help you develop strategies if needed in the future."
+        "25-36": {
+          "level": "moderate",
+          "description": "Your responses suggest moderate avoidance of social situations. You may frequently hesitate to engage in certain types of social interactions or find reasons to excuse yourself from them.",
+          "recommendations": "Creating a 'ladder' of social situations from least to most challenging can help you gradually build confidence through systematic exposure. Start with situations that cause only mild anxiety and work your way up as your comfort increases. Rewarding yourself for facing challenging situations (regardless of outcome) reinforces your courage."
         },
-        "moderate": {
-          "description": "Your overall scores suggest moderate social anxiety in some contexts. While you're likely able to function in necessary social situations, you may experience discomfort or avoid some social contexts out of anxiety.",
-          "recommendations": "Consider which aspects of social interaction create the most anxiety for you. Gradual exposure to mildly challenging situations can help expand your comfort zone. Learning relaxation techniques, mindfulness, and cognitive reframing can provide tools for managing anxiety. If social anxiety interferes with important life areas, consider consulting with a mental health professional."
-        },
-        "high": {
-          "description": "Your overall scores suggest significant social anxiety that likely impacts multiple life areas. Fear of negative evaluation and avoidance of social situations may be limiting your activities, relationships, or professional development.",
-          "recommendations": "We recommend consulting with a mental health professional who specializes in anxiety disorders. Social anxiety is treatable, and evidence-based approaches such as cognitive-behavioral therapy (CBT) are particularly effective. Remember that many people experience social anxiety, and seeking help is a sign of strength, not weakness."
+        "37-48": {
+          "level": "severe",
+          "description": "Your responses suggest severe avoidance of social situations. You may regularly avoid important social interactions due to anticipated anxiety, which can impact various life areas including relationships, career, or education.",
+          "recommendations": "Working with a mental health professional would be highly beneficial. They can help you develop a structured approach to gradually facing feared situations while managing anxiety. In the meantime, identifying one small social interaction you might be willing to try, perhaps with support from someone you trust, could be a meaningful first step."
         }
       }
     }

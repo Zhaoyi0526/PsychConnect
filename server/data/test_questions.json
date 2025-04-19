@@ -1,0 +1,44 @@
+{
+  "big_five": [
+    { "id": 1, "text": "I am the life of the party", "scale": "extraversion" },
+    { "id": 2, "text": "I am always prepared", "scale": "conscientiousness" },
+    { "id": 3, "text": "I get stressed out easily", "scale": "neuroticism" },
+    { "id": 4, "text": "I have a rich vocabulary", "scale": "openness" },
+    { "id": 5, "text": "I am interested in people", "scale": "agreeableness" },
+    { "id": 6, "text": "I don't talk a lot", "scale": "extraversion", "reversed": true },
+    { "id": 7, "text": "I leave my belongings around", "scale": "conscientiousness", "reversed": true },
+    { "id": 8, "text": "I am relaxed most of the time", "scale": "neuroticism", "reversed": true },
+    { "id": 9, "text": "I have difficulty understanding abstract ideas", "scale": "openness", "reversed": true },
+    { "id": 10, "text": "I feel little concern for others", "scale": "agreeableness", "reversed": true }
+  ],
+  "phq_9": [
+    { "id": 1, "text": "Little interest or pleasure in doing things" },
+    { "id": 2, "text": "Feeling down, depressed, or hopeless" },
+    { "id": 3, "text": "Trouble falling or staying asleep, or sleeping too much" },
+    { "id": 4, "text": "Feeling tired or having little energy" },
+    { "id": 5, "text": "Poor appetite or overeating" },
+    { "id": 6, "text": "Feeling bad about yourself — or that you are a failure or have let yourself or your family down" },
+    { "id": 7, "text": "Trouble concentrating on things, such as reading the newspaper or watching television" },
+    { "id": 8, "text": "Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual" },
+    { "id": 9, "text": "Thoughts that you would be better off dead or of hurting yourself in some way" }
+  ],
+  "gad_7": [
+    { "id": 1, "text": "Feeling nervous, anxious, or on edge" },
+    { "id": 2, "text": "Not being able to stop or control worrying" },
+    { "id": 3, "text": "Worrying too much about different things" },
+    { "id": 4, "text": "Trouble relaxing" },
+    { "id": 5, "text": "Being so restless that it's hard to sit still" },
+    { "id": 6, "text": "Becoming easily annoyed or irritable" },
+    { "id": 7, "text": "Feeling afraid as if something awful might happen" }
+  ],
+  "mbti": [
+    { "id": 1, "text": "I prefer to spend time with others rather than alone", "dimension": "ei" },
+    { "id": 2, "text": "I focus more on details and facts than big picture and possibilities", "dimension": "sn" },
+    { "id": 3, "text": "I make decisions more with my head than my heart", "dimension": "tf" },
+    { "id": 4, "text": "I prefer having things decided rather than staying open to new information", "dimension": "jp" },
+    { "id": 5, "text": "I get energized by social activities", "dimension": "ei" },
+    { "id": 6, "text": "I trust experience more than theory", "dimension": "sn" },
+    { "id": 7, "text": "I value logic over harmony", "dimension": "tf" },
+    { "id": 8, "text": "I like to plan and organize rather than be spontaneous", "dimension": "jp" }
+  ]
+}

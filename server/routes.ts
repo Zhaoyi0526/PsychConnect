@@ -803,12 +803,142 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Get a specific psychology test by ID
+  // Get a specific psychology test by ID - now with enhanced test definitions
   app.get('/api/psychology-tests/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       const test = await storage.getPsychTestById(id);
       
+      // First try to load from enhanced test definitions
+      try {
+        // Look for a match in the enhanced test definitions
+        const fs = require('fs');
+        const path = require('path');
+        
+        const testDefinitionsPath = path.join(process.cwd(), 'server/data/test_definitions.json');
+        const testQuestionsPath = path.join(process.cwd(), 'server/data/test_questions.json');
+        
+        if (fs.existsSync(testDefinitionsPath)) {
+          const testDefsRaw = fs.readFileSync(testDefinitionsPath, 'utf8');
+          const testDefs = JSON.parse(testDefsRaw);
+          
+          if (testDefs && testDefs.tests && Array.isArray(testDefs.tests)) {
+            // If we don't have a database test or we're requesting a special ID in the 1000+ range
+            if (!test || id >= 1000) {
+              // This is an enhanced test that doesn't exist in the database
+              // Find the test in our definitions by index (id - 1000)
+              const enhancedTestIndex = id - 1000;
+              
+              if (enhancedTestIndex >= 0 && enhancedTestIndex < testDefs.tests.length) {
+                const enhancedTestDef = testDefs.tests[enhancedTestIndex];
+                
+                // Create a test object from the enhanced definition
+                const enhancedTest = {
+                  id,
+                  title: enhancedTestDef.title,
+                  description: enhancedTestDef.description,
+                  instructions: enhancedTestDef.instructions || "Follow the on-screen instructions to complete this assessment.",
+                  coverImage: null,
+                  category: enhancedTestDef.category || "personality",
+                  psychologySchool: enhancedTestDef.psychologySchool || null,
+                  timeToComplete: enhancedTestDef.timeToComplete || 10,
+                  difficulty: enhancedTestDef.difficulty || "medium",
+                  tags: enhancedTestDef.tags || [],
+                  createdBy: 1, // Default to admin
+                  isPublished: true,
+                  popularity: enhancedTestDef.popularity || 0,
+                  createdAt: new Date()
+                };
+                
+                // Try to load questions for this test
+                let questions = [];
+                let scales = [];
+                let allOptions = [];
+                
+                if (fs.existsSync(testQuestionsPath)) {
+                  const testQuestionsRaw = fs.readFileSync(testQuestionsPath, 'utf8');
+                  const testQuestions = JSON.parse(testQuestionsRaw);
+                  
+                  // Get questions for this specific test
+                  if (testQuestions && testQuestions[enhancedTestDef.id]) {
+                    questions = testQuestions[enhancedTestDef.id].map((q: any, idx: number) => ({
+                      id: 1000 + idx,
+                      testId: id,
+                      text: q.text,
+                      type: "multiple_choice",
+                      required: true,
+                      position: idx + 1,
+                      scale: q.scale || null,
+                      dimension: q.dimension || null,
+                      reversed: q.reversed || false
+                    }));
+                    
+                    // Create standard options for each question
+                    if (enhancedTestDef.id === 'phq_9' || enhancedTestDef.id === 'gad_7') {
+                      // Clinical tests use 0-3 scale
+                      allOptions = questions.flatMap((q: any, idx: number) => [
+                        { id: 10000 + (idx * 4), questionId: q.id, text: "Not at all", value: 0, position: 1 },
+                        { id: 10001 + (idx * 4), questionId: q.id, text: "Several days", value: 1, position: 2 },
+                        { id: 10002 + (idx * 4), questionId: q.id, text: "More than half the days", value: 2, position: 3 },
+                        { id: 10003 + (idx * 4), questionId: q.id, text: "Nearly every day", value: 3, position: 4 }
+                      ]);
+                    } else if (enhancedTestDef.id === 'big_five') {
+                      // Big Five uses 1-5 scale
+                      allOptions = questions.flatMap((q: any, idx: number) => [
+                        { id: 10000 + (idx * 5), questionId: q.id, text: "Strongly disagree", value: 1, position: 1 },
+                        { id: 10001 + (idx * 5), questionId: q.id, text: "Disagree", value: 2, position: 2 },
+                        { id: 10002 + (idx * 5), questionId: q.id, text: "Neutral", value: 3, position: 3 },
+                        { id: 10003 + (idx * 5), questionId: q.id, text: "Agree", value: 4, position: 4 },
+                        { id: 10004 + (idx * 5), questionId: q.id, text: "Strongly agree", value: 5, position: 5 }
+                      ]);
+                    } else if (enhancedTestDef.id === 'mbti') {
+                      // MBTI uses binary choice
+                      allOptions = questions.flatMap((q: any, idx: number) => [
+                        { id: 10000 + (idx * 2), questionId: q.id, text: "Yes", value: 1, position: 1 },
+                        { id: 10001 + (idx * 2), questionId: q.id, text: "No", value: 0, position: 2 }
+                      ]);
+                    } else {
+                      // Default 1-5 scale for other tests
+                      allOptions = questions.flatMap((q: any, idx: number) => [
+                        { id: 10000 + (idx * 5), questionId: q.id, text: "Strongly disagree", value: 1, position: 1 },
+                        { id: 10001 + (idx * 5), questionId: q.id, text: "Disagree", value: 2, position: 2 },
+                        { id: 10002 + (idx * 5), questionId: q.id, text: "Neutral", value: 3, position: 3 },
+                        { id: 10003 + (idx * 5), questionId: q.id, text: "Agree", value: 4, position: 4 },
+                        { id: 10004 + (idx * 5), questionId: q.id, text: "Strongly agree", value: 5, position: 5 }
+                      ]);
+                    }
+                  }
+                }
+                
+                // Create scales from the test definition
+                if (enhancedTestDef.scales && Array.isArray(enhancedTestDef.scales)) {
+                  scales = enhancedTestDef.scales.map((s: any, idx: number) => ({
+                    id: 1000 + idx,
+                    testId: id,
+                    name: s.name,
+                    description: s.description || s.name,
+                    minScore: 0,
+                    maxScore: s.questions ? s.questions.length * 5 : 100 // Estimate max score
+                  }));
+                }
+                
+                return res.status(200).json({
+                  ...enhancedTest,
+                  questions,
+                  options: allOptions,
+                  scales,
+                  scaleRanges: [] // No specific ranges for enhanced tests yet
+                });
+              }
+            }
+          }
+        }
+      } catch (enhancedError) {
+        console.warn('Error loading enhanced test definition:', enhancedError);
+        // Continue to standard database lookup
+      }
+      
+      // If we get here, either the enhanced test wasn't found or we're using a standard database test
       if (!test) {
         return res.status(404).json({ message: 'Psychology test not found' });
       }
