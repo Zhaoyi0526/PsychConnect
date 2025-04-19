@@ -270,8 +270,8 @@ const SettingsPage = () => {
     // Simulate API call
     setTimeout(() => {
       toast({
-        title: t("settings.accountDeleted"),
-        description: t("settings.accountDeleteSuccess"),
+        title: "Account Deleted",
+        description: "Your account has been successfully deleted. You will be redirected to the login page.",
         variant: "destructive",
       });
       
@@ -312,7 +312,7 @@ const SettingsPage = () => {
         <div className="lg:col-span-1">
           <Card>
             <CardHeader>
-              <CardTitle>{t("settings.accountSettings")}</CardTitle>
+              <CardTitle>Account Settings</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <Tabs defaultValue="profile" orientation="vertical" className="w-full">
@@ -322,28 +322,28 @@ const SettingsPage = () => {
                     className="flex items-center justify-start gap-2 px-4 py-3 text-left w-full rounded-none border-b"
                   >
                     <User className="h-4 w-4" />
-                    {t("settings.profile")}
+                    Profile
                   </TabsTrigger>
                   <TabsTrigger 
                     value="password" 
                     className="flex items-center justify-start gap-2 px-4 py-3 text-left w-full rounded-none border-b"
                   >
                     <Lock className="h-4 w-4" />
-                    {t("settings.password")}
+                    Password
                   </TabsTrigger>
                   <TabsTrigger 
                     value="notifications" 
                     className="flex items-center justify-start gap-2 px-4 py-3 text-left w-full rounded-none border-b"
                   >
                     <Bell className="h-4 w-4" />
-                    {t("settings.notifications")}
+                    Notifications
                   </TabsTrigger>
                   <TabsTrigger 
                     value="account" 
                     className="flex items-center justify-start gap-2 px-4 py-3 text-left w-full rounded-none"
                   >
                     <AlertTriangle className="h-4 w-4 text-destructive" />
-                    {t("settings.dangerZone")}
+                    Danger Zone
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
@@ -358,9 +358,9 @@ const SettingsPage = () => {
             <TabsContent value="profile" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>{t("settings.profileInformation")}</CardTitle>
+                  <CardTitle>Profile Information</CardTitle>
                   <CardDescription>
-                    {t("settings.profileDescription")}
+                    Update your personal information and how others see you on the platform.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -509,9 +509,9 @@ const SettingsPage = () => {
             <TabsContent value="password" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>{t("settings.changePassword")}</CardTitle>
+                  <CardTitle>Change Password</CardTitle>
                   <CardDescription>
-                    {t("settings.passwordDescription")}
+                    Update your password to maintain account security.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -575,9 +575,9 @@ const SettingsPage = () => {
             <TabsContent value="notifications" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>{t("settings.notificationPreferences")}</CardTitle>
+                  <CardTitle>Notification Preferences</CardTitle>
                   <CardDescription>
-                    {t("settings.notificationDescription")}
+                    Control how and when you receive updates from the platform.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -658,9 +658,9 @@ const SettingsPage = () => {
             <TabsContent value="account" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-destructive">{t("settings.dangerZone")}</CardTitle>
+                  <CardTitle className="text-destructive">Danger Zone</CardTitle>
                   <CardDescription>
-                    {t("settings.dangerZoneDescription")}
+                    Actions in this section can permanently delete your account and data.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
