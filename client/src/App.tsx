@@ -87,13 +87,11 @@ const ResourceDetailWrapper = () => {
 
 const UserProfileWrapper = () => {
   const [, params] = useRoute<{ username: string }>("/profile/:username");
-  const username = params?.username;
-  
-  const ProfilePageComponent = () => <ProfilePage />;
-  
+  // Profile page has its own authentication check built-in
+  // We don't wrap it in ProtectedRoute to avoid context issues
   return (
     <ErrorBoundary>
-      <ProtectedRoute path={`/profile/${username}`} component={ProfilePageComponent} />
+      <ProfilePage />
     </ErrorBoundary>
   );
 };

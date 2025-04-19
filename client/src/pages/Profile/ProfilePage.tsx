@@ -223,22 +223,42 @@ const ProfilePage = () => {
     setJournals(mockJournals);
   }, [username, user]);
 
-  // Fallback if user data couldn't be loaded
+  // Show loading indicator while auth is being checked
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+          <p className="text-muted-foreground">{t("common.loading")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Fallback if user data couldn't be loaded - automatically redirect to auth page
   if (!user) {
+    // Store current path for redirection after login
+    const currentPath = window.location.pathname;
+    sessionStorage.setItem('redirectAfterLogin', currentPath);
+
+    // Navigate to the auth page
+    window.location.href = '/auth';
+    
+    // Show a temporary loading message until redirect happens
     return (
       <div className="container mx-auto px-4 py-8">
         <Card>
           <CardHeader>
-            <CardTitle>User Not Found</CardTitle>
+            <CardTitle>Authentication Required</CardTitle>
             <CardDescription>
-              The requested user profile could not be loaded.
+              Please log in to view this profile. Redirecting to login page...
             </CardDescription>
           </CardHeader>
-          <CardFooter>
-            <Button asChild>
-              <Link to="/">Go Home</Link>
-            </Button>
-          </CardFooter>
+          <CardContent>
+            <div className="flex justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+            </div>
+          </CardContent>
         </Card>
       </div>
     );
