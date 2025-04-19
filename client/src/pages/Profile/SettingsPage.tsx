@@ -174,9 +174,9 @@ const SettingsPage = () => {
         fullName: user.fullName || "",
         username: user.username || "",
         email: user.email || "",
-        bio: "",
-        location: "",
-        website: "",
+        bio: user.bio || "",
+        location: user.location || "",
+        website: user.website || "",
       });
       
       setAvatarSrc(user.avatar || null);
@@ -191,8 +191,8 @@ const SettingsPage = () => {
     // Simulate API call
     setTimeout(() => {
       toast({
-        title: t("settings.profileUpdated"),
-        description: t("settings.profileUpdateSuccess"),
+        title: "Profile Updated",
+        description: "Your profile information has been updated successfully.",
       });
       
       // Update localStorage to reflect changes for our mock auth
@@ -202,6 +202,9 @@ const SettingsPage = () => {
           fullName: data.fullName,
           username: data.username,
           email: data.email,
+          bio: data.bio,
+          location: data.location,
+          website: data.website,
         };
         localStorage.setItem('mockUser', JSON.stringify(updatedUser));
       }
@@ -216,8 +219,8 @@ const SettingsPage = () => {
     // Simulate API call
     setTimeout(() => {
       toast({
-        title: t("settings.passwordUpdated"),
-        description: t("settings.passwordUpdateSuccess"),
+        title: "Password Updated",
+        description: "Your password has been changed successfully.",
       });
       
       // Reset the form
@@ -233,8 +236,8 @@ const SettingsPage = () => {
     // Simulate API call
     setTimeout(() => {
       toast({
-        title: t("settings.preferencesUpdated"),
-        description: t("settings.preferencesUpdateSuccess"),
+        title: "Preferences Updated",
+        description: "Your notification preferences have been updated successfully.",
       });
     }, 500);
   };
@@ -250,8 +253,8 @@ const SettingsPage = () => {
           
           // In a real app, you would upload this to your server
           toast({
-            title: t("settings.avatarUpdated"),
-            description: t("settings.avatarUpdateSuccess"),
+            title: "Avatar Updated",
+            description: "Your profile picture has been updated successfully.",
           });
         }
       };
