@@ -13,9 +13,9 @@ export interface ChatMessage {
 // For generating psychological insights from test results
 export async function generatePsychologicalInsight(testTitle: string, testData: any, interpretationSummary: string) {
   try {
-    // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+    // Using gpt-3.5-turbo for cost efficiency (switched from gpt-4o due to quota issues)
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-3.5-turbo',
       messages: [
         {
           role: 'system',
@@ -84,9 +84,9 @@ export async function chatWithAI(messages: ChatMessage[], testResults?: any) {
       });
     }
 
-    // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+    // Using gpt-3.5-turbo for cost efficiency (switched from gpt-4o due to quota issues)
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-3.5-turbo',
       messages: chatMessages as any,
       temperature: 0.7,
       max_tokens: 1000,
