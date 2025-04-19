@@ -29,7 +29,8 @@ import {
 } from "lucide-react";
 
 // Importing placeholder data (this would normally come from an API)
-import { useAuth } from "@/hooks/use-auth";
+// Instead of using useAuth, we'll implement direct API authentication
+import { checkAuthentication } from "@/lib/auth-utils";
 
 interface Community {
   id: number;
@@ -130,21 +131,52 @@ const mockArticles: Article[] = [
 const ProfilePage = () => {
   const [matched, params] = useRoute<{ username: string }>("/profile/:username");
   const username = params?.username;
-  // Normally fetch user data from an API
-  const { user } = useAuth();
   const { t } = useTranslation();
+  
+  // User state with direct API auth
+  const [user, setUser] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
+  
+  // Content states
   const [communities, setCommunities] = useState<Community[]>([]);
   const [journals, setJournals] = useState<Journal[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
 
+  // Fetch user data directly from API
   useEffect(() => {
-    // Check if viewing own profile by comparing the username in the URL to the logged-in user
-    if (user && user.username === username) {
-      setIsOwnProfile(true);
-    }
+    setIsLoading(true);
     
+    // Check authentication directly with the API
+    checkAuthentication()
+      .then(userData => {
+        if (userData) {
+          console.log("Profile Page: Authentication successful", userData);
+          setUser(userData);
+          
+          // Check if viewing own profile
+          if (userData.username === username) {
+            setIsOwnProfile(true);
+          }
+          
+          // Once we have the user, fetch related data
+          fetchRelatedData(userData);
+        } else {
+          console.log("Profile Page: User not authenticated");
+          setUser(null);
+        }
+        setIsLoading(false);
+      })
+      .catch(err => {
+        console.error("Profile Page: Error checking authentication:", err);
+        setUser(null);
+        setIsLoading(false);
+      });
+  }, [username]);
+  
+  // Fetch content data related to the user
+  const fetchRelatedData = (userData: any) => {
     // Fetch user's communities from API (fallback to mock data if API call fails)
     fetch('/api/communities')
       .then(res => res.json())
@@ -175,7 +207,7 @@ const ProfilePage = () => {
         if (Array.isArray(data) && data.length > 0) {
           // Filter and map API data to Question interface
           const questionsData = data
-            .filter((q: any) => q.userId === user?.id)
+            .filter((q: any) => q.userId === userData?.id)
             .slice(0, 3)
             .map((question: any) => ({
               id: question.id,
@@ -200,7 +232,7 @@ const ProfilePage = () => {
         if (Array.isArray(data) && data.length > 0) {
           // Filter and map API data to Article interface
           const articlesData = data
-            .filter((a: any) => a.userId === user?.id)
+            .filter((a: any) => a.userId === userData?.id)
             .slice(0, 3)
             .map((article: any) => ({
               id: article.id,
@@ -221,7 +253,7 @@ const ProfilePage = () => {
     // For journals, we'll still use mock data
     // This would be replaced with an API call in a complete implementation
     setJournals(mockJournals);
-  }, [username, user]);
+  };
 
   // Show loading indicator while auth is being checked
   if (isLoading) {
