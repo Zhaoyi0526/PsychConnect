@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+
 import { 
   insertUserSchema, 
   insertJournalSchema, 
@@ -1458,8 +1459,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           parsedResponses = {};
         }
         
-        // Import the test scoring service
-        const { scoreTest } = await import('./services/testScoringService');
+        // Import the new test scoring service that doesn't use __dirname
+        const { scoreTest } = await import('./services/newTestScoringService');
         
         // Process the test results and get interpretation
         const testResults = scoreTest(parseInt(testId), parsedResponses);

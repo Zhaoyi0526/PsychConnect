@@ -1,0 +1,577 @@
+/**
+ * Psychological Test Scoring Service
+ * 
+ * This service provides functionality for scoring and interpreting psychological tests.
+ * It uses an in-memory data structure for test definitions instead of loading from files.
+ */
+
+// Basic types for test structure
+interface TestQuestion {
+  id: number;
+  text: string;
+  trait?: string;
+  dimension?: string;
+  reverse?: boolean;
+  part?: string;
+  options?: { id: number; text: string; value: string | number }[];
+}
+
+interface TestOption {
+  id: number;
+  text: string;
+  value: number | string;
+}
+
+interface ScoringKey {
+  [trait: string]: number[];
+}
+
+interface InterpretationRange {
+  [range: string]: string;
+}
+
+interface TraitInterpretation {
+  [level: string]: string;
+}
+
+interface TypeInterpretation {
+  [type: string]: string;
+}
+
+interface Interpretation {
+  [trait: string]: TraitInterpretation | TypeInterpretation | InterpretationRange;
+}
+
+interface Test {
+  id: number;
+  title: string;
+  description: string;
+  instructions: string;
+  questions: TestQuestion[];
+  options: TestOption[];
+  optionsAvoidance?: TestOption[];
+  scoring: ScoringKey;
+  interpretation: Interpretation;
+  disclaimer: string;
+  category?: string;
+  psychologySchool?: string;
+  timeToComplete?: number;
+  difficulty?: string;
+  tags?: string[];
+  citation?: string;
+}
+
+// In-memory test definitions
+const testDefinitions = {
+  tests: [
+    {
+      id: 1000,
+      title: "Big Five Personality Test",
+      description: "Measure your personality across the Big Five dimensions: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism.",
+      instructions: "Please indicate how much you agree with each statement on a scale from 1 (strongly disagree) to 5 (strongly agree).",
+      questions: [
+        { id: 1, text: "I am often curious about new things", trait: "openness", reverse: false },
+        { id: 2, text: "I prefer routines and avoid complex problems", trait: "openness", reverse: true },
+        { id: 3, text: "I complete tasks thoroughly and reliably", trait: "conscientiousness", reverse: false },
+        { id: 4, text: "I tend to be disorganized and easily distracted", trait: "conscientiousness", reverse: true },
+        { id: 5, text: "I am outgoing and energetic around others", trait: "extraversion", reverse: false },
+        { id: 6, text: "I prefer quiet, solitary activities", trait: "extraversion", reverse: true },
+        { id: 7, text: "I am helpful and unselfish with others", trait: "agreeableness", reverse: false },
+        { id: 8, text: "I tend to be critical and quarrelsome", trait: "agreeableness", reverse: true },
+        { id: 9, text: "I worry a lot and get nervous easily", trait: "neuroticism", reverse: false },
+        { id: 10, text: "I remain calm in tense situations", trait: "neuroticism", reverse: true }
+      ],
+      options: [
+        { id: 1001, text: "Strongly disagree", value: 1 },
+        { id: 1002, text: "Disagree", value: 2 },
+        { id: 1003, text: "Neutral", value: 3 },
+        { id: 1004, text: "Agree", value: 4 },
+        { id: 1005, text: "Strongly agree", value: 5 }
+      ],
+      scoring: {
+        "openness": [1, 2],
+        "conscientiousness": [3, 4],
+        "extraversion": [5, 6],
+        "agreeableness": [7, 8],
+        "neuroticism": [9, 10]
+      },
+      interpretation: {
+        "openness": {
+          "low": "You prefer conventional and traditional approaches. You may thrive in structured environments with clear rules.",
+          "medium": "You balance traditional values with a willingness to try new things when the situation calls for it.",
+          "high": "You have a vivid imagination and love to explore new ideas. You may enjoy art, adventure, and unusual ideas."
+        },
+        "conscientiousness": {
+          "low": "You prefer spontaneity and flexibility. You may dislike too much structure or planned activities.",
+          "medium": "You are reasonably reliable and organized, but can also be flexible when needed.",
+          "high": "You are organized, disciplined, and goal-directed. You likely plan ahead and strive for achievement."
+        },
+        "extraversion": {
+          "low": "You are more reserved and prefer solitary activities. You may need time alone to recharge.",
+          "medium": "You enjoy social activities but also value your alone time for reflection.",
+          "high": "You are outgoing, energetic, and draw energy from social interactions. You likely enjoy being the center of attention."
+        },
+        "agreeableness": {
+          "low": "You tend to be more skeptical and competitive. You're not afraid to challenge others' opinions.",
+          "medium": "You can cooperate with others but also stand your ground when necessary.",
+          "high": "You are compassionate, cooperative, and value harmony. You likely avoid conflict and try to get along with everyone."
+        },
+        "neuroticism": {
+          "low": "You are emotionally stable and resilient to stress. You rarely feel anxious or depressed.",
+          "medium": "You experience normal ups and downs but generally maintain emotional stability.",
+          "high": "You tend to experience more negative emotions like anxiety, anger, or depression. You may be more sensitive to stress."
+        }
+      },
+      disclaimer: "This test provides general insights about personality traits and is not a clinical assessment."
+    },
+    {
+      id: 1001,
+      title: "Stress Assessment (PSS-10)",
+      description: "The Perceived Stress Scale measures your perception of stress in your life over the past month.",
+      instructions: "For each question, indicate how often you have felt or thought a certain way during the last month.",
+      questions: [
+        { id: 11, text: "How often have you been upset because of something that happened unexpectedly?", trait: "total" },
+        { id: 12, text: "How often have you felt that you were unable to control the important things in your life?", trait: "total" },
+        { id: 13, text: "How often have you felt nervous and stressed?", trait: "total" },
+        { id: 14, text: "How often have you felt confident about your ability to handle your personal problems?", trait: "total", reverse: true },
+        { id: 15, text: "How often have you felt that things were going your way?", trait: "total", reverse: true },
+        { id: 16, text: "How often have you found that you could not cope with all the things that you had to do?", trait: "total" },
+        { id: 17, text: "How often have you been able to control irritations in your life?", trait: "total", reverse: true },
+        { id: 18, text: "How often have you felt that you were on top of things?", trait: "total", reverse: true },
+        { id: 19, text: "How often have you been angered because of things that happened that were outside of your control?", trait: "total" },
+        { id: 20, text: "How often have you felt difficulties were piling up so high that you could not overcome them?", trait: "total" }
+      ],
+      options: [
+        { id: 1006, text: "Never", value: 0 },
+        { id: 1007, text: "Almost never", value: 1 },
+        { id: 1008, text: "Sometimes", value: 2 },
+        { id: 1009, text: "Fairly often", value: 3 },
+        { id: 1010, text: "Very often", value: 4 }
+      ],
+      scoring: {
+        "total": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      },
+      interpretation: {
+        "total": {
+          "0-13": "Your stress level is relatively low. This suggests you generally feel in control of your life circumstances.",
+          "14-26": "Your stress level is moderate. You may be experiencing some ongoing challenges but are managing reasonably well.",
+          "27-40": "Your stress level is high. You might benefit from additional coping strategies or support systems."
+        }
+      },
+      disclaimer: "This assessment is for educational purposes only and does not constitute a clinical diagnosis of stress disorders."
+    },
+    {
+      id: 1003,
+      title: "Personality Type Indicator (MBTI Style)",
+      description: "Explore your personality preferences across four dimensions: Extraversion/Introversion, Sensing/Intuition, Thinking/Feeling, and Judging/Perceiving.",
+      instructions: "For each pair of statements, choose the one that describes you better most of the time.",
+      questions: [
+        { id: 31, text: "Which statement describes you better?", trait: "E-I", options: [
+          { id: 10001, text: "I gain energy from social interaction and being with others.", value: "E" },
+          { id: 10002, text: "I gain energy from quiet reflection and time alone.", value: "I" }
+        ]},
+        { id: 32, text: "Which statement describes you better?", trait: "E-I", options: [
+          { id: 10003, text: "I prefer working in groups and discussing ideas with others.", value: "E" },
+          { id: 10004, text: "I prefer working independently and developing ideas on my own.", value: "I" }
+        ]},
+        { id: 33, text: "Which statement describes you better?", trait: "S-N", options: [
+          { id: 10005, text: "I focus on concrete facts and practical matters.", value: "S" },
+          { id: 10006, text: "I focus on possibilities, meanings, and implications.", value: "N" }
+        ]},
+        { id: 34, text: "Which statement describes you better?", trait: "S-N", options: [
+          { id: 10007, text: "I prefer step-by-step instructions and detailed plans.", value: "S" },
+          { id: 10008, text: "I prefer general directions and room for creativity.", value: "N" }
+        ]},
+        { id: 35, text: "Which statement describes you better?", trait: "T-F", options: [
+          { id: 10009, text: "I make decisions based on logic, analysis, and objective criteria.", value: "T" },
+          { id: 10010, text: "I make decisions based on values, harmony, and how they affect people.", value: "F" }
+        ]},
+        { id: 36, text: "Which statement describes you better?", trait: "T-F", options: [
+          { id: 10011, text: "I value fairness, consistency, and treating everyone equally.", value: "T" },
+          { id: 10012, text: "I value compassion, empathy, and treating each person individually.", value: "F" }
+        ]},
+        { id: 37, text: "Which statement describes you better?", trait: "J-P", options: [
+          { id: 10013, text: "I prefer having things decided and organized in advance.", value: "J" },
+          { id: 10014, text: "I prefer staying flexible and adapting as things unfold.", value: "P" }
+        ]},
+        { id: 38, text: "Which statement describes you better?", trait: "J-P", options: [
+          { id: 10015, text: "I find satisfaction in completing tasks and checking them off my list.", value: "J" },
+          { id: 10016, text: "I find satisfaction in starting new projects and exploring possibilities.", value: "P" }
+        ]}
+      ],
+      options: [], // Not used in this format since options are with each question
+      scoring: {
+        "E-I": [31, 32],
+        "S-N": [33, 34],
+        "T-F": [35, 36],
+        "J-P": [37, 38]
+      },
+      interpretation: {
+        "type": {
+          "ISTJ": "Responsible, practical, and detail-oriented. You value reliability and organization.",
+          "ISFJ": "Caring, loyal, and traditional. You work hard to meet the practical needs of others.",
+          "INFJ": "Idealistic, compassionate, and insightful. You focus on helping others reach their potential.",
+          "INTJ": "Strategic, independent, and visionary. You excel at developing complex systems and plans.",
+          "ISTP": "Practical, adaptable, and analytical. You enjoy solving hands-on technical problems.",
+          "ISFP": "Gentle, artistic, and present-focused. You value authenticity and personal expression.",
+          "INFP": "Idealistic, empathetic, and creative. You strive to live according to your deep values.",
+          "INTP": "Logical, curious, and theoretical. You enjoy analyzing complex problems and systems.",
+          "ESTP": "Energetic, pragmatic, and spontaneous. You excel at thinking on your feet and problem-solving.",
+          "ESFP": "Enthusiastic, friendly, and spontaneous. You bring fun and practicality to situations.",
+          "ENFP": "Creative, enthusiastic, and people-oriented. You see exciting possibilities everywhere.",
+          "ENTP": "Inventive, enthusiastic, and strategic. You enjoy intellectual challenges and debates.",
+          "ESTJ": "Practical, organized, and decisive. You value efficiency and clear structures.",
+          "ESFJ": "Warm, organized, and cooperative. You create harmony and take care of practical needs.",
+          "ENFJ": "Charismatic, empathetic, and organized. You inspire and assist others to develop.",
+          "ENTJ": "Strategic, logical, and assertive. You naturally organize people and systems toward goals."
+        }
+      },
+      disclaimer: "This is an educational tool inspired by MBTI® concepts but is not the official Myers-Briggs Type Indicator® assessment."
+    },
+    {
+      id: 1004,
+      title: "Career Interest Inventory (RIASEC)",
+      description: "Discover your vocational interests across six areas: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional.",
+      instructions: "Rate how much you would enjoy the following activities from 1 (strongly dislike) to 5 (strongly enjoy).",
+      questions: [
+        { id: 1000, text: "Building things with your hands", trait: "realistic" },
+        { id: 1001, text: "Solving scientific or technical problems", trait: "investigative" },
+        { id: 1002, text: "Creating artwork or expressing yourself creatively", trait: "artistic" },
+        { id: 1003, text: "Teaching or helping others", trait: "social" },
+        { id: 1004, text: "Persuading people or selling things", trait: "enterprising" },
+        { id: 1005, text: "Organizing information or keeping records", trait: "conventional" },
+        { id: 1006, text: "Working with machines, tools, or equipment", trait: "realistic" },
+        { id: 1007, text: "Conducting research or analyzing data", trait: "investigative" },
+        { id: 1008, text: "Performing or creating music, art, or writing", trait: "artistic" },
+        { id: 1009, text: "Counseling people with personal problems", trait: "social" }
+      ],
+      options: [
+        { id: 10001, text: "Strongly dislike", value: 1 },
+        { id: 10002, text: "Dislike", value: 2 },
+        { id: 10003, text: "Neutral", value: 3 },
+        { id: 10004, text: "Enjoy", value: 4 },
+        { id: 10005, text: "Strongly enjoy", value: 5 }
+      ],
+      scoring: {
+        "realistic": [1000, 1006],
+        "investigative": [1001, 1007],
+        "artistic": [1002, 1008],
+        "social": [1003, 1009],
+        "enterprising": [1004],
+        "conventional": [1005]
+      },
+      interpretation: {
+        "realistic": {
+          "low": "You may prefer work that doesn't involve hands-on activities or mechanical skills.",
+          "medium": "You have a moderate interest in practical, hands-on work with tools, machines, or nature.",
+          "high": "You likely prefer practical, hands-on work. Consider careers in construction, engineering, agriculture, or technical fields."
+        },
+        "investigative": {
+          "low": "You may prefer work that doesn't involve extensive research or analytical thinking.",
+          "medium": "You have a moderate interest in research, analysis, and scientific or intellectual inquiry.",
+          "high": "You enjoy analytical, investigative, and intellectual work. Consider careers in science, medicine, research, or academia."
+        },
+        "artistic": {
+          "low": "You may prefer more structured work environments than creative or artistic fields.",
+          "medium": "You have a moderate interest in creative self-expression and artistic activities.",
+          "high": "You thrive on self-expression and creative work. Consider careers in visual arts, performing arts, writing, or design."
+        },
+        "social": {
+          "low": "You may prefer working independently rather than in people-oriented service roles.",
+          "medium": "You have a moderate interest in helping, teaching, or providing service to others.",
+          "high": "You enjoy working with and helping others. Consider careers in education, counseling, healthcare, or human services."
+        },
+        "enterprising": {
+          "low": "You may prefer roles that don't involve leadership, persuasion, or risk-taking.",
+          "medium": "You have a moderate interest in leadership, persuasion, and entrepreneurial activities.",
+          "high": "You enjoy leadership, persuasion, and achievement-oriented activities. Consider careers in business, sales, management, or entrepreneurship."
+        },
+        "conventional": {
+          "low": "You may prefer less structured work or roles without detailed record-keeping.",
+          "medium": "You have a moderate interest in organizing, managing data, and attending to details.",
+          "high": "You excel at organizing, managing information, and following procedures. Consider careers in accounting, administration, or data management."
+        }
+      },
+      disclaimer: "This inventory provides insights into your vocational interests but should be considered alongside other career exploration tools."
+    }
+  ]
+};
+
+/**
+ * Scores a psychological test based on the user's answers and returns both scores and interpretations
+ * 
+ * @param testId The ID of the test to score
+ * @param answers Object mapping question IDs to answer values
+ * @returns Object containing scores, interpretations, and test disclaimer
+ */
+export const scoreTest = (testId: number, answers: Record<number, number | string>) => {
+  console.log(`Scoring test with ID: ${testId}`);
+  
+  // Find the test by ID
+  const test = testDefinitions.tests.find(t => t.id === testId);
+  
+  if (!test) {
+    console.error(`Test not found: ${testId}`);
+    throw new Error(`Test with ID ${testId} not found`);
+  }
+
+  console.log(`Found test: ${test.title}`);
+  
+  // Initialize results object to store scores for each trait
+  const results: Record<string, number | string> = {};
+  const rawScores: Record<string, number[]> = {};
+
+  // Process each trait in the scoring key
+  for (const [trait, questionIds] of Object.entries(test.scoring)) {
+    rawScores[trait] = [];
+    
+    // Process each question for this trait
+    for (const questionId of questionIds) {
+      const question = test.questions.find(q => q.id === questionId);
+      
+      if (!question) {
+        console.warn(`Question not found: ${questionId}`);
+        continue;
+      }
+
+      let answerValue = answers[questionId];
+      
+      // Skip questions that weren't answered
+      if (answerValue === undefined) {
+        console.warn(`Answer not provided for question ${questionId}`);
+        continue;
+      }
+
+      // For string answers (e.g., MBTI), store directly
+      if (typeof answerValue === 'string') {
+        if (!results[trait]) {
+          results[trait] = 0;
+        }
+        
+        // Count occurrences of specific values for E-I, S-N, etc.
+        if (trait === 'E-I' && answerValue === 'E') {
+          results[trait] = (results[trait] as number) + 1;
+        } else if (trait === 'S-N' && answerValue === 'N') {
+          results[trait] = (results[trait] as number) + 1;
+        } else if (trait === 'T-F' && answerValue === 'F') {
+          results[trait] = (results[trait] as number) + 1;
+        } else if (trait === 'J-P' && answerValue === 'P') {
+          results[trait] = (results[trait] as number) + 1;
+        }
+        
+        continue;
+      }
+
+      // Handle reversed scoring for numeric answers
+      if (question.reverse) {
+        // Find the max value in options to calculate the reversed score
+        const maxValue = Math.max(...test.options.map(o => 
+          typeof o.value === 'number' ? o.value : 0
+        ));
+        
+        answerValue = maxValue - (answerValue as number);
+      }
+
+      // Add to raw scores for this trait
+      rawScores[trait].push(answerValue as number);
+    }
+
+    // Calculate numeric results
+    if (rawScores[trait].length > 0 && trait !== 'E-I' && trait !== 'S-N' && trait !== 'T-F' && trait !== 'J-P') {
+      results[trait] = rawScores[trait].reduce((sum, value) => sum + value, 0);
+    }
+  }
+
+  // Special handling for MBTI traits
+  if (test.id === 1003) { // MBTI test
+    const mbtiType = determineMBTIType(results);
+    results.type = mbtiType;
+  }
+
+  // Generate interpretations based on scores
+  return interpretResults(test, results);
+};
+
+/**
+ * Determines the MBTI personality type from individual dimension scores
+ */
+const determineMBTIType = (results: Record<string, number | string>): string => {
+  const eScore = results['E-I'] || 0;
+  const nScore = results['S-N'] || 0;
+  const fScore = results['T-F'] || 0;
+  const pScore = results['J-P'] || 0;
+  
+  // If score is greater than half, choose the second letter, otherwise first
+  const eOrI = (eScore as number) > 1 ? 'E' : 'I';
+  const sOrN = (nScore as number) > 1 ? 'N' : 'S';
+  const tOrF = (fScore as number) > 1 ? 'F' : 'T';
+  const jOrP = (pScore as number) > 1 ? 'P' : 'J';
+  
+  return eOrI + sOrN + tOrF + jOrP;
+};
+
+/**
+ * Generates interpretations for test results based on scores and test interpretation guidelines
+ */
+const interpretResults = (test: Test, scores: Record<string, number | string>) => {
+  const interpretations: Record<string, string> = {};
+  const normalizedScores: Record<string, number> = {};
+
+  for (const [trait, interpretation] of Object.entries(test.interpretation)) {
+    // For trait-based continuous scores (big five, RIASEC)
+    if (trait !== 'type' && trait !== 'total' && typeof scores[trait] === 'number') {
+      const score = scores[trait] as number;
+      
+      // Normalize score to 0-100 range for specific tests
+      if (test.id === 1000) { // Big Five
+        // Normalize based on max possible score (10 questions × max value 5 = 50)
+        normalizedScores[trait] = Math.round((score / 50) * 100);
+        
+        // Interpret based on normalized score
+        if (normalizedScores[trait] < 40) {
+          interpretations[trait] = (interpretation as TraitInterpretation)['low'];
+        } else if (normalizedScores[trait] < 70) {
+          interpretations[trait] = (interpretation as TraitInterpretation)['medium'];
+        } else {
+          interpretations[trait] = (interpretation as TraitInterpretation)['high'];
+        }
+      } else if (test.id === 1004) { // RIASEC
+        // Normalize based on max possible score (3 questions × max value 5 = 15)
+        normalizedScores[trait] = Math.round((score / 15) * 100);
+        
+        // Interpret based on normalized score
+        if (normalizedScores[trait] < 40) {
+          interpretations[trait] = (interpretation as TraitInterpretation)['low'];
+        } else if (normalizedScores[trait] < 70) {
+          interpretations[trait] = (interpretation as TraitInterpretation)['medium'];
+        } else {
+          interpretations[trait] = (interpretation as TraitInterpretation)['high'];
+        }
+      } else if (test.id === 1006) { // Burnout
+        // Normalize based on max possible score (5 questions × max value 6 = 30)
+        normalizedScores[trait] = Math.round((score / 30) * 100);
+        
+        // Get the appropriate interpretation from ranges
+        if (score <= 9) {
+          interpretations[trait] = (interpretation as TraitInterpretation)['0-9'];
+        } else if (score <= 19) {
+          interpretations[trait] = (interpretation as TraitInterpretation)['10-19'];
+        } else {
+          interpretations[trait] = (interpretation as TraitInterpretation)['20-30'];
+        }
+      }
+    } 
+    // For total scores with range interpretations (PHQ-9, GAD-7, etc.)
+    else if (trait === 'total' && typeof scores[trait] === 'number') {
+      const score = scores[trait] as number;
+      
+      // Find the appropriate range for interpretation
+      const rangeKeys = Object.keys(interpretation as InterpretationRange);
+      
+      for (const range of rangeKeys) {
+        const [min, max] = range.split('-').map(Number);
+        
+        if (score >= min && score <= max) {
+          interpretations[trait] = (interpretation as InterpretationRange)[range];
+          break;
+        }
+      }
+    }
+    // For type-based results (MBTI)
+    else if (trait === 'type' && typeof scores['type'] === 'string') {
+      const typeCode = scores['type'] as string;
+      interpretations[trait] = (interpretation as TypeInterpretation)[typeCode] || 
+        'No interpretation available for this type.';
+    }
+  }
+
+  return {
+    scores: { ...scores, ...normalizedScores },
+    interpretations,
+    disclaimer: test.disclaimer
+  };
+};
+
+/**
+ * Get all available psychological tests
+ */
+export const getAllTests = () => {
+  return testDefinitions.tests.map(test => ({
+    id: test.id,
+    title: test.title,
+    description: test.description,
+    category: test.category || 'Psychology',
+    timeToComplete: test.timeToComplete || 10,
+    difficulty: test.difficulty || 'Medium',
+    tags: test.tags || []
+  }));
+};
+
+/**
+ * Get a specific test by ID with all its details
+ */
+export const getTestById = (testId: number) => {
+  const test = testDefinitions.tests.find(t => t.id === testId);
+  
+  if (!test) {
+    return null;
+  }
+  
+  return {
+    id: test.id,
+    title: test.title,
+    description: test.description,
+    instructions: test.instructions,
+    category: test.category || 'Psychology',
+    psychologySchool: test.psychologySchool || 'Mixed',
+    timeToComplete: test.timeToComplete || 10,
+    difficulty: test.difficulty || 'Medium',
+    tags: test.tags || [],
+    citation: test.citation || '',
+    disclaimer: test.disclaimer
+  };
+};
+
+/**
+ * Get questions for a specific test
+ */
+export const getTestQuestions = (testId: number) => {
+  const test = testDefinitions.tests.find(t => t.id === testId);
+  
+  if (!test) {
+    return [];
+  }
+  
+  return test.questions.map(q => ({
+    id: q.id,
+    text: q.text,
+    testId: testId,
+    type: q.options ? 'binary_choice' : 'multiple_choice',
+    required: true,
+    position: q.id,
+    dimension: q.dimension || q.trait || 'general',
+    part: q.part,
+    options: q.options
+  }));
+};
+
+/**
+ * Get options for a specific test
+ */
+export const getTestOptions = (testId: number) => {
+  const test = testDefinitions.tests.find(t => t.id === testId);
+  
+  if (!test) {
+    return [];
+  }
+  
+  // Handle special case for tests with separate anxiety/avoidance scales
+  if (test.optionsAvoidance) {
+    return {
+      default: test.options,
+      avoidance: test.optionsAvoidance
+    };
+  }
+  
+  return test.options;
+};
