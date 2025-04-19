@@ -306,7 +306,7 @@ const AIClinic: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                   {/* Chat messages area - takes up 3/4 on desktop */}
                   <div className="md:col-span-3 flex flex-col space-y-4">
-                    <ScrollArea className="h-[500px] pr-4">
+                    <ScrollArea className="h-[600px] pr-4">
                       <div className="flex flex-col space-y-4">
                         {messages.map((message, i) => (
                           <div 
