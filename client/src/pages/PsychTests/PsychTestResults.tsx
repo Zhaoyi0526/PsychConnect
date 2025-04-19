@@ -149,17 +149,33 @@ export default function PsychTestResults() {
                 </p>
               </div>
             </CardContent>
-            <CardFooter className="flex justify-between">
+            <CardFooter className="flex flex-col md:flex-row gap-4 justify-between">
+              <div className="flex gap-2 w-full md:w-auto">
+                <Button 
+                  variant="outline"
+                  className="flex-1 md:flex-auto"
+                  onClick={() => setLocation(`/psychology-tests/${result.test?.id}`)}
+                >
+                  {t('Retake Test')}
+                </Button>
+                <Button 
+                  variant="secondary"
+                  className="flex-1 md:flex-auto"
+                  onClick={() => setLocation('/psychology-tests')}
+                >
+                  {t('Explore More Tests')}
+                </Button>
+              </div>
               <Button 
-                variant="outline" 
-                onClick={() => setLocation(`/psychology-tests/${result.test?.id}`)}
+                className="w-full md:w-auto"
+                onClick={() => {
+                  // Prepare a message with test result information for Chat & Chill
+                  setLocation(`/ai-clinic`);
+                  // We'll add the functionality to pass test results to Chat & Chill in a future update
+                }}
               >
-                {t('Retake Test')}
-              </Button>
-              <Button 
-                onClick={() => setLocation('/psychology-tests')}
-              >
-                {t('Explore More Tests')}
+                <MessageCircle className="mr-2 h-4 w-4" />
+                {t('Discuss with AI')}
               </Button>
             </CardFooter>
           </Card>
