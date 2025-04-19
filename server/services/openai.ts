@@ -11,7 +11,7 @@ export interface ChatMessage {
 }
 
 // For generating psychological insights from test results
-export async function generatePsychologicalInsight(testTitle: string, testData: any, interpretationSummary: string) {
+export async function generatePsychologicalInsight(testTitle: string, testData: any, interpretationSummary: string): Promise<string> {
   try {
     // Using gpt-3.5-turbo for cost efficiency (switched from gpt-4o due to quota issues)
     const response = await openai.chat.completions.create({

@@ -897,15 +897,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Test results submission body:', JSON.stringify(req.body));
       
       try {
-        // Instead of using the schema validation, we'll manually process the data
-        // since the raw JSON validation is causing issues
-        const { testId, startedAt, completedAt, duration, rawResponses, scaleScores, interpretationSummary } = req.body;
+        // Extract test data from request
+        const { testId, startedAt, completedAt, duration, rawResponses } = req.body;
         
         if (!testId || isNaN(Number(testId))) {
           throw new Error('Invalid or missing testId');
         }
         
         const userId = req.user.id;
+        
+        // Parse raw responses if needed
+        let parsedResponses = {};
+        try {
+          parsedResponses = typeof rawResponses === 'string' 
+            ? JSON.parse(rawResponses) 
+            : rawResponses || {};
+        } catch (e) {
+          console.error('Error parsing raw responses:', e);
+          parsedResponses = {};
+        }
+        
+        // Import the test scoring service
+        const { processTestResults, generateInterpretation } = await import('./services/testScoringService');
+        
+        // Process the test results to get scale scores
+        const scaleScores = processTestResults(
+          testId.toString(), // Convert to string to match test definition IDs
+          parsedResponses
+        );
+        
+        if (scaleScores.error) {
+          throw new Error(`Error processing results: ${scaleScores.error}`);
+        }
+        
+        // Generate interpretation
+        const interpretationSummary = await generateInterpretation(
+          testId.toString(),
+          scaleScores,
+          parsedResponses
+        );
         
         // Create a sanitized payload
         const payload = {
@@ -914,9 +944,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           startedAt: startedAt ? new Date(startedAt) : new Date(),
           completedAt: completedAt ? new Date(completedAt) : null,
           duration: duration ? Number(duration) : null,
-          rawResponses: typeof rawResponses === 'string' ? rawResponses : JSON.stringify(rawResponses || {}),
-          scaleScores: typeof scaleScores === 'string' ? scaleScores : JSON.stringify(scaleScores || {}),
-          interpretationSummary: interpretationSummary || null
+          rawResponses: typeof rawResponses === 'string' ? rawResponses : JSON.stringify(parsedResponses),
+          scaleScores: typeof scaleScores === 'string' ? scaleScores : JSON.stringify(scaleScores),
+          interpretationSummary: interpretationSummary
         };
         
         console.log('Processed payload:', JSON.stringify(payload));

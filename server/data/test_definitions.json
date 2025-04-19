@@ -1,0 +1,304 @@
+{
+  "tests": [
+    {
+      "id": "big_five",
+      "title": "Big Five Personality Assessment",
+      "description": "The Big Five Personality Test measures the five major dimensions of personality: Openness, Conscientiousness, Extraversion, Agreeableness, and Neuroticism (OCEAN).",
+      "instructions": "Read each statement carefully and rate how accurately it describes you on a scale from 1 (Strongly Disagree) to 5 (Strongly Agree).",
+      "category": "personality",
+      "psychologySchool": "trait",
+      "timeToComplete": 10,
+      "popularity": 100,
+      "scales": [
+        {
+          "id": "openness",
+          "name": "Openness",
+          "description": "Openness reflects a person's willingness to try new things, their creativity, and their intellectual curiosity.",
+          "minScore": 0,
+          "maxScore": 100,
+          "questions": [1, 2, 3, 4]
+        },
+        {
+          "id": "conscientiousness",
+          "name": "Conscientiousness",
+          "description": "Conscientiousness reflects a person's tendency to be organized, goal-directed, and to delay gratification.",
+          "minScore": 0,
+          "maxScore": 100,
+          "questions": [5, 6, 7, 8]
+        },
+        {
+          "id": "extraversion",
+          "name": "Extraversion",
+          "description": "Extraversion reflects a person's tendency to seek stimulation and social interaction.",
+          "minScore": 0,
+          "maxScore": 100,
+          "questions": [9, 10, 11, 12]
+        },
+        {
+          "id": "agreeableness",
+          "name": "Agreeableness",
+          "description": "Agreeableness reflects a person's tendency to be compassionate, cooperative, and trusting of others.",
+          "minScore": 0,
+          "maxScore": 100,
+          "questions": [13, 14, 15, 16]
+        },
+        {
+          "id": "neuroticism",
+          "name": "Neuroticism",
+          "description": "Neuroticism reflects a person's tendency to experience negative emotions and emotional instability.",
+          "minScore": 0,
+          "maxScore": 100,
+          "questions": [17, 18, 19, 20]
+        }
+      ]
+    },
+    {
+      "id": "phq_9",
+      "title": "PHQ-9 Depression Screening",
+      "description": "The Patient Health Questionnaire (PHQ-9) is a self-administered tool used for screening, diagnosing, monitoring, and measuring the severity of depression.",
+      "instructions": "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
+      "category": "clinical",
+      "psychologySchool": "cognitive",
+      "timeToComplete": 5,
+      "popularity": 90,
+      "scales": [
+        {
+          "id": "depression",
+          "name": "Depression Severity",
+          "description": "PHQ-9 score indicating severity of depressive symptoms.",
+          "minScore": 0,
+          "maxScore": 27,
+          "questions": [101, 102, 103, 104, 105, 106, 107, 108, 109]
+        }
+      ]
+    },
+    {
+      "id": "gad_7",
+      "title": "GAD-7 Anxiety Assessment",
+      "description": "The Generalized Anxiety Disorder 7 (GAD-7) is a self-reported questionnaire for screening and measuring the severity of generalized anxiety disorder.",
+      "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems?",
+      "category": "clinical",
+      "psychologySchool": "cognitive",
+      "timeToComplete": 3,
+      "popularity": 85,
+      "scales": [
+        {
+          "id": "anxiety",
+          "name": "Anxiety Severity",
+          "description": "GAD-7 score indicating severity of anxiety symptoms.",
+          "minScore": 0,
+          "maxScore": 21,
+          "questions": [201, 202, 203, 204, 205, 206, 207]
+        }
+      ]
+    },
+    {
+      "id": "mbti",
+      "title": "Myers-Briggs Type Indicator (MBTI)",
+      "description": "The Myers-Briggs Type Indicator assesses psychological preferences in how people perceive the world and make decisions.",
+      "instructions": "For each question, choose the option that best describes your natural tendencies, not what you think is expected of you.",
+      "category": "personality",
+      "psychologySchool": "jungian",
+      "timeToComplete": 15,
+      "popularity": 95,
+      "scales": [
+        {
+          "id": "extraversion_introversion",
+          "name": "Extraversion vs. Introversion",
+          "description": "Where you focus your attention and get your energy",
+          "minScore": -20,
+          "maxScore": 20,
+          "questions": [301, 302, 303, 304, 305, 306, 307, 308, 309, 310]
+        },
+        {
+          "id": "sensing_intuition",
+          "name": "Sensing vs. Intuition",
+          "description": "How you take in information",
+          "minScore": -20,
+          "maxScore": 20,
+          "questions": [311, 312, 313, 314, 315, 316, 317, 318, 319, 320]
+        },
+        {
+          "id": "thinking_feeling",
+          "name": "Thinking vs. Feeling",
+          "description": "How you make decisions",
+          "minScore": -20,
+          "maxScore": 20,
+          "questions": [321, 322, 323, 324, 325, 326, 327, 328, 329, 330]
+        },
+        {
+          "id": "judging_perceiving",
+          "name": "Judging vs. Perceiving",
+          "description": "How you deal with the outer world",
+          "minScore": -20,
+          "maxScore": 20,
+          "questions": [331, 332, 333, 334, 335, 336, 337, 338, 339, 340]
+        }
+      ]
+    },
+    {
+      "id": "riasec",
+      "title": "Holland Code Career Assessment (RIASEC)",
+      "description": "This assessment helps identify your career interests based on six personality types: Realistic, Investigative, Artistic, Social, Enterprising, and Conventional.",
+      "instructions": "Rate how much you would enjoy the following activities on a scale from 1 (Strongly Dislike) to 5 (Strongly Enjoy).",
+      "category": "career",
+      "psychologySchool": "vocational",
+      "timeToComplete": 10,
+      "popularity": 80,
+      "scales": [
+        {
+          "id": "realistic",
+          "name": "Realistic",
+          "description": "Practical, physical, hands-on, tool-oriented",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410]
+        },
+        {
+          "id": "investigative",
+          "name": "Investigative",
+          "description": "Analytical, intellectual, scientific, explorative",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [411, 412, 413, 414, 415, 416, 417, 418, 419, 420]
+        },
+        {
+          "id": "artistic",
+          "name": "Artistic",
+          "description": "Creative, original, independent, chaotic",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [421, 422, 423, 424, 425, 426, 427, 428, 429, 430]
+        },
+        {
+          "id": "social",
+          "name": "Social",
+          "description": "Cooperative, supporting, helping, healing/nurturing",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [431, 432, 433, 434, 435, 436, 437, 438, 439, 440]
+        },
+        {
+          "id": "enterprising",
+          "name": "Enterprising",
+          "description": "Competitive environments, leadership, persuading",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [441, 442, 443, 444, 445, 446, 447, 448, 449, 450]
+        },
+        {
+          "id": "conventional",
+          "name": "Conventional",
+          "description": "Detail-oriented, organizing, clerical",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [451, 452, 453, 454, 455, 456, 457, 458, 459, 460]
+        }
+      ]
+    },
+    {
+      "id": "pss",
+      "title": "Perceived Stress Scale (PSS)",
+      "description": "The Perceived Stress Scale measures your perception of stress in your life, focusing on how unpredictable, uncontrollable, and overloaded you find your life.",
+      "instructions": "For each question, indicate how often you felt or thought a certain way during the last month.",
+      "category": "stress",
+      "psychologySchool": "cognitive",
+      "timeToComplete": 5,
+      "popularity": 75,
+      "scales": [
+        {
+          "id": "perceived_stress",
+          "name": "Perceived Stress",
+          "description": "Level of psychological stress experienced in the past month",
+          "minScore": 0,
+          "maxScore": 40,
+          "questions": [501, 502, 503, 504, 505, 506, 507, 508, 509, 510]
+        }
+      ]
+    },
+    {
+      "id": "burnout",
+      "title": "Burnout Assessment Scale",
+      "description": "This assessment measures your risk of burnout across different dimensions: emotional exhaustion, depersonalization, and personal accomplishment.",
+      "instructions": "How often do you experience the following? Rate from 1 (Never) to 5 (Very Often).",
+      "category": "work",
+      "psychologySchool": "occupational",
+      "timeToComplete": 7,
+      "popularity": 82,
+      "scales": [
+        {
+          "id": "emotional_exhaustion",
+          "name": "Emotional Exhaustion",
+          "description": "Feelings of being emotionally overextended and exhausted by work",
+          "minScore": 0,
+          "maxScore": 45,
+          "questions": [601, 602, 603, 604, 605, 606, 607, 608, 609]
+        },
+        {
+          "id": "depersonalization",
+          "name": "Depersonalization",
+          "description": "Impersonal response toward recipients of one's service or care",
+          "minScore": 0,
+          "maxScore": 25,
+          "questions": [610, 611, 612, 613, 614]
+        },
+        {
+          "id": "personal_accomplishment",
+          "name": "Personal Accomplishment",
+          "description": "Feelings of competence and achievement in one's work",
+          "minScore": 0,
+          "maxScore": 40,
+          "questions": [615, 616, 617, 618, 619, 620, 621, 622]
+        }
+      ]
+    },
+    {
+      "id": "self_esteem",
+      "title": "Rosenberg Self-Esteem Scale",
+      "description": "The Rosenberg Self-Esteem Scale measures global self-worth by measuring both positive and negative feelings about the self.",
+      "instructions": "Below is a list of statements dealing with your general feelings about yourself. Please indicate how strongly you agree or disagree with each statement.",
+      "category": "self-perception",
+      "psychologySchool": "humanistic",
+      "timeToComplete": 3,
+      "popularity": 78,
+      "scales": [
+        {
+          "id": "self_esteem",
+          "name": "Self-Esteem",
+          "description": "Overall sense of being capable, worthy, and competent",
+          "minScore": 0,
+          "maxScore": 30,
+          "questions": [701, 702, 703, 704, 705, 706, 707, 708, 709, 710]
+        }
+      ]
+    },
+    {
+      "id": "social_anxiety",
+      "title": "Social Anxiety Scale",
+      "description": "This assessment measures social anxiety and fear of negative evaluation in social situations.",
+      "instructions": "For each statement, indicate how characteristic it is of you on a scale from 1 (Not at all characteristic) to 5 (Extremely characteristic).",
+      "category": "anxiety",
+      "psychologySchool": "cognitive",
+      "timeToComplete": 8,
+      "popularity": 73,
+      "scales": [
+        {
+          "id": "social_avoidance",
+          "name": "Social Avoidance and Distress",
+          "description": "Tendency to avoid social interactions and experience distress during unavoidable social situations",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [801, 802, 803, 804, 805, 806, 807, 808, 809, 810]
+        },
+        {
+          "id": "fear_negative_evaluation",
+          "name": "Fear of Negative Evaluation",
+          "description": "Apprehension about others' evaluations, distress over negative evaluations, and avoidance of evaluative situations",
+          "minScore": 0,
+          "maxScore": 50,
+          "questions": [811, 812, 813, 814, 815, 816, 817, 818, 819, 820]
+        }
+      ]
+    }
+  ]
+}
