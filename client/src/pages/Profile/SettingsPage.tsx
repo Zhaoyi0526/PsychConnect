@@ -5,7 +5,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+import { checkAuthentication } from "@/lib/auth-utils";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -110,8 +110,28 @@ const SettingsPage = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const { user, logoutMutation } = useAuth();
+  const [user, setUser] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
+
+  // Authentication check using direct API
+  useEffect(() => {
+    const authenticate = async () => {
+      setIsLoading(true);
+      try {
+        const userData = await checkAuthentication();
+        console.log("Settings Page: Authentication successful", userData);
+        setUser(userData);
+      } catch (error) {
+        console.error("Authentication failed in Settings Page:", error);
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    authenticate();
+  }, []);
 
   // Initialize the profile form with user data
   const profileForm = useForm<ProfileFormValues>({
@@ -253,8 +273,12 @@ const SettingsPage = () => {
       });
       
       // Log the user out and redirect to the home page
-      logoutMutation.mutate();
-      setLocation("/");
+      fetch('/api/logout', { method: 'POST' })
+        .then(() => {
+          setUser(null);
+          setLocation("/auth");
+        })
+        .catch(error => console.error("Logout error:", error));
     }, 500);
   };
 
@@ -269,7 +293,7 @@ const SettingsPage = () => {
             </CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button onClick={() => setLocation("/login")}>
+            <Button onClick={() => setLocation("/auth")}>
               {t("auth.login")}
             </Button>
           </CardFooter>
