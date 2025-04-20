@@ -46,18 +46,40 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
   let isAuthenticated = !!externalIsAuthenticated;
   let user = externalUser;
   
+  // States for the sidebar component
+  const [apiUser, setApiUser] = useState<any>(null);
+  const [savedItemsCount, setSavedItemsCount] = useState(0);
+  const [authChecked, setAuthChecked] = useState(false);
+  
   // If props not provided, use direct API authentication
-  if (!externalIsAuthenticated && !externalUser) {
-    const [apiUser, setApiUser] = useState<any>(null);
-    const [authChecked, setAuthChecked] = useState(false);
-    
-    useEffect(() => {
+  useEffect(() => {
+    if (!externalIsAuthenticated && !externalUser) {
       // Use the consistent auth helper function
       checkAuthentication()
         .then(userData => {
           if (userData) {
             console.log("Sidebar: Direct API auth successful:", userData);
             setApiUser(userData);
+            
+            // Now that we have authentication, fetch saved items count
+            fetch('/api/user/interactions?interactionType=save', {
+              credentials: 'include' // Important: include cookies for auth
+            })
+              .then(res => {
+                if (!res.ok) {
+                  throw new Error('Failed to fetch saved items');
+                }
+                return res.json();
+              })
+              .then(data => {
+                if (Array.isArray(data)) {
+                  setSavedItemsCount(data.length);
+                  console.log("Saved items count loaded:", data.length);
+                }
+              })
+              .catch(err => {
+                console.error("Error fetching saved items count:", err.message);
+              });
           }
         })
         .catch(err => {
@@ -66,13 +88,33 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
         .finally(() => {
           setAuthChecked(true);
         });
-    }, []);
-    
-    // Update auth status if API check succeeded
-    if (apiUser) {
-      user = apiUser;
-      isAuthenticated = true;
+    } else if (externalUser) {
+      // If user is already provided via props, still fetch the saved items count
+      fetch('/api/user/interactions?interactionType=save', {
+        credentials: 'include'
+      })
+        .then(res => {
+          if (!res.ok) {
+            throw new Error('Failed to fetch saved items');
+          }
+          return res.json();
+        })
+        .then(data => {
+          if (Array.isArray(data)) {
+            setSavedItemsCount(data.length);
+            console.log("Saved items count loaded:", data.length);
+          }
+        })
+        .catch(err => {
+          console.error("Error fetching saved items count:", err.message);
+        });
     }
+  }, [externalIsAuthenticated, externalUser]);
+  
+  // Update auth status if API check succeeded
+  if (apiUser && !externalUser) {
+    user = apiUser;
+    isAuthenticated = true;
   }
 
   const links: SidebarLink[] = [
@@ -135,15 +177,20 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                 </Button>
               </Link>
               <Link 
-                to="/saved"
+                to={`/profile/${user?.username}?tab=saved`}
                 className="block"
               >
                 <Button
-                  variant={isActive("/saved") ? "secondary" : "ghost"}
+                  variant={isActive(`/profile/${user?.username}?tab=saved`) ? "secondary" : "ghost"}
                   className="w-full justify-start"
                 >
                   <Bookmark className="mr-2 h-4 w-4" />
                   {t("sidebar.saved")}
+                  {savedItemsCount > 0 && (
+                    <span className="ml-2 inline-flex items-center justify-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                      {savedItemsCount}
+                    </span>
+                  )}
                 </Button>
               </Link>
               <Link 

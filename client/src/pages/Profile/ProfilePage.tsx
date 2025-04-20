@@ -427,7 +427,7 @@ const ProfilePage = () => {
         
         {/* Main Content */}
         <div className="lg:col-span-2">
-          <Tabs defaultValue="contributions" className="w-full">
+          <Tabs defaultValue={window.location.search.includes('tab=saved') ? 'saved' : 'contributions'} className="w-full">
             <TabsList className="grid grid-cols-4 mb-6">
               <TabsTrigger value="contributions" className="flex items-center gap-2">
                 <FileText className="h-4 w-4" />
@@ -444,6 +444,11 @@ const ProfilePage = () => {
               <TabsTrigger value="saved" className="flex items-center gap-2">
                 <Bookmark className="h-4 w-4" />
                 <span className="hidden sm:inline">Saved Items</span>
+                {savedItems.length > 0 && (
+                  <span className="ml-1 inline-flex items-center justify-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                    {savedItems.length}
+                  </span>
+                )}
               </TabsTrigger>
             </TabsList>
             
