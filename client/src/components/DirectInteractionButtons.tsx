@@ -3,6 +3,7 @@ import { ThumbsUp, MessageSquare, Bookmark, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { notifySavedItemsChanged } from '@/lib/events';
 
 interface DirectInteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community';
@@ -147,6 +148,9 @@ export function DirectInteractionButtons({
       // Notify parent component
       onSaveSuccess(optimisticIsSaved);
       
+      // Notify other components about saved items changes (optimistic)
+      notifySavedItemsChanged();
+      
       // Then make the API request
       const response = await apiRequest('POST', '/api/save', {
         contentType,
@@ -162,6 +166,9 @@ export function DirectInteractionButtons({
           setInternalIsSaved(responseData.isSaved);
           onSaveSuccess(responseData.isSaved);
         }
+        
+        // Notify other components about saved items changes
+        notifySavedItemsChanged();
         
         // Refresh other components showing this data
         await Promise.all([

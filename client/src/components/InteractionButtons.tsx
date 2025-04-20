@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { queryClient } from '@/lib/queryClient';
 import { useQuery } from '@tanstack/react-query';
+import { notifySavedItemsChanged } from '@/lib/events';
 
 interface InteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community';
@@ -149,6 +150,9 @@ export function InteractionButtons({
       const newIsSaved = !isSaved;
       setIsSaved(newIsSaved);
       
+      // Notify other components about saved items changes (optimistic)
+      notifySavedItemsChanged();
+      
       // Make the API request
       const response = await apiRequest('POST', '/api/save', {
         contentType,
@@ -162,6 +166,9 @@ export function InteractionButtons({
       if (responseData && responseData.isSaved !== undefined) {
         setIsSaved(responseData.isSaved);
       }
+      
+      // Notify again with server-confirmed data
+      notifySavedItemsChanged();
       
       // COMPLETELY REFETCH all data instead of just invalidating
       // This ensures the UI gets fresh data immediately
@@ -189,6 +196,9 @@ export function InteractionButtons({
     } catch (error) {
       // Revert optimistic update on error
       setIsSaved(!isSaved);
+      
+      // Notify about the change (reverting optimistic update)
+      notifySavedItemsChanged();
       
       console.error('Error saving content:', error);
       toast({
