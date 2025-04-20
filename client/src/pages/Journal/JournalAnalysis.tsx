@@ -51,7 +51,9 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
     queryFn: async () => {
       const res = await fetch(`/api/journals/${id}/analyses`);
       if (!res.ok) throw new Error("Failed to fetch analyses");
-      return res.json();
+      const data = await res.json();
+      console.log("Raw analyses data from server:", data);
+      return data;
     },
     enabled: !!id
   });
@@ -81,12 +83,19 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
       }
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "Analysis complete",
         description: "Journal has been successfully analyzed.",
       });
+      
+      // Force refetch analyses to update the UI with the latest analysis
       refetchAnalyses();
+      
+      // Ensure we switch to insights tab to see the result
+      setActiveTab("insights");
+      
+      console.log("Analysis completed successfully:", data);
     },
     onError: (error: Error) => {
       toast({
@@ -131,12 +140,21 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
   // Get the result as parsed JSON with safe parsing
   let analysisResult = null;
   try {
-    if (latestAnalysis?.result) {
+    if (latestAnalysis?.analysisData) {
+      if (typeof latestAnalysis.analysisData === 'string') {
+        analysisResult = JSON.parse(latestAnalysis.analysisData);
+      } else {
+        analysisResult = latestAnalysis.analysisData;
+      }
+      console.log("Successfully parsed analysis data:", analysisResult);
+    } else if (latestAnalysis?.result) {
+      // For backward compatibility
       if (typeof latestAnalysis.result === 'string') {
         analysisResult = JSON.parse(latestAnalysis.result);
       } else {
         analysisResult = latestAnalysis.result;
       }
+      console.log("Using result field for analysis data:", analysisResult);
     }
   } catch (error) {
     console.error("Failed to parse analysis result:", error);
