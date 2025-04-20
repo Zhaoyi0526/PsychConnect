@@ -1,5 +1,11 @@
 import OpenAI from "openai";
-import { TEMPLATES, selectTemplate } from "./prompts";
+import { 
+  JOURNAL_ANALYSIS_PROMPT, 
+  JOURNAL_QUICK_ANALYSIS_PROMPT, 
+  JOURNAL_DEEP_ANALYSIS_PROMPT, 
+  JOURNAL_IMAGE_PROMPT, 
+  WEEKLY_SUMMARY_PROMPT 
+} from "./prompts";
 
 // Initialize OpenAI with API key from environment variables
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -217,10 +223,20 @@ export const analyzeJournalEntry = async (
     }
 
     // Select appropriate template based on mode or emotion score
-    const promptTemplate = selectTemplate(emotionScore, mode);
+    let promptTemplate: string;
+    if (mode === 'quick') {
+      promptTemplate = JOURNAL_QUICK_ANALYSIS_PROMPT;
+    } else if (mode === 'deep') {
+      promptTemplate = JOURNAL_DEEP_ANALYSIS_PROMPT;
+    } else {
+      // For 'auto' mode, select based on emotion score
+      promptTemplate = emotionScore > Number(process.env.DEFAULT_THRESHOLD || 30) 
+        ? JOURNAL_DEEP_ANALYSIS_PROMPT 
+        : JOURNAL_QUICK_ANALYSIS_PROMPT;
+    }
     
-    // Replace placeholder with actual journal text
-    const prompt = promptTemplate.replace('{journal_text}', journalText);
+    // Add journal text to prompt
+    const prompt = promptTemplate + `\n\nJournal Entry: ${journalText}`;
 
     // Call OpenAI API for analysis
     const response = await openai.chat.completions.create({
@@ -292,8 +308,8 @@ export const generateWeeklySummary = async (journalEntries: Array<{date: string,
       `Date: ${entry.date}\n${entry.text}\n---\n`
     ).join("\n");
 
-    // Replace placeholder in template
-    const prompt = TEMPLATES.WEEKLY_SUMMARY.replace('{journal_entries}', formattedEntries);
+    // Add journal entries to the prompt
+    const prompt = `${WEEKLY_SUMMARY_PROMPT}\n\nJournal Entries:\n${formattedEntries}`;
 
     // Call OpenAI API for summary
     const response = await openai.chat.completions.create({
@@ -389,12 +405,12 @@ export const generateJournalImage = async (journalText: string, style: string = 
     }
 
     // Create the image generation prompt
-    const imagePrompt = TEMPLATES.IMAGE_GENERATION
-      .replace('{primary_emotion}', extraction.primary_emotion || "reflective")
-      .replace('{key_theme}', extraction.key_theme || "introspection")
-      .replace('{setting_desc}', extraction.setting_desc || "personal space")
-      .replace('{color_mood}', extraction.color_mood || "gentle pastels")
-      .replace('{art_style}', style);
+    const imagePrompt = JOURNAL_IMAGE_PROMPT
+      .replace('{style}', style)
+      .replace('{text}', `This journal entry expresses feelings of ${extraction.primary_emotion || "reflection"} 
+      about ${extraction.key_theme || "personal experiences"}. 
+      The setting is ${extraction.setting_desc || "an inner landscape"}.
+      Use a color palette of ${extraction.color_mood || "gentle pastels"}.`);
 
     // Generate image using DALL-E
     const imageResponse = await openai.images.generate({

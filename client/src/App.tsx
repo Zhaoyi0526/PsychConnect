@@ -7,6 +7,7 @@ import AuthPage from "./pages/auth-page";
 import JournalList from "./pages/Journal/JournalList";
 import CreateJournal from "./pages/Journal/CreateJournal";
 import JournalDetail from "./pages/Journal/JournalDetail";
+import JournalAnalysis from "./pages/Journal/JournalAnalysis";
 import QuestionList from "./pages/QA/QuestionList";
 import AskQuestion from "./pages/QA/AskQuestion";
 import QuestionDetail from "./pages/QA/QuestionDetail";
@@ -38,6 +39,18 @@ const JournalDetailWrapper = () => {
   return (
     <ErrorBoundary>
       <JournalDetail id={id} />
+    </ErrorBoundary>
+  );
+};
+
+const JournalAnalysisWrapper = () => {
+  const [, params] = useRoute<{ id: string }>("/journals/:id/analyze");
+  
+  const Component = () => <JournalAnalysis />;
+  
+  return (
+    <ErrorBoundary>
+      <ProtectedRoute path="/journals/:id/analyze" component={Component} />
     </ErrorBoundary>
   );
 };
@@ -144,6 +157,11 @@ function App() {
         <Route path="/journals/create">
           <MainLayout>
             <ProtectedRoute path="/journals/create" component={CreateJournal} />
+          </MainLayout>
+        </Route>
+        <Route path="/journals/:id/analyze">
+          <MainLayout>
+            <JournalAnalysisWrapper />
           </MainLayout>
         </Route>
         <Route path="/journals/:id">

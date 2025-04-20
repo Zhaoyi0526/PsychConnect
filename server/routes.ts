@@ -27,13 +27,12 @@ import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 import { generateTherapeuticResponse, enrichTestResults } from "./services/openai";
 import { 
-  analyzeJournal, 
+  analyzeAndSaveJournal, 
   getJournalAnalyses, 
-  generateEntryImage, 
+  generateAndSaveJournalImage, 
   getJournalImages,
-  createWeeklySummary,
-  getWeeklySummaries,
-  getMoodTrends
+  generateAndSaveWeeklySummary,
+  getWeeklySummaries
 } from "./services/analysisService";
 
 // Helper function to validate request body
@@ -363,7 +362,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Mode must be 'auto', 'quick', or 'deep'" });
       }
       
-      const result = await analyzeJournal(journalId, mode);
+      const userId = req.user?.id || 1;
+      const result = await analyzeAndSaveJournal(journalId, userId, mode);
       
       if (!result.success) {
         return res.status(400).json({ 
@@ -409,9 +409,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const journalId = parseInt(req.params.id);
+      const userId = req.user?.id || 1;
       const { style = 'abstract watercolor' } = req.body;
       
-      const result = await generateEntryImage(journalId, style);
+      const result = await generateAndSaveJournalImage(journalId, userId, style);
       
       if (!result.success) {
         return res.status(400).json({ 
@@ -457,7 +458,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const userId = req.user.id;
-      const result = await createWeeklySummary(userId);
+      const result = await generateAndSaveWeeklySummary(userId);
       
       if (!result.success) {
         return res.status(400).json({ 
@@ -504,18 +505,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Authentication required' });
       }
       
-      const userId = req.user.id;
-      const days = req.query.days ? parseInt(req.query.days as string) : 30;
-      
-      const result = await getMoodTrends(userId, days);
-      
-      if (!result.success) {
-        return res.status(400).json({ 
-          message: result.error || 'Failed to fetch mood trends'
-        });
-      }
-      
-      res.status(200).json(result);
+      // Feature to be implemented in future updates
+      res.status(200).json({ 
+        success: true,
+        message: "Mood trends feature will be available in upcoming updates",
+        trends: []
+      });
     } catch (error: any) {
       console.error('Error fetching mood trends:', error);
       res.status(500).json({ message: error.message || 'An unexpected error occurred' });

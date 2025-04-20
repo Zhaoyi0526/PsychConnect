@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useRoute, useParams } from "wouter";
+import { Link, useRoute, useParams, useLocation } from "wouter";
 import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -17,7 +17,8 @@ import {
   Clock,
   ChevronLeft,
   Lock,
-  Users
+  Users,
+  BrainCog
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -140,6 +141,12 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
     
     // For now, return a generic name
     return "User";
+  };
+  
+  // Navigate to AI analysis page
+  const [_, navigate] = useLocation();
+  const goToAnalysisPage = () => {
+    navigate(`/journals/${id}/analyze`);
   };
 
   if (isLoadingJournal) {
@@ -277,6 +284,24 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
                 {tag}
               </Badge>
             ))}
+          </div>
+        )}
+        
+        {/* AI Analysis Button */}
+        {isAuthenticated && (
+          <div className="mt-8">
+            <Button 
+              onClick={goToAnalysisPage} 
+              variant="default" 
+              className="w-full sm:w-auto"
+              size="lg"
+            >
+              <BrainCog className="mr-2 h-5 w-5" />
+              Analyze with AI
+            </Button>
+            <p className="text-sm text-muted-foreground mt-2">
+              Get AI-powered insights about your journal entry's mood, emotions, and thought patterns.
+            </p>
           </div>
         )}
       </div>

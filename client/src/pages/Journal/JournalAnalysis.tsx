@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useParams, useNavigate } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -24,7 +24,7 @@ type AnalysisMode = 'auto' | 'quick' | 'deep';
 
 const JournalAnalysis = ({}: JournalAnalysisProps) => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<string>("insights");
   const [analysisMode, setAnalysisMode] = useState<AnalysisMode>("auto");
@@ -139,7 +139,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
       <Button 
         variant="ghost" 
         className="mb-6" 
-        onClick={() => navigate(`/journals/${id}`)}
+        onClick={() => setLocation(`/journals/${id}`)}
       >
         <ChevronLeft className="mr-2 h-4 w-4" /> Back to journal
       </Button>
