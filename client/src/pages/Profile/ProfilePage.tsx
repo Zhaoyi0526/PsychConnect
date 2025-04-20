@@ -251,9 +251,33 @@ const ProfilePage = () => {
         setArticles(mockArticles);
       });
       
-    // For journals, we'll still use mock data
-    // This would be replaced with an API call in a complete implementation
-    setJournals(mockJournals);
+    // Fetch user's journals
+    fetch('/api/journals')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          // Filter and map API data to Journal interface
+          const journalsData = data
+            .filter((j: any) => j.userId === userData?.id)
+            .slice(0, 3)
+            .map((journal: any) => ({
+              id: journal.id,
+              title: journal.title || "Untitled Journal",
+              createdAt: journal.createdAt || new Date().toISOString(),
+              snippet: journal.content ? 
+                journal.content.replace(/<[^>]*>/g, '').substring(0, 100) + "..." : 
+                "No content",
+              mood: journal.mood || "neutral"
+            }));
+          setJournals(journalsData);
+        } else {
+          setJournals([]);
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching journals:", err);
+        setJournals([]);
+      });
   };
 
   // Show loading indicator while auth is being checked
@@ -598,9 +622,9 @@ const ProfilePage = () => {
                   <CardTitle>Saved Items</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground">
-                    No saved items yet
-                  </p>
+                  <div className="space-y-4" id="saved-items-container">
+                    {/* We'll load this dynamically */}
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
