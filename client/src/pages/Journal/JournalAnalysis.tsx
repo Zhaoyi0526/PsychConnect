@@ -140,15 +140,23 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
   // Get the result as parsed JSON with safe parsing
   let analysisResult = null;
   try {
-    if (latestAnalysis?.analysisData) {
+    if (latestAnalysis?.data) {
+      if (typeof latestAnalysis.data === 'string') {
+        analysisResult = JSON.parse(latestAnalysis.data);
+      } else {
+        analysisResult = latestAnalysis.data;
+      }
+      console.log("Successfully parsed analysis data:", analysisResult);
+    } else if (latestAnalysis?.analysisData) {
+      // For backward compatibility with analysisData field
       if (typeof latestAnalysis.analysisData === 'string') {
         analysisResult = JSON.parse(latestAnalysis.analysisData);
       } else {
         analysisResult = latestAnalysis.analysisData;
       }
-      console.log("Successfully parsed analysis data:", analysisResult);
+      console.log("Using analysisData field:", analysisResult);
     } else if (latestAnalysis?.result) {
-      // For backward compatibility
+      // For backward compatibility with result field
       if (typeof latestAnalysis.result === 'string') {
         analysisResult = JSON.parse(latestAnalysis.result);
       } else {
@@ -465,11 +473,30 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
               {analysesData.analyses.map((analysis: any) => {
                 let result: any = {};
                 try {
-                  if (typeof analysis.result === 'string') {
-                    result = JSON.parse(analysis.result);
-                  } else {
-                    result = analysis.result || {};
+                  // Use data field (from the API)
+                  if (analysis.data) {
+                    if (typeof analysis.data === 'string') {
+                      result = JSON.parse(analysis.data);
+                    } else {
+                      result = analysis.data;
+                    }
+                  } 
+                  // Fallback to old field names (for backward compatibility)
+                  else if (analysis.analysisData) {
+                    if (typeof analysis.analysisData === 'string') {
+                      result = JSON.parse(analysis.analysisData);
+                    } else {
+                      result = analysis.analysisData;
+                    }
+                  } 
+                  else if (analysis.result) {
+                    if (typeof analysis.result === 'string') {
+                      result = JSON.parse(analysis.result);
+                    } else {
+                      result = analysis.result || {};
+                    }
                   }
+                  console.log(`Analysis history item ${analysis.id}:`, result);
                 } catch (error) {
                   console.error("Failed to parse analysis result in history:", error);
                   result = {}; // Fallback to empty object
