@@ -1,0 +1,8 @@
+<svg width="300" height="200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="200" fill="#0f766e" />
+  <circle cx="150" cy="100" r="50" fill="#14b8a6" opacity="0.6" />
+  <polygon points="130,70 130,130 180,100" fill="white" />
+  <text x="150" y="175" font-family="Arial" font-size="18" text-anchor="middle" fill="white">
+    Understanding Anxiety
+  </text>
+</svg>
