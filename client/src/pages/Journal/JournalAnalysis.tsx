@@ -128,11 +128,19 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
     ? analysesData.analyses[analysesData.analyses.length - 1] 
     : null;
 
-  // Get the result as parsed JSON
-  const analysisResult = latestAnalysis?.result ? 
-    (typeof latestAnalysis.result === 'string' ? 
-      JSON.parse(latestAnalysis.result) : latestAnalysis.result)
-    : null;
+  // Get the result as parsed JSON with safe parsing
+  let analysisResult = null;
+  try {
+    if (latestAnalysis?.result) {
+      if (typeof latestAnalysis.result === 'string') {
+        analysisResult = JSON.parse(latestAnalysis.result);
+      } else {
+        analysisResult = latestAnalysis.result;
+      }
+    }
+  } catch (error) {
+    console.error("Failed to parse analysis result:", error);
+  }
 
   return (
     <div className="container mx-auto py-6 max-w-5xl">
@@ -157,7 +165,10 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                 {new Date(journal?.createdAt).toLocaleDateString()}
               </p>
               <div className="bg-muted p-4 rounded-md max-h-[200px] overflow-y-auto mb-6">
-                <p className="whitespace-pre-wrap">{journal?.content}</p>
+                <div 
+                  className="prose prose-sm dark:prose-invert max-w-none"
+                  dangerouslySetInnerHTML={{ __html: journal?.content || '' }}
+                />
               </div>
             </>
           )}
@@ -264,15 +275,15 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-sm font-medium">Mood Score</span>
                         <span className="text-sm font-medium">
-                          {analysisResult.moodScore}/100
+                          {analysisResult?.moodScore || 0}/100
                         </span>
                       </div>
                       <Progress 
-                        value={analysisResult.moodScore} 
+                        value={analysisResult?.moodScore || 0} 
                         className={`h-2 ${
-                          analysisResult.moodScore < 30 ? '[--primary:theme(colors.red.500)]' :
-                          analysisResult.moodScore < 50 ? '[--primary:theme(colors.orange.500)]' :
-                          analysisResult.moodScore < 70 ? '[--primary:theme(colors.yellow.500)]' :
+                          (analysisResult?.moodScore || 0) < 30 ? '[--primary:theme(colors.red.500)]' :
+                          (analysisResult?.moodScore || 0) < 50 ? '[--primary:theme(colors.orange.500)]' :
+                          (analysisResult?.moodScore || 0) < 70 ? '[--primary:theme(colors.yellow.500)]' :
                           '[--primary:theme(colors.green.500)]'
                         }`}
                       />
@@ -281,11 +292,11 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                     <div className="mb-2">
                       <span className="text-sm font-medium block mb-1">Primary Emotion</span>
                       <Badge variant="outline" className="capitalize">
-                        {analysisResult.primaryEmotion}
+                        {analysisResult?.primaryEmotion || 'Unknown'}
                       </Badge>
                     </div>
                     
-                    {analysisResult.summary && (
+                    {analysisResult?.summary && (
                       <div className="mt-4">
                         <span className="text-sm font-medium block mb-1">Summary</span>
                         <p className="text-sm text-muted-foreground">
@@ -297,13 +308,13 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                   
                   <Card className="p-4">
                     <h3 className="text-lg font-semibold mb-2">Emotion Breakdown</h3>
-                    {analysisResult.emotionBreakdown && (
+                    {analysisResult?.emotionBreakdown && (
                       <div className="space-y-2">
                         {Object.entries(analysisResult.emotionBreakdown).map(([emotion, percentage]) => (
                           <div key={emotion}>
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-sm capitalize">{emotion}</span>
-                              <span className="text-sm">{percentage}%</span>
+                              <span className="text-sm">{String(percentage)}%</span>
                             </div>
                             <Progress 
                               value={Number(percentage)} 
@@ -322,7 +333,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                 <Card className="p-4">
                   <h3 className="text-lg font-semibold mb-4">Thought Patterns</h3>
                   <div className="space-y-4">
-                    {analysisResult.cognitiveDistortions.map((distortion, index) => (
+                    {analysisResult.cognitiveDistortions.map((distortion: any, index: number) => (
                       <div key={index} className="border-b pb-3 last:border-b-0 last:pb-0">
                         <h4 className="font-medium">{distortion.type}</h4>
                         <p className="text-sm text-muted-foreground italic my-1">
@@ -433,10 +444,18 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
             </div>
           ) : (
             <div className="space-y-4">
-              {analysesData.analyses.map((analysis) => {
-                const result = typeof analysis.result === 'string' 
-                  ? JSON.parse(analysis.result) 
-                  : analysis.result;
+              {analysesData.analyses.map((analysis: any) => {
+                let result: any = {};
+                try {
+                  if (typeof analysis.result === 'string') {
+                    result = JSON.parse(analysis.result);
+                  } else {
+                    result = analysis.result || {};
+                  }
+                } catch (error) {
+                  console.error("Failed to parse analysis result in history:", error);
+                  result = {}; // Fallback to empty object
+                }
                 
                 return (
                   <Card key={analysis.id} className="p-4">
@@ -450,18 +469,18 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                       <div>
                         <h4 className="text-sm font-medium mb-1">Mood Score</h4>
-                        <Progress value={result.moodScore} className="h-2 mb-1" />
-                        <p className="text-sm text-right">{result.moodScore}/100</p>
+                        <Progress value={result?.moodScore || 0} className="h-2 mb-1" />
+                        <p className="text-sm text-right">{result?.moodScore || 0}/100</p>
                       </div>
                       
                       <div>
                         <h4 className="text-sm font-medium mb-1">Primary Emotion</h4>
                         <Badge variant="outline" className="capitalize">
-                          {result.primaryEmotion}
+                          {result?.primaryEmotion || 'Unknown'}
                         </Badge>
                       </div>
                       
-                      {result.summary && (
+                      {result?.summary && (
                         <div className="md:col-span-3">
                           <h4 className="text-sm font-medium mb-1">Summary</h4>
                           <p className="text-sm text-muted-foreground">{result.summary}</p>
