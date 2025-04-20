@@ -61,6 +61,12 @@ export const analyzeAndSaveJournal = async (
       return analysis;
     }
 
+    // Prepare the data for database storage
+    // Ensure it's valid JSON by stringifying and parsing if needed
+    const analysisDataToStore = typeof analysis.result === 'string' 
+      ? JSON.parse(analysis.result) 
+      : analysis.result;
+    
     // Save the analysis to the database
     const [savedAnalysis] = await db
       .insert(journalAnalyses)
@@ -68,7 +74,7 @@ export const analyzeAndSaveJournal = async (
         journalId,
         userId,
         analysisType: mode === 'auto' ? (analysis.mode || 'standard') : mode,
-        analysisData: analysis.result,
+        analysisData: analysisDataToStore,
         createdAt: new Date()
       })
       .returning();

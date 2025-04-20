@@ -272,9 +272,7 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
         
         {/* Journal content */}
         <div className="prose prose-sm sm:prose lg:prose-lg dark:prose-invert max-w-none">
-          {journal.content.split('\n').map((paragraph: string, index: number) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          <div dangerouslySetInnerHTML={{ __html: journal.content }} />
         </div>
         
         {journal.tags && journal.tags.length > 0 && (

@@ -388,7 +388,9 @@ export const weeklySummaries = pgTable("weekly_summaries", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   weekStart: date("week_start").notNull(),
-  summary: text("summary").notNull(),
+  weekEnd: date("week_end").notNull(),
+  summaryData: json("summary_data").notNull(),
+  entryCount: integer("entry_count").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow()
 });
 
