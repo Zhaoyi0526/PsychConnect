@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json, uuid, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -367,3 +367,55 @@ export type InsertPsychTestScaleRange = z.infer<typeof insertPsychTestScaleRange
 
 export type PsychTestResult = typeof psychTestResults.$inferSelect;
 export type InsertPsychTestResult = z.infer<typeof insertPsychTestResultSchema>;
+
+// Journal Analyses - for AI insights on journal entries
+export const journalAnalyses = pgTable("journal_analyses", {
+  id: serial("id").primaryKey(),
+  journalId: integer("journal_id").notNull(),
+  messages: json("messages").notNull(), // Conversation history with AI
+  result: json("result").notNull(), // Parsed insights JSON
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertJournalAnalysisSchema = createInsertSchema(journalAnalyses).omit({
+  id: true,
+  createdAt: true
+});
+
+// Weekly Summaries - for periodic insights
+export const weeklySummaries = pgTable("weekly_summaries", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  weekStart: date("week_start").notNull(),
+  summary: text("summary").notNull(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertWeeklySummarySchema = createInsertSchema(weeklySummaries).omit({
+  id: true,
+  createdAt: true
+});
+
+// Journal Images - for AI-generated visualizations
+export const journalImages = pgTable("journal_images", {
+  id: serial("id").primaryKey(),
+  journalId: integer("journal_id").notNull(),
+  url: text("url").notNull(),
+  style: text("style").notNull(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const insertJournalImageSchema = createInsertSchema(journalImages).omit({
+  id: true,
+  createdAt: true
+});
+
+// Define types for easier use
+export type JournalAnalysis = typeof journalAnalyses.$inferSelect;
+export type InsertJournalAnalysis = z.infer<typeof insertJournalAnalysisSchema>;
+
+export type WeeklySummary = typeof weeklySummaries.$inferSelect;
+export type InsertWeeklySummary = z.infer<typeof insertWeeklySummarySchema>;
+
+export type JournalImage = typeof journalImages.$inferSelect;
+export type InsertJournalImage = z.infer<typeof insertJournalImageSchema>;

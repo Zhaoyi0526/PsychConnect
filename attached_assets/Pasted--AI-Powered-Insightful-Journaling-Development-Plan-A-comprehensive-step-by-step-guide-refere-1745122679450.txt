@@ -1,0 +1,242 @@
+**AI‑Powered Insightful Journaling Development Plan**
+
+_A comprehensive, step‑by‑step guide referencing your existing Mindelix codebase (PsychConnect) to implement Journaling Insights, Weekly Summaries, A/B testing, and Image‑Generation._
+
+---
+
+## 1. Codebase Structure
+
+Your project root is `PsychConnect/`:
+```
+PsychConnect/
+├─ client/             ← React+Tailwind frontend
+│  ├─ public/
+│  └─ src/
+│     ├─ components/
+│     ├─ pages/
+│     │  ├─ Journal/
+│     │  │  ├─ JournalListWrapper.tsx
+│     │  │  └─ JournalEditor.tsx
+│     │  └─ AIClinic/
+│     │     └─ AIClinic.tsx
+│     └─ App.tsx       ← main router
+├─ server/             ← Express+Drizzle backend
+│  ├─ db.ts            ← database connection & Drizzle setup
+│  ├─ storage.ts       ← file/image storage logic
+│  ├─ auth.ts          ← authentication routes
+│  ├─ routes.ts        ← main API router
+│  ├─ services/        ← business logic modules
+│  │  ├─ journalService.ts
+│  │  ├─ analysisService.ts
+│  │  └─ notificationService.ts
+│  └─ index.ts         ← server bootstrap
+├─ drizzle.config.ts   ← Drizzle‑Kit config for migrations
+├─ vite.config.ts
+├─ tailwind.config.ts
+└─ package.json
+```
+
+All new code lives under `client/src/**/*` and `server/**/*`. No other modules need modification.
+
+---
+
+## 2. Database Schema Changes (Drizzle Migrations)
+
+Create a new migration file under `prisma/migrations/` (or as configured in `drizzle.config.ts`) with these SQL statements:
+
+```sql
+-- add visibility to journals
+ALTER TABLE journals
+  ADD COLUMN visibility TEXT NOT NULL DEFAULT 'private';
+
+-- new table analyses
+CREATE TABLE analyses (
+  id SERIAL PRIMARY KEY,
+  journal_id UUID REFERENCES journals(id) ON DELETE CASCADE,
+  messages JSONB NOT NULL,
+  result JSONB NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- weekly summaries
+CREATE TABLE weekly_summaries (
+  id SERIAL PRIMARY KEY,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  week_start DATE NOT NULL,
+  summary TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- images table
+CREATE TABLE images (
+  id SERIAL PRIMARY KEY,
+  journal_id UUID REFERENCES journals(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  style TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+```
+Then run:
+```bash
+dotenv -e .env drizzle-kit push --preview
+```  
+Adjust `drizzle.config.ts` if needed.
+
+---
+
+## 3. Backend Implementation (`PsychConnect/server`)
+
+### 3.1 Journal Service Updates (`services/journalService.ts`)
+- Extend `createJournal()` to accept `visibility: 'private'|'public'`.
+- In `getJournals(userId)`, filter out others’ private entries.
+- Add `getSharedJournal(uuid)` to return only if `visibility === 'public'`.
+
+### 3.2 Analysis Service (`services/analysisService.ts`)
+- New method `analyzeJournal(journalId: string, mode: 'auto'|'quick'|'deep')`
+  1. Load entry text via `journalService.getById`.
+  2. Pre‑scan emotions: use lightweight sentiment analyzer (e.g., OpenAI or local model) → `emotionScore`.
+  3. Determine template: compare `emotionScore` to threshold X (configurable via `process.env.DEFAULT_THRESHOLD` or LaunchDarkly flag). Override with `mode` if provided.
+  4. Inject `{journal_text}` into the selected template (stored in `prompts.ts`).
+  5. Call OpenAI ChatCompletion.
+  6. Persist `{ messages, result }` in `analyses` table via Drizzle queries in `db.ts`.
+  7. Return parsed JSON (`moodScore`, `emotionBreakdown`, `distortions`, `topics`, `recommendations`).
+
+### 3.3 Prompt Templates (`services/prompts.ts`)
+```ts
+export const TEMPLATES = {
+  MOOD_ONLY: `SYSTEM: You are an empathetic mood analyzer...
+USER: {journal_text}`,
+  CBT_DEEP: `SYSTEM: You are a compassionate CBT coach. Identify up to three cognitive distortions, highlight sentences, offer reframes, and suggest micro‑exercises.
+USER: {journal_text}`
+};
+```
+
+### 3.4 Weekly Summary Job (`services/notificationService.ts`)
+- Add a cron task (e.g., `node-cron` in `index.ts`) running Sundays 02:00 UTC:
+  1. Query `analyses` for each user’s past 7 days.
+  2. Build summary prompt and call OpenAI.
+  3. Insert into `weekly_summaries`.
+  4. Prune old messages beyond 7 days; replace with summary context for next runs.
+
+### 3.5 Notifications (`services/notificationService.ts`)
+- Methods to subscribe users to:
+  - Weekly summary emails (send via SMTP or mail service).
+  - Journaling reminders (use Web Push / FCM integration in `storage.ts`).
+- New routes in `routes.ts`:
+  ```ts
+  router.post('/notifications/subscribe', notificationController.subscribe);
+  ```
+
+### 3.6 Image Generation (`services/analysisService.ts` or new `imageService.ts`)
+- Method `generateEntryImages(journalId: string, style: string)`:
+  1. Extract `{main_emotion, key_theme, setting_desc, color_mood}` via existing NLP utilities.
+  2. Select prompt template from `prompts.ts`.
+  3. Call OpenAI Image API (`dall-e-3`) with `n=4`.
+  4. Store each `{url, style}` in `images` table.
+  5. Return array of URLs.
+- New route in `routes.ts`:
+  ```ts
+  router.post('/journals/:id/generate-image', imageController.generate);
+  ```
+
+---
+
+## 4. Front‑End Changes (`PsychConnect/client/src`)
+
+### 4.1 Journal List & Feed
+- In `pages/JournalListWrapper.tsx`, add icons for `journal.visibility`.
+- New page `pages/FeedWrapper.tsx` using `/api/feed`.
+
+### 4.2 Journal Editor
+- In `pages/JournalEditor.tsx`:
+  - Add `<Switch>` bound to `visibility` (default `private`).
+  - Mood slider optional component above `<textarea>`.
+  - Sticky `<Button onClick={() => analyzeJournal(id, 'auto')}>Analyze</Button>`.
+  - New `<Button>` for `Visualize My Entry`.
+
+### 4.3 Analysis Results Component
+- Create `components/JournalInsights.tsx`:
+  - Props: `insights` containing `moodScore`, `distortions[]`, etc.
+  - Use `recharts` for gauge & pie charts.
+  - Map `distortions` to `<Card>` with “Reframe” inline edit.
+  - Display `topics` as `<Chip>`s.
+
+### 4.4 Trends Dashboard
+- New page `pages/TrendWrapper.tsx`:
+  - Call `/api/weekly-summaries` and `/api/trends`.
+  - Render line chart (`moodScore` over time) and word cloud (use lightweight lib).
+
+### 4.5 Settings Integration
+- In `pages/SettingsWrapper.tsx`, update sidebar:
+  ```jsx
+  <NavItem to="/settings/journaling">Journaling Insights</NavItem>
+  <NavItem to="/settings/notifications">Notifications</NavItem>
+  ```
+- Create `pages/settings/JournalingInsights.tsx` with toggles:
+  - Enable insights, save history, crisis scanning, default visibility radio.
+- Extend `pages/settings/Notifications.tsx`:
+  - Weekly summary email schedule, journaling reminder time picker.
+
+### 4.6 Visualize Entry Flow
+- In `JournalInsights.tsx`, add handler for `Generate Image`:
+  ```ts
+  const imgs = await api.post('/journals/'+id+'/generate-image',{ style });
+  setImages(imgs);
+  ```
+- Modal component `components/ImageModal.tsx` showing thumbnails with actions.
+
+---
+
+## 5. API Endpoints Summary
+
+| Method | Endpoint                             | In Files                     |
+|--------|--------------------------------------|------------------------------|
+| POST   | /api/journals                        | `server/routes.ts`           |
+| GET    | /api/journals                        | `server/routes.ts`           |
+| GET    | /api/journals/:id                    | `server/routes.ts`           |
+| POST   | /api/journals/:id/analyze            | `routes.ts` → `analysisService.analyzeJournal` |
+| POST   | /api/journals/:id/generate-image     | `routes.ts` → `imageService.generateEntryImages` |
+| GET    | /api/feed                            | `routes.ts` → `journalService.getPublicFeed` |
+| GET    | /share/:uuid                         | `routes.ts` → `journalService.getSharedJournal` |
+| GET    | /api/weekly-summaries                | `routes.ts` → `notificationService.getSummaries` |
+| POST   | /api/notifications/subscribe         | `routes.ts` → `notificationService.subscribe` |
+
+---
+
+## 6. A/B Testing Configuration
+
+- In `server/services/analysisService.ts`:
+  ```ts
+  const thresholds = process.env.FEATURE_THRESHOLD_GROUPS.split(',').map(Number);
+  const threshold = userFeatureFlag('thresholdGroup') || process.env.DEFAULT_THRESHOLD;
+  ```
+- Assign flag `thresholdGroup` on first analyze call in `routes.ts`.
+- Track events with existing analytics middleware.
+
+---
+
+## 7. Environment Variables
+
+Update `.env` at `PsychConnect/.env`:
+```
+OPENAI_API_KEY=...
+FEATURE_THRESHOLD_GROUPS=10,20,30
+DEFAULT_THRESHOLD=20
+DALL_E_MODEL=dall-e-3
+```  
+Restart server after changes.
+
+---
+
+## 8. Testing & Deployment
+
+1. **Migrations**: `npm run db:push` (Drizzle).
+2. **Unit Tests**: add tests under `server/test` and `client/src/__tests__`.
+3. **E2E**: Cypress project in `PsychConnect/e2e` (if exists) or add.
+4. **Staging**: enable features via feature flags, verify flows.
+5. **Monitor**: watch OpenAI usage in Replit environment.
+
+---
+
+*This document strictly modifies only the Journals/Insights/Feed/Settings modules in the existing PsychConnect codebase. All file paths refer to your current structure.*
+

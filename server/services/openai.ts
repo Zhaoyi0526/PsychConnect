@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { TEMPLATES, selectTemplate } from "./prompts";
 
 // Initialize OpenAI with API key from environment variables
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -168,6 +169,255 @@ You may reference these results if relevant to the user's questions, but don't f
       success: false,
       error: error.message || "Unknown error",
       message: "Failed to generate a response. Please try again later."
+    };
+  }
+};
+
+/**
+ * Analyze a journal entry and generate psychological insights
+ * 
+ * @param journalText - The journal entry text to analyze
+ * @param mode - Analysis mode: 'auto' (default), 'quick', or 'deep'
+ * @returns JSON object with psychological insights
+ */
+export const analyzeJournalEntry = async (
+  journalText: string,
+  mode: 'auto' | 'quick' | 'deep' = 'auto'
+) => {
+  try {
+    // Check if API key is available
+    if (!process.env.OPENAI_API_KEY) {
+      console.warn("OpenAI API key not available. Skipping journal analysis.");
+      return {
+        success: false,
+        message: "AI analysis unavailable. Please check API configuration."
+      };
+    }
+
+    // Pre-scan for emotion intensity to determine template (for 'auto' mode)
+    let emotionScore = 0;
+    if (mode === 'auto') {
+      // Quick emotion intensity check
+      const preScanResponse = await openai.chat.completions.create({
+        model: MODEL,
+        messages: [
+          { 
+            role: "system", 
+            content: "You are an emotion detection system. Evaluate the emotional intensity of this journal entry on a scale of 0-100, where 0 is completely neutral and 100 is extremely intense emotion. Return only a number." 
+          },
+          { role: "user", content: journalText }
+        ],
+        temperature: 0.3,
+        max_tokens: 10,
+      });
+      
+      // Parse the emotion score
+      const scoreText = preScanResponse.choices[0].message.content?.trim() || "0";
+      emotionScore = parseInt(scoreText.replace(/\D/g, "")) || 0;
+    }
+
+    // Select appropriate template based on mode or emotion score
+    const promptTemplate = selectTemplate(emotionScore, mode);
+    
+    // Replace placeholder with actual journal text
+    const prompt = promptTemplate.replace('{journal_text}', journalText);
+
+    // Call OpenAI API for analysis
+    const response = await openai.chat.completions.create({
+      model: MODEL,
+      messages: [
+        { role: "system", content: "You are a psychology journal analysis system. Analyze the journal entry and respond with JSON only." },
+        { role: "user", content: prompt }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.7,
+      max_tokens: 1000,
+    });
+
+    const analysisText = response.choices[0].message.content;
+    
+    // Parse the JSON response
+    let result;
+    try {
+      result = JSON.parse(analysisText || "{}");
+    } catch (e) {
+      console.error("Error parsing OpenAI response:", e);
+      return {
+        success: false,
+        error: "Failed to parse analysis results",
+        message: "There was an error processing your journal entry. Please try again."
+      };
+    }
+
+    return {
+      success: true,
+      result,
+      mode: mode === 'auto' ? (emotionScore > Number(process.env.DEFAULT_THRESHOLD || 30) ? 'deep' : 'quick') : mode,
+      emotionScore,
+      messages: [
+        { role: "system", content: "You are a psychology journal analysis system." },
+        { role: "user", content: prompt },
+        { role: "assistant", content: analysisText || "" }
+      ]
+    };
+  } catch (error: any) {
+    console.error("Error analyzing journal entry:", error);
+    return {
+      success: false,
+      error: error.message || "Unknown error",
+      message: "Failed to analyze journal entry. Please try again later."
+    };
+  }
+};
+
+/**
+ * Generate a weekly summary from multiple journal entries
+ * 
+ * @param journalEntries - Array of journal entries from the past week
+ * @returns Summary insights as JSON
+ */
+export const generateWeeklySummary = async (journalEntries: Array<{date: string, text: string}>) => {
+  try {
+    // Check if API key is available
+    if (!process.env.OPENAI_API_KEY) {
+      console.warn("OpenAI API key not available. Skipping weekly summary.");
+      return {
+        success: false,
+        message: "AI summary unavailable. Please check API configuration."
+      };
+    }
+
+    // Format the journal entries for the prompt
+    const formattedEntries = journalEntries.map(entry => 
+      `Date: ${entry.date}\n${entry.text}\n---\n`
+    ).join("\n");
+
+    // Replace placeholder in template
+    const prompt = TEMPLATES.WEEKLY_SUMMARY.replace('{journal_entries}', formattedEntries);
+
+    // Call OpenAI API for summary
+    const response = await openai.chat.completions.create({
+      model: MODEL,
+      messages: [
+        { role: "system", content: "You are a psychology journal analysis system creating weekly summaries. Respond with JSON only." },
+        { role: "user", content: prompt }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.7,
+      max_tokens: 1000,
+    });
+
+    const summaryText = response.choices[0].message.content;
+    
+    // Parse the JSON response
+    let result;
+    try {
+      result = JSON.parse(summaryText || "{}");
+    } catch (e) {
+      console.error("Error parsing OpenAI weekly summary response:", e);
+      return {
+        success: false,
+        error: "Failed to parse summary results",
+        message: "There was an error generating your weekly summary. Please try again."
+      };
+    }
+
+    return {
+      success: true,
+      result,
+      entryCount: journalEntries.length,
+      dateRange: {
+        start: journalEntries[0]?.date,
+        end: journalEntries[journalEntries.length - 1]?.date
+      }
+    };
+  } catch (error: any) {
+    console.error("Error generating weekly summary:", error);
+    return {
+      success: false,
+      error: error.message || "Unknown error",
+      message: "Failed to generate weekly summary. Please try again later."
+    };
+  }
+};
+
+/**
+ * Generate an image based on journal content
+ * 
+ * @param journalText - The journal text to visualize
+ * @param style - Desired art style
+ * @returns URL to the generated image
+ */
+export const generateJournalImage = async (journalText: string, style: string = 'abstract watercolor') => {
+  try {
+    // Check if API key is available
+    if (!process.env.OPENAI_API_KEY) {
+      console.warn("OpenAI API key not available. Skipping image generation.");
+      return {
+        success: false,
+        message: "AI image generation unavailable. Please check API configuration."
+      };
+    }
+
+    // Extract key elements from journal text
+    const extractionResponse = await openai.chat.completions.create({
+      model: MODEL,
+      messages: [
+        { 
+          role: "system", 
+          content: "Extract the emotional essence from this journal entry. Respond in JSON format with: primary_emotion (1-2 words), key_theme (1-3 words), setting_desc (brief location/context), color_mood (color palette that fits the mood)." 
+        },
+        { role: "user", content: journalText }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.7,
+      max_tokens: 150,
+    });
+    
+    // Parse the extraction response
+    let extraction;
+    try {
+      extraction = JSON.parse(extractionResponse.choices[0].message.content || "{}");
+    } catch (e) {
+      console.error("Error parsing extraction response:", e);
+      extraction = {
+        primary_emotion: "contemplative",
+        key_theme: "reflection",
+        setting_desc: "inner landscape",
+        color_mood: "cool blues and purples"
+      };
+    }
+
+    // Create the image generation prompt
+    const imagePrompt = TEMPLATES.IMAGE_GENERATION
+      .replace('{primary_emotion}', extraction.primary_emotion || "reflective")
+      .replace('{key_theme}', extraction.key_theme || "introspection")
+      .replace('{setting_desc}', extraction.setting_desc || "personal space")
+      .replace('{color_mood}', extraction.color_mood || "gentle pastels")
+      .replace('{art_style}', style);
+
+    // Generate image using DALL-E
+    const imageResponse = await openai.images.generate({
+      model: "dall-e-3",
+      prompt: imagePrompt,
+      n: 1,
+      size: "1024x1024",
+      quality: "standard",
+    });
+
+    return {
+      success: true,
+      url: imageResponse.data[0].url,
+      style,
+      prompt: imagePrompt,
+      elements: extraction
+    };
+  } catch (error: any) {
+    console.error("Error generating journal image:", error);
+    return {
+      success: false,
+      error: error.message || "Unknown error",
+      message: "Failed to generate image. Please try again later."
     };
   }
 };
