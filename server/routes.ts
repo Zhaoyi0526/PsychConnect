@@ -386,7 +386,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const journalId = parseInt(req.params.id);
-      const result = await getJournalAnalyses(journalId);
+      const userId = req.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const result = await getJournalAnalyses(journalId, userId);
       
       if (!result.success) {
         return res.status(400).json({ 
@@ -435,7 +441,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const journalId = parseInt(req.params.id);
-      const result = await getJournalImages(journalId);
+      const userId = req.user?.id;
+      
+      if (!userId) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const result = await getJournalImages(journalId, userId);
       
       if (!result.success) {
         return res.status(400).json({ 
