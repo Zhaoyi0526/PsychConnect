@@ -127,10 +127,27 @@ const Header = () => {
     <header className="sticky top-0 z-50 shadow-sm bg-card dark:bg-card border-b border-border">
       <div className="md:px-6 px-4">
         <div className="flex items-center justify-between h-24">
-          {/* Logo */}
+          {/* Logo - Responsive with different logos for different screen sizes */}
           <div className="flex items-center pl-0">
             <Link to="/">
-              <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-24 w-auto" />
+              {/* Desktop/Large Logo */}
+              <img 
+                src="/logos/website-logo.png" 
+                alt="Mindelix Logo" 
+                className="hidden lg:block h-24 w-auto" 
+              />
+              {/* Tablet Logo */}
+              <img 
+                src="/logos/tablet-logo.png" 
+                alt="Mindelix Logo" 
+                className="hidden md:block lg:hidden h-20 w-auto" 
+              />
+              {/* Mobile Logo */}
+              <img 
+                src="/logos/mobile-logo.png" 
+                alt="Mindelix Logo" 
+                className="block md:hidden h-16 w-auto" 
+              />
             </Link>
           </div>
 

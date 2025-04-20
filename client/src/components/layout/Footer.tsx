@@ -47,8 +47,24 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
           <div className="lg:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
-              <BrainCog className="h-6 w-6 text-primary" />
-              <span className="text-xl font-heading font-bold">{t("footer.title")}</span>
+              {/* Desktop/Large Logo */}
+              <img 
+                src="/logos/website-logo.png" 
+                alt="Mindelix Logo" 
+                className="hidden lg:block h-12 w-auto" 
+              />
+              {/* Tablet Logo */}
+              <img 
+                src="/logos/tablet-logo.png" 
+                alt="Mindelix Logo" 
+                className="hidden md:block lg:hidden h-10 w-auto" 
+              />
+              {/* Mobile Logo */}
+              <img 
+                src="/logos/mobile-logo.png" 
+                alt="Mindelix Logo" 
+                className="block md:hidden h-9 w-auto" 
+              />
             </div>
             <p className="text-muted-foreground mb-4">
               {t("footer.description")}
