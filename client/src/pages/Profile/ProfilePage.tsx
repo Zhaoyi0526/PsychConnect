@@ -64,72 +64,7 @@ interface Article {
   readingTime: string;
 }
 
-// This would come from the API in a real application
-const mockCommunities: Community[] = [
-  {
-    id: 1,
-    name: "Cognitive Psychology",
-    description: "Exploring cognitive processes, perception, and memory",
-    memberCount: 1240,
-  },
-  {
-    id: 2,
-    name: "Mental Health Awareness",
-    description: "Supporting mental health education and awareness",
-    memberCount: 870,
-  },
-  {
-    id: 3,
-    name: "Psychotherapy Methods",
-    description: "Discussing different therapy approaches and techniques",
-    memberCount: 542,
-  },
-];
-
-const mockJournals: Journal[] = [
-  {
-    id: 1,
-    title: "Reflections on Cognitive Behavioral Therapy",
-    createdAt: "2023-10-12",
-    tags: ["CBT", "Reflection", "Therapy"],
-  },
-  {
-    id: 2,
-    title: "My Journey with Mindfulness Meditation",
-    createdAt: "2023-09-21",
-    tags: ["Mindfulness", "Meditation", "Well-being"],
-  },
-];
-
-const mockQuestions: Question[] = [
-  {
-    id: 1,
-    title: "What are the most effective approaches for anxiety disorders?",
-    createdAt: "2023-10-05",
-    answersCount: 8,
-  },
-  {
-    id: 2,
-    title: "How can I better understand my client's resistance to change?",
-    createdAt: "2023-09-18",
-    answersCount: 12,
-  },
-];
-
-const mockArticles: Article[] = [
-  {
-    id: 1,
-    title: "The Impact of Social Media on Mental Health",
-    createdAt: "2023-10-10",
-    readingTime: "8 min",
-  },
-  {
-    id: 2,
-    title: "Understanding the Psychology of Decision-Making",
-    createdAt: "2023-08-25",
-    readingTime: "12 min",
-  },
-];
+// Note: All mock data has been removed in favor of real API data
 
 const ProfilePage = () => {
   const [matched, params] = useRoute<{ username: string }>("/profile/:username");
@@ -196,12 +131,12 @@ const ProfilePage = () => {
           }));
           setCommunities(communitiesData);
         } else {
-          setCommunities(mockCommunities);
+          setCommunities([]);
         }
       })
       .catch(err => {
         console.error("Error fetching communities:", err);
-        setCommunities(mockCommunities);
+        setCommunities([]);
       });
       
     // Fetch user's questions
@@ -219,14 +154,14 @@ const ProfilePage = () => {
               createdAt: question.createdAt || new Date().toISOString(),
               answersCount: question.answersCount || 0
             }));
-          setQuestions(questionsData.length > 0 ? questionsData : mockQuestions);
+          setQuestions(questionsData.length > 0 ? questionsData : []);
         } else {
-          setQuestions(mockQuestions);
+          setQuestions([]);
         }
       })
       .catch(err => {
         console.error("Error fetching questions:", err);
-        setQuestions(mockQuestions);
+        setQuestions([]);
       });
     
     // Fetch user's articles
@@ -244,14 +179,14 @@ const ProfilePage = () => {
               createdAt: article.createdAt || new Date().toISOString(),
               readingTime: `${Math.ceil(((article.content || '').length) / 1000)} min`
             }));
-          setArticles(articlesData.length > 0 ? articlesData : mockArticles);
+          setArticles(articlesData.length > 0 ? articlesData : []);
         } else {
-          setArticles(mockArticles);
+          setArticles([]);
         }
       })
       .catch(err => {
         console.error("Error fetching articles:", err);
-        setArticles(mockArticles);
+        setArticles([]);
       });
       
     // Fetch user's journals
@@ -270,7 +205,8 @@ const ProfilePage = () => {
               snippet: journal.content ? 
                 journal.content.replace(/<[^>]*>/g, '').substring(0, 100) + "..." : 
                 "No content",
-              mood: journal.mood || "neutral"
+              mood: journal.mood || "neutral",
+              tags: journal.tags || []
             }));
           setJournals(journalsData);
         } else {
@@ -300,7 +236,14 @@ const ProfilePage = () => {
             }
             
             // Group saved items by content type
-            const contentTypes = [...new Set(data.map((item: any) => item.contentType))];
+            // Extract unique content types
+            const contentTypesMap: {[key: string]: boolean} = {};
+            data.forEach((item: any) => {
+              if (item.contentType) {
+                contentTypesMap[item.contentType] = true;
+              }
+            });
+            const contentTypes = Object.keys(contentTypesMap);
             
             contentTypes.forEach((contentType: string) => {
               const itemsOfType = data.filter((item: any) => item.contentType === contentType);
@@ -656,13 +599,15 @@ const ProfilePage = () => {
                             <span className="text-sm text-muted-foreground">
                               {new Date(journal.createdAt).toLocaleDateString()}
                             </span>
-                            <div className="flex gap-1">
-                              {journal.tags.map((tag, index) => (
-                                <Badge key={index} variant="secondary" className="text-xs">
-                                  {tag}
-                                </Badge>
-                              ))}
-                            </div>
+                            {journal.tags && journal.tags.length > 0 && (
+                              <div className="flex gap-1">
+                                {journal.tags.map((tag, index) => (
+                                  <Badge key={index} variant="secondary" className="text-xs">
+                                    {tag}
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
