@@ -45,7 +45,9 @@ interface Journal {
   id: number;
   title: string;
   createdAt: string;
-  tags: string[];
+  snippet?: string;
+  mood?: string;
+  tags?: string[];
 }
 
 interface Question {
@@ -144,6 +146,7 @@ const ProfilePage = () => {
   const [journals, setJournals] = useState<Journal[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
+  const [savedItems, setSavedItems] = useState<any[]>([]);
 
   // Fetch user data directly from API
   useEffect(() => {
@@ -277,6 +280,111 @@ const ProfilePage = () => {
       .catch(err => {
         console.error("Error fetching journals:", err);
         setJournals([]);
+      });
+      
+    // Fetch user's saved items
+    fetch('/api/user/interactions?interactionType=save')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setSavedItems(data);
+          
+          // Process saved items based on content type
+          const savedItemsContainer = document.getElementById('saved-items-container');
+          if (savedItemsContainer) {
+            savedItemsContainer.innerHTML = ''; // Clear container
+            
+            if (data.length === 0) {
+              savedItemsContainer.innerHTML = '<p class="text-muted-foreground">No saved items yet</p>';
+              return;
+            }
+            
+            // Group saved items by content type
+            const contentTypes = [...new Set(data.map((item: any) => item.contentType))];
+            
+            contentTypes.forEach((contentType: string) => {
+              const itemsOfType = data.filter((item: any) => item.contentType === contentType);
+              
+              // Skip if no items of this type
+              if (itemsOfType.length === 0) return;
+              
+              // Create section for this content type
+              const sectionEl = document.createElement('div');
+              sectionEl.className = 'mb-4';
+              
+              // Add section title
+              const titleEl = document.createElement('h3');
+              titleEl.className = 'text-lg font-medium mb-2';
+              titleEl.textContent = contentType.charAt(0).toUpperCase() + contentType.slice(1) + 's';
+              sectionEl.appendChild(titleEl);
+              
+              // Add items list
+              const listEl = document.createElement('div');
+              listEl.className = 'space-y-2';
+              
+              itemsOfType.forEach((savedItem: any) => {
+                // Get the actual content item from our state
+                let contentItem;
+                let itemLink = '#';
+                
+                // Determine the correct link and title based on content type
+                switch(contentType) {
+                  case 'article':
+                    itemLink = `/articles/${savedItem.contentId}`;
+                    contentItem = articles.find(a => a.id === savedItem.contentId);
+                    break;
+                  case 'journal':
+                    itemLink = `/journals/${savedItem.contentId}`;
+                    contentItem = journals.find(j => j.id === savedItem.contentId);
+                    break;
+                  case 'question':
+                    itemLink = `/qa/${savedItem.contentId}`;
+                    contentItem = questions.find(q => q.id === savedItem.contentId);
+                    break;
+                  default:
+                    itemLink = `/${contentType}s/${savedItem.contentId}`;
+                }
+                
+                // Create item element
+                const itemEl = document.createElement('div');
+                itemEl.className = 'border-b pb-2 last:border-0 last:pb-0';
+                
+                // Create link with title
+                const linkEl = document.createElement('a');
+                linkEl.href = itemLink;
+                linkEl.className = 'font-medium hover:text-primary';
+                linkEl.textContent = contentItem ? contentItem.title : `${contentType} #${savedItem.contentId}`;
+                
+                // Create date
+                const dateEl = document.createElement('div');
+                dateEl.className = 'text-sm text-muted-foreground';
+                dateEl.textContent = `Saved on ${new Date(savedItem.createdAt).toLocaleDateString()}`;
+                
+                // Append elements
+                itemEl.appendChild(linkEl);
+                itemEl.appendChild(dateEl);
+                listEl.appendChild(itemEl);
+              });
+              
+              sectionEl.appendChild(listEl);
+              savedItemsContainer.appendChild(sectionEl);
+            });
+          }
+        } else {
+          const savedItemsContainer = document.getElementById('saved-items-container');
+          if (savedItemsContainer) {
+            savedItemsContainer.innerHTML = '<p class="text-muted-foreground">No saved items yet</p>';
+          }
+          setSavedItems([]);
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching saved items:", err);
+        const savedItemsContainer = document.getElementById('saved-items-container');
+        if (savedItemsContainer) {
+          savedItemsContainer.innerHTML = '<p class="text-muted-foreground">Error loading saved items</p>';
+        }
+        setSavedItems([]);
       });
   };
 
