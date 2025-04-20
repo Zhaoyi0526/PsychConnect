@@ -79,7 +79,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const userId = req.user.id;
       const contentType = req.query.contentType as string | undefined;
-      const interactions = await storage.getUserInteractions(userId, contentType);
+      const interactionType = req.query.interactionType as string | undefined;
+      
+      let interactions;
+      if (interactionType) {
+        // If interaction type specified (like 'save'), use specific method
+        interactions = await storage.getUserInteractionsByType(userId, interactionType);
+      } else {
+        // Otherwise use the general method
+        interactions = await storage.getUserInteractions(userId, contentType);
+      }
       
       res.status(200).json(interactions);
     } catch (error) {
