@@ -269,12 +269,11 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                       </div>
                       <Progress 
                         value={analysisResult.moodScore} 
-                        className="h-2" 
-                        indicatorClassName={`${
-                          analysisResult.moodScore < 30 ? 'bg-red-500' :
-                          analysisResult.moodScore < 50 ? 'bg-orange-500' :
-                          analysisResult.moodScore < 70 ? 'bg-yellow-500' :
-                          'bg-green-500'
+                        className={`h-2 ${
+                          analysisResult.moodScore < 30 ? '[--primary:theme(colors.red.500)]' :
+                          analysisResult.moodScore < 50 ? '[--primary:theme(colors.orange.500)]' :
+                          analysisResult.moodScore < 70 ? '[--primary:theme(colors.yellow.500)]' :
+                          '[--primary:theme(colors.green.500)]'
                         }`}
                       />
                     </div>
@@ -308,7 +307,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                             </div>
                             <Progress 
                               value={Number(percentage)} 
-                              className="h-1" 
+                              className="h-1"
                             />
                           </div>
                         ))}
