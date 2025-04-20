@@ -26,6 +26,15 @@ import { setupAuth } from "./auth";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 import { generateTherapeuticResponse, enrichTestResults } from "./services/openai";
+import { 
+  analyzeJournal, 
+  getJournalAnalyses, 
+  generateEntryImage, 
+  getJournalImages,
+  createWeeklySummary,
+  getWeeklySummaries,
+  getMoodTrends
+} from "./services/analysisService";
 
 // Helper function to validate request body
 function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
@@ -332,6 +341,184 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).end();
     } catch (error) {
       res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  /* 
+   * Journal Analysis Routes
+   */
+  
+  // Analyze a journal entry
+  app.post('/api/journals/:id/analyze', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const journalId = parseInt(req.params.id);
+      const { mode = 'auto' } = req.body;
+      
+      // Validate the mode
+      if (!['auto', 'quick', 'deep'].includes(mode)) {
+        return res.status(400).json({ message: "Mode must be 'auto', 'quick', or 'deep'" });
+      }
+      
+      const result = await analyzeJournal(journalId, mode);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error || 'Failed to analyze journal'
+        });
+      }
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error analyzing journal:', error);
+      res.status(500).json({ message: error.message || 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get analyses for a journal entry
+  app.get('/api/journals/:id/analyses', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const journalId = parseInt(req.params.id);
+      const result = await getJournalAnalyses(journalId);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error || 'Failed to fetch journal analyses'
+        });
+      }
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error fetching journal analyses:', error);
+      res.status(500).json({ message: error.message || 'An unexpected error occurred' });
+    }
+  });
+  
+  // Generate an image for a journal entry
+  app.post('/api/journals/:id/generate-image', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const journalId = parseInt(req.params.id);
+      const { style = 'abstract watercolor' } = req.body;
+      
+      const result = await generateEntryImage(journalId, style);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error || 'Failed to generate image'
+        });
+      }
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error generating journal image:', error);
+      res.status(500).json({ message: error.message || 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get images for a journal entry
+  app.get('/api/journals/:id/images', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const journalId = parseInt(req.params.id);
+      const result = await getJournalImages(journalId);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error || 'Failed to fetch journal images'
+        });
+      }
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error fetching journal images:', error);
+      res.status(500).json({ message: error.message || 'An unexpected error occurred' });
+    }
+  });
+  
+  // Create a weekly summary for a user
+  app.post('/api/journals/weekly-summary', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const userId = req.user.id;
+      const result = await createWeeklySummary(userId);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.message || result.error || 'Failed to create weekly summary'
+        });
+      }
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error creating weekly summary:', error);
+      res.status(500).json({ message: error.message || 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get weekly summaries for a user
+  app.get('/api/journals/weekly-summaries', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const userId = req.user.id;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 4;
+      
+      const result = await getWeeklySummaries(userId, limit);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error || 'Failed to fetch weekly summaries'
+        });
+      }
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error fetching weekly summaries:', error);
+      res.status(500).json({ message: error.message || 'An unexpected error occurred' });
+    }
+  });
+  
+  // Get mood trends for a user
+  app.get('/api/journals/mood-trends', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const userId = req.user.id;
+      const days = req.query.days ? parseInt(req.query.days as string) : 30;
+      
+      const result = await getMoodTrends(userId, days);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: result.error || 'Failed to fetch mood trends'
+        });
+      }
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error fetching mood trends:', error);
+      res.status(500).json({ message: error.message || 'An unexpected error occurred' });
     }
   });
   
