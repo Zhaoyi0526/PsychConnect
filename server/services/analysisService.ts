@@ -375,23 +375,25 @@ export const generateAndSaveWeeklySummary = async (
  */
 export const getWeeklySummaries = async (userId: number, limit?: number) => {
   try {
-    // Get weekly summaries for the user, with optional limit
-    let query = db
+    // Get weekly summaries for the user
+    let summaryQuery = db
       .select()
       .from(weeklySummaries)
       .where(eq(weeklySummaries.userId, userId))
-      .orderBy(desc(weeklySummaries.weekStart));
+      .orderBy(weeklySummaries.weekStart);
+    
+    // Convert to array and reverse for newest first
+    const summaries = await summaryQuery;
+    const orderedSummaries = [...summaries].reverse();
     
     // Apply limit if provided
-    if (limit && limit > 0) {
-      query = query.limit(limit);
-    }
-    
-    const summaries = await query;
+    const limitedSummaries = limit && limit > 0 
+      ? orderedSummaries.slice(0, limit) 
+      : orderedSummaries;
 
     return {
       success: true,
-      summaries: summaries.map(summary => ({
+      summaries: limitedSummaries.map(summary => ({
         id: summary.id,
         weekStart: summary.weekStart,
         weekEnd: summary.weekEnd,
