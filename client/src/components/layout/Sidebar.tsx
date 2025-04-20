@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { checkAuthentication } from "@/lib/auth-utils";
+import { eventBus } from "@/lib/events";
 
 interface SidebarLink {
   path: string;
@@ -50,6 +51,50 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
   const [apiUser, setApiUser] = useState<any>(null);
   const [savedItemsCount, setSavedItemsCount] = useState(0);
   const [authChecked, setAuthChecked] = useState(false);
+
+  // Function to fetch saved items count
+  const fetchSavedItemsCount = async (userData: any) => {
+    if (!userData) return;
+    
+    try {
+      const res = await fetch('/api/user/interactions?interactionType=save', {
+        credentials: 'include' // Important: include cookies for auth
+      });
+      
+      if (!res.ok) {
+        throw new Error('Failed to fetch saved items');
+      }
+      
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        setSavedItemsCount(data.length);
+        console.log("Saved items count loaded:", data.length);
+      }
+    } catch (err: any) {
+      console.error("Error fetching saved items count:", err.message);
+    }
+  };
+  
+  // Subscribe to saved-items-changed events
+  useEffect(() => {
+    // Define the event handler
+    const handleSavedItemsChanged = () => {
+      console.log("Sidebar: Saved items changed event received");
+      // Use the authenticated user, whichever is available
+      const currentUser = apiUser || externalUser;
+      if (currentUser) {
+        fetchSavedItemsCount(currentUser);
+      }
+    };
+    
+    // Subscribe to the event
+    const unsubscribe = eventBus.subscribe('saved-items-changed', handleSavedItemsChanged);
+    
+    // Cleanup on component unmount
+    return () => {
+      unsubscribe();
+    };
+  }, [apiUser, externalUser]);
   
   // If props not provided, use direct API authentication
   useEffect(() => {
@@ -62,24 +107,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
             setApiUser(userData);
             
             // Now that we have authentication, fetch saved items count
-            fetch('/api/user/interactions?interactionType=save', {
-              credentials: 'include' // Important: include cookies for auth
-            })
-              .then(res => {
-                if (!res.ok) {
-                  throw new Error('Failed to fetch saved items');
-                }
-                return res.json();
-              })
-              .then(data => {
-                if (Array.isArray(data)) {
-                  setSavedItemsCount(data.length);
-                  console.log("Saved items count loaded:", data.length);
-                }
-              })
-              .catch(err => {
-                console.error("Error fetching saved items count:", err.message);
-              });
+            fetchSavedItemsCount(userData);
           }
         })
         .catch(err => {
@@ -90,24 +118,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
         });
     } else if (externalUser) {
       // If user is already provided via props, still fetch the saved items count
-      fetch('/api/user/interactions?interactionType=save', {
-        credentials: 'include'
-      })
-        .then(res => {
-          if (!res.ok) {
-            throw new Error('Failed to fetch saved items');
-          }
-          return res.json();
-        })
-        .then(data => {
-          if (Array.isArray(data)) {
-            setSavedItemsCount(data.length);
-            console.log("Saved items count loaded:", data.length);
-          }
-        })
-        .catch(err => {
-          console.error("Error fetching saved items count:", err.message);
-        });
+      fetchSavedItemsCount(externalUser);
     }
   }, [externalIsAuthenticated, externalUser]);
   
