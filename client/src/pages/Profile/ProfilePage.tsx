@@ -218,115 +218,30 @@ const ProfilePage = () => {
         setJournals([]);
       });
       
-    // Fetch user's saved items
-    fetch('/api/user/interactions?interactionType=save')
-      .then(res => res.json())
+    // Fetch user's saved items using credentials
+    fetch('/api/user/interactions?interactionType=save', {
+      credentials: 'include' // Important: include cookies for auth
+    })
+      .then(res => {
+        if (!res.ok) {
+          if (res.status === 401) {
+            throw new Error('Authentication required');
+          }
+          throw new Error('Failed to fetch saved items');
+        }
+        return res.json();
+      })
       .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setSavedItems(data);
-          
-          // Process saved items based on content type
-          const savedItemsContainer = document.getElementById('saved-items-container');
-          if (savedItemsContainer) {
-            savedItemsContainer.innerHTML = ''; // Clear container
-            
-            if (data.length === 0) {
-              savedItemsContainer.innerHTML = '<p class="text-muted-foreground">No saved items yet</p>';
-              return;
-            }
-            
-            // Group saved items by content type
-            // Extract unique content types
-            const contentTypesMap: {[key: string]: boolean} = {};
-            data.forEach((item: any) => {
-              if (item.contentType) {
-                contentTypesMap[item.contentType] = true;
-              }
-            });
-            const contentTypes = Object.keys(contentTypesMap);
-            
-            contentTypes.forEach((contentType: string) => {
-              const itemsOfType = data.filter((item: any) => item.contentType === contentType);
-              
-              // Skip if no items of this type
-              if (itemsOfType.length === 0) return;
-              
-              // Create section for this content type
-              const sectionEl = document.createElement('div');
-              sectionEl.className = 'mb-4';
-              
-              // Add section title
-              const titleEl = document.createElement('h3');
-              titleEl.className = 'text-lg font-medium mb-2';
-              titleEl.textContent = contentType.charAt(0).toUpperCase() + contentType.slice(1) + 's';
-              sectionEl.appendChild(titleEl);
-              
-              // Add items list
-              const listEl = document.createElement('div');
-              listEl.className = 'space-y-2';
-              
-              itemsOfType.forEach((savedItem: any) => {
-                // Get the actual content item from our state
-                let contentItem;
-                let itemLink = '#';
-                
-                // Determine the correct link and title based on content type
-                switch(contentType) {
-                  case 'article':
-                    itemLink = `/articles/${savedItem.contentId}`;
-                    contentItem = articles.find(a => a.id === savedItem.contentId);
-                    break;
-                  case 'journal':
-                    itemLink = `/journals/${savedItem.contentId}`;
-                    contentItem = journals.find(j => j.id === savedItem.contentId);
-                    break;
-                  case 'question':
-                    itemLink = `/qa/${savedItem.contentId}`;
-                    contentItem = questions.find(q => q.id === savedItem.contentId);
-                    break;
-                  default:
-                    itemLink = `/${contentType}s/${savedItem.contentId}`;
-                }
-                
-                // Create item element
-                const itemEl = document.createElement('div');
-                itemEl.className = 'border-b pb-2 last:border-0 last:pb-0';
-                
-                // Create link with title
-                const linkEl = document.createElement('a');
-                linkEl.href = itemLink;
-                linkEl.className = 'font-medium hover:text-primary';
-                linkEl.textContent = contentItem ? contentItem.title : `${contentType} #${savedItem.contentId}`;
-                
-                // Create date
-                const dateEl = document.createElement('div');
-                dateEl.className = 'text-sm text-muted-foreground';
-                dateEl.textContent = `Saved on ${new Date(savedItem.createdAt).toLocaleDateString()}`;
-                
-                // Append elements
-                itemEl.appendChild(linkEl);
-                itemEl.appendChild(dateEl);
-                listEl.appendChild(itemEl);
-              });
-              
-              sectionEl.appendChild(listEl);
-              savedItemsContainer.appendChild(sectionEl);
-            });
-          }
+          console.log("Saved items loaded:", data.length);
         } else {
-          const savedItemsContainer = document.getElementById('saved-items-container');
-          if (savedItemsContainer) {
-            savedItemsContainer.innerHTML = '<p class="text-muted-foreground">No saved items yet</p>';
-          }
+          console.warn("Invalid saved items data format:", data);
           setSavedItems([]);
         }
       })
       .catch(err => {
-        console.error("Error fetching saved items:", err);
-        const savedItemsContainer = document.getElementById('saved-items-container');
-        if (savedItemsContainer) {
-          savedItemsContainer.innerHTML = '<p class="text-muted-foreground">Error loading saved items</p>';
-        }
+        console.error("Error fetching saved items:", err.message);
         setSavedItems([]);
       });
   };
@@ -675,8 +590,64 @@ const ProfilePage = () => {
                   <CardTitle>Saved Items</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4" id="saved-items-container">
-                    {/* We'll load this dynamically */}
+                  <div className="space-y-4">
+                    {savedItems.length > 0 ? (
+                      <>
+                        {/* Group saved items by content type */}
+                        {Object.entries(
+                          savedItems.reduce((acc: Record<string, any[]>, item) => {
+                            const contentType = item.contentType;
+                            if (!acc[contentType]) {
+                              acc[contentType] = [];
+                            }
+                            acc[contentType].push(item);
+                            return acc;
+                          }, {})
+                        ).map(([contentType, items]) => (
+                          <div key={contentType} className="mb-4">
+                            <h3 className="text-lg font-medium mb-2">
+                              {contentType.charAt(0).toUpperCase() + contentType.slice(1)}s
+                            </h3>
+                            <div className="space-y-2">
+                              {items.map((item) => {
+                                let contentItem;
+                                let itemLink = '#';
+                                
+                                switch (contentType) {
+                                  case 'article':
+                                    itemLink = `/articles/${item.contentId}`;
+                                    contentItem = articles.find(a => a.id === item.contentId);
+                                    break;
+                                  case 'journal':
+                                    itemLink = `/journals/${item.contentId}`;
+                                    contentItem = journals.find(j => j.id === item.contentId);
+                                    break;
+                                  case 'question':
+                                    itemLink = `/qa/${item.contentId}`;
+                                    contentItem = questions.find(q => q.id === item.contentId);
+                                    break;
+                                  default:
+                                    itemLink = `/${contentType}s/${item.contentId}`;
+                                }
+                                
+                                return (
+                                  <div key={item.id} className="border-b pb-2 last:border-0 last:pb-0">
+                                    <Link to={itemLink} className="font-medium hover:text-primary">
+                                      {contentItem ? contentItem.title : `${contentType} #${item.contentId}`}
+                                    </Link>
+                                    <div className="text-sm text-muted-foreground">
+                                      Saved on {new Date(item.createdAt).toLocaleDateString()}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    ) : (
+                      <p className="text-muted-foreground">No saved items yet</p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
