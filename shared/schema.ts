@@ -374,7 +374,7 @@ export const journalAnalyses = pgTable("journal_analyses", {
   journalId: integer("journal_id").notNull(),
   userId: integer("user_id").notNull(),
   analysisType: text("analysis_type").notNull(), // 'quick', 'deep', 'standard'
-  analysisData: json("analysis_data").notNull(), // Parsed insights JSON
+  analysisData: json("analysis_data").notNull(), // Parsed insights JSON 
   createdAt: timestamp("created_at").defaultNow()
 });
 

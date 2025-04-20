@@ -6,7 +6,7 @@ import {
   weeklySummaries
 } from "../../shared/schema";
 import { analyzeJournalEntry, generateJournalImage, generateWeeklySummary } from "./openai";
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, eq, gte, lte, desc } from "drizzle-orm";
 import { startOfWeek, endOfWeek, subDays, format } from "date-fns";
 
 /**
@@ -291,8 +291,9 @@ export const generateAndSaveWeeklySummary = async (
         id: existingSummaries[0].id,
         weekRange: {
           start: formattedStart,
-          end: formattedEnd
-        }
+          end: existingSummaries[0].weekEnd || formattedEnd
+        },
+        entryCount: existingSummaries[0].entryCount || 0
       };
     }
 
@@ -327,6 +328,11 @@ export const generateAndSaveWeeklySummary = async (
       return summaryResult;
     }
 
+    // Make sure the summary data is properly formatted as JSON
+    const summaryDataToStore = typeof summaryResult.result === 'string'
+      ? JSON.parse(summaryResult.result)
+      : summaryResult.result;
+
     // Save the summary to the database
     const [savedSummary] = await db
       .insert(weeklySummaries)
@@ -334,7 +340,7 @@ export const generateAndSaveWeeklySummary = async (
         userId,
         weekStart: formattedStart,
         weekEnd: formattedEnd,
-        summaryData: summaryResult.result,
+        summaryData: summaryDataToStore,
         entryCount: journalEntries.length,
         createdAt: new Date()
       })
@@ -364,16 +370,24 @@ export const generateAndSaveWeeklySummary = async (
  * Get all weekly summaries for a user
  * 
  * @param userId - The ID of the user
+ * @param limit - Optional limit on number of results
  * @returns Array of weekly summaries
  */
-export const getWeeklySummaries = async (userId: number) => {
+export const getWeeklySummaries = async (userId: number, limit?: number) => {
   try {
-    // Get all weekly summaries for the user
-    const summaries = await db
+    // Get weekly summaries for the user, with optional limit
+    let query = db
       .select()
       .from(weeklySummaries)
       .where(eq(weeklySummaries.userId, userId))
-      .orderBy(weeklySummaries.weekStart);
+      .orderBy(desc(weeklySummaries.weekStart));
+    
+    // Apply limit if provided
+    if (limit && limit > 0) {
+      query = query.limit(limit);
+    }
+    
+    const summaries = await query;
 
     return {
       success: true,
