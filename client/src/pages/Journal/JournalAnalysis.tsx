@@ -354,7 +354,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                   <Card className="p-4">
                     <h3 className="text-lg font-semibold mb-2">Strengths</h3>
                     <ul className="list-disc pl-5 space-y-1">
-                      {analysisResult.strengths.map((strength, index) => (
+                      {analysisResult.strengths.map((strength: string, index: number) => (
                         <li key={index} className="text-sm">{strength}</li>
                       ))}
                     </ul>
@@ -365,7 +365,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
                   <Card className="p-4">
                     <h3 className="text-lg font-semibold mb-2">Recommended Exercises</h3>
                     <ul className="list-disc pl-5 space-y-1">
-                      {analysisResult.recommendedExercises.map((exercise, index) => (
+                      {analysisResult.recommendedExercises.map((exercise: string, index: number) => (
                         <li key={index} className="text-sm">{exercise}</li>
                       ))}
                     </ul>
@@ -402,7 +402,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {imagesData.images.map((image) => (
+              {imagesData.images.map((image: any) => (
                 <Card key={image.id} className="overflow-hidden">
                   <div className="aspect-square relative">
                     <img 
