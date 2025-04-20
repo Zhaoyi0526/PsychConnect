@@ -372,8 +372,9 @@ export type InsertPsychTestResult = z.infer<typeof insertPsychTestResultSchema>;
 export const journalAnalyses = pgTable("journal_analyses", {
   id: serial("id").primaryKey(),
   journalId: integer("journal_id").notNull(),
-  messages: json("messages").notNull(), // Conversation history with AI
-  result: json("result").notNull(), // Parsed insights JSON
+  userId: integer("user_id").notNull(),
+  analysisType: text("analysis_type").notNull(), // 'quick', 'deep', 'standard'
+  analysisData: json("analysis_data").notNull(), // Parsed insights JSON
   createdAt: timestamp("created_at").defaultNow()
 });
 
@@ -400,8 +401,10 @@ export const insertWeeklySummarySchema = createInsertSchema(weeklySummaries).omi
 export const journalImages = pgTable("journal_images", {
   id: serial("id").primaryKey(),
   journalId: integer("journal_id").notNull(),
-  url: text("url").notNull(),
-  style: text("style").notNull(),
+  userId: integer("user_id").notNull(),
+  imageUrl: text("image_url").notNull(),
+  imageStyle: text("image_style").notNull(),
+  imagePrompt: text("image_prompt"),
   createdAt: timestamp("created_at").defaultNow()
 });
 
