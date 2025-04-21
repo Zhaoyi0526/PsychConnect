@@ -170,7 +170,7 @@ const QuestionListWrapper = ({
           ))
         ) : filteredQuestions.length > 0 ? (
           filteredQuestions.map((question) => (
-            <Card key={question.id} className="hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all duration-300">
+            <Card key={question.id} className="hover:shadow-[0_3px_10px_rgba(0,0,0,0.03)] transition-all duration-300">
               <CardHeader className="pb-2">
                 <div className="flex justify-between items-start">
                   <div>
