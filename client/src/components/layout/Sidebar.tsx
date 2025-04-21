@@ -146,7 +146,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
   };
 
   return (
-    <aside className="hidden md:block w-60 shrink-0 border-r border-border">
+    <aside className="hidden md:block w-60 shrink-0 border-r border-border bg-background">
       <div className="h-full py-6 px-3 flex flex-col">
         <div className="space-y-1">
           {links.map((link) => (
@@ -159,7 +159,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                 variant={isActive(link.path) ? "secondary" : "ghost"}
                 className={cn(
                   "w-full justify-start",
-                  isActive(link.path) ? "bg-secondary" : ""
+                  isActive(link.path) ? "bg-primary" : ""
                 )}
               >
                 {link.icon}
