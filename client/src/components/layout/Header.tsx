@@ -12,11 +12,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
 import { useTheme } from "@/context/ThemeContext";
 import LanguageSelector from "@/components/ui/language-selector";
+import { SearchDialog } from "@/components/ui/search-dialog";
+import { NotificationDropdown } from "@/components/ui/notification-dropdown";
 import { useTranslation } from "react-i18next";
 import { 
   Menu, 
   Search, 
-  Bell, 
   Moon, 
   Sun, 
   User, 
