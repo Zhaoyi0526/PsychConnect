@@ -218,7 +218,7 @@ const ResourceListWrapper = ({
           ))
         ) : filteredResources.length > 0 ? (
           filteredResources.map((resource) => (
-            <Card key={resource.id} className="overflow-hidden hover:shadow-md transition-shadow">
+            <Card key={resource.id} className="overflow-hidden hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300">
               <div className="relative">
                 {resource.coverImage ? (
                   <img 

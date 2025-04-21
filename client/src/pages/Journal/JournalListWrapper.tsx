@@ -150,7 +150,7 @@ const JournalListWrapper = () => {
           ) : journals && journals.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {journals.map((journal) => (
-                  <Card key={journal.id} className="overflow-hidden hover:shadow-md transition-shadow">
+                  <Card key={journal.id} className="overflow-hidden hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300">
                     <CardHeader className="pb-2">
                       <div className="flex justify-between">
                         <CardTitle className="font-heading text-xl">
@@ -307,7 +307,7 @@ const JournalListWrapper = () => {
               {journals
                 .filter(journal => journal.userId === user.id)
                 .map((journal) => (
-                  <Card key={journal.id} className="overflow-hidden hover:shadow-md transition-shadow">
+                  <Card key={journal.id} className="overflow-hidden hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all duration-300">
                     <CardHeader className="pb-2">
                       <div className="flex justify-between">
                         <CardTitle className="font-heading text-xl">

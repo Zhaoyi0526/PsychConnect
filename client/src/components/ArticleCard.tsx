@@ -144,7 +144,7 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
   };
 
   return (
-    <Card className="overflow-hidden hover:shadow-md transition-shadow">
+    <Card className="overflow-hidden hover:shadow-[0_3px_10px_rgba(0,0,0,0.03)] transition-shadow">
       {article.coverImage ? (
         <div className="relative h-48">
           <img
