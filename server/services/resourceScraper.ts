@@ -157,19 +157,19 @@ export async function fetchTopResourceTopics() {
       const formattedData = mockNeuropsychologyResources.map(item => ({
         title: item.title,
         source: item.source,
-        published_at: item.publishedAt,
+        publishedAt: item.publishedAt,
         summary: item.summary,
-        type_tag: item.typeTag,
+        typeTag: item.typeTag,
         content: item.content,
-        original_url: item.originalUrl,
-        fetched_at: new Date()
+        originalUrl: item.originalUrl,
+        fetchedAt: new Date()
       }));
       
       await db.insert(resourceTopics).values(formattedData);
     }
     
-    // Return all items, ordered by published_at descending
-    return await db.select().from(resourceTopics).orderBy(resourceTopics.published_at, 'desc').limit(10);
+    // Return all items, ordered by publishedAt descending
+    return await db.select().from(resourceTopics).orderBy(resourceTopics.publishedAt, 'desc').limit(10);
   } catch (error) {
     console.error('Error fetching resource topics:', error);
     throw error;
@@ -197,8 +197,8 @@ export async function getResourceTopicsByType(typeTag: string) {
     return await db
       .select()
       .from(resourceTopics)
-      .where(eq(resourceTopics.type_tag, typeTag))
-      .orderBy(resourceTopics.published_at, 'desc')
+      .where(eq(resourceTopics.typeTag, typeTag))
+      .orderBy(resourceTopics.publishedAt, 'desc')
       .limit(10);
   } catch (error) {
     console.error(`Error fetching resource topics with type ${typeTag}:`, error);

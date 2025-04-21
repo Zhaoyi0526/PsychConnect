@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType } from './services/resourceScraper';
 
 import { 
   insertUserSchema, 
@@ -26,7 +27,6 @@ import { setupAuth } from "./auth";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 import { generateTherapeuticResponse, enrichTestResults } from "./services/openai";
-import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType } from "./services/resourceScraper";
 import { 
   analyzeAndSaveJournal, 
   getJournalAnalyses, 
@@ -818,9 +818,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
       
+      // Handle the neuropsychology topic parameter
       if (req.query.topic === 'neuropsychology') {
         // If neuropsychology topic is requested, use the new resource scraper
         const resources = await fetchTopResourceTopics();
+        return res.status(200).json(resources);
+      }
+      
+      // Handle resource filtering by type tag
+      if (req.query.type) {
+        const resources = await getResourceTopicsByType(req.query.type as string);
         return res.status(200).json(resources);
       }
       
@@ -836,6 +843,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/resources/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
+      
+      // Check if we should look in resource topics first
+      if (req.query.source === 'topics') {
+        const resource = await getResourceTopicById(id);
+        
+        if (!resource) {
+          return res.status(404).json({ message: 'Resource topic not found' });
+        }
+        
+        return res.status(200).json(resource);
+      }
+      
+      // Otherwise use the existing implementation
       const resource = await storage.getResourceById(id);
       
       if (!resource) {
@@ -844,6 +864,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(200).json(resource);
     } catch (error) {
+      console.error(`Error fetching resource ${req.params.id}:`, error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
