@@ -124,7 +124,7 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 shadow-sm bg-card dark:bg-card border-b border-border">
+    <header className="sticky top-0 z-50 shadow-[0_3px_10px_rgba(0,0,0,0.03)] bg-card dark:bg-card border-b border-border">
       <div className="md:px-6 px-4">
         <div className="flex items-center justify-between h-24">
           {/* Logo - Responsive with different logos for different screen sizes */}

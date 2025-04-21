@@ -301,7 +301,7 @@ const AIClinic: React.FC = () => {
           </TabsList>
 
           <TabsContent value="chat" className="mt-6">
-            <Card className="border shadow-sm">
+            <Card className="border shadow-[0_3px_10px_rgba(0,0,0,0.03)]">
               <CardContent className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                   {/* Chat messages area - takes up 3/4 on desktop */}
@@ -460,7 +460,7 @@ const AIClinic: React.FC = () => {
           </TabsContent>
 
           <TabsContent value="test-results" className="mt-6">
-            <Card className="border shadow-sm">
+            <Card className="border shadow-[0_3px_10px_rgba(0,0,0,0.03)]">
               <CardContent className="p-6">
                 <div className="space-y-6">
                   <div className="space-y-2">

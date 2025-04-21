@@ -15,7 +15,7 @@ export default function NoDataMessage({
   actionText 
 }: NoDataMessageProps) {
   return (
-    <Card className="shadow-sm border-muted">
+    <Card className="shadow-[0_3px_10px_rgba(0,0,0,0.03)] border-muted">
       <CardContent className="pt-6 flex flex-col items-center text-center">
         <div className="rounded-full bg-muted p-3 mb-4">
           <AlertCircle className="h-6 w-6 text-muted-foreground" />
