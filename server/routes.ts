@@ -26,6 +26,7 @@ import { setupAuth } from "./auth";
 import { db } from "./db";
 import { eq, and, sql } from "drizzle-orm";
 import { generateTherapeuticResponse, enrichTestResults } from "./services/openai";
+import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType } from "./services/resourceScraper";
 import { 
   analyzeAndSaveJournal, 
   getJournalAnalyses, 
@@ -811,14 +812,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   /*
    * Resource Routes
    */
+  
   app.get('/api/resources', async (req: Request, res: Response) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
       
+      if (req.query.topic === 'neuropsychology') {
+        // If neuropsychology topic is requested, use the new resource scraper
+        const resources = await fetchTopResourceTopics();
+        return res.status(200).json(resources);
+      }
+      
+      // Otherwise use the existing implementation
       const resources = await storage.getResources(limit, offset);
       res.status(200).json(resources);
     } catch (error) {
+      console.error('Error fetching resources:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
