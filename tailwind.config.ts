@@ -17,17 +17,17 @@ export default {
         'neural-mesh-inv': "url('/assets/neural-mesh-inverted.svg')",
       },
       colors: {
-        // New inverted organic neural mesh theme colors
-        background: "#E5E5E2",    // Page & sidebar background
+        // Mindelix teal theme colors
+        background: "#F5F4F7",    // Page & sidebar background
         foreground: "#FFFFFF",    // Cards & panels background
         text:       "#1A1A1D",    // Body copy & headings
         
         primary: {
-          DEFAULT: "#1F4F00",     // Buttons, headings accents
+          DEFAULT: "#2C9678",     // Buttons, headings accents
           foreground: "#FFFFFF",
         },
         secondary: {
-          DEFAULT: "#783114",     // Borders, highlights
+          DEFAULT: "#1E6C59",     // Hover state, active states
           foreground: "#FFFFFF",
         },
         accent: {
@@ -45,32 +45,32 @@ export default {
           foreground: "#1A1A1D",
         },
         muted: {
-          DEFAULT: "#F3F3F0",
+          DEFAULT: "#F5F4F7",
           foreground: "#71717A",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
-        border: "#783114",
-        input: "#E5E5E2",
-        ring: "#1F4F00",
+        border: "#E5E5E2",
+        input: "#F5F4F7",
+        ring: "#2C9678",
         chart: {
-          "1": "#1F4F00",
-          "2": "#4E6326",
-          "3": "#783114",
-          "4": "#B8833A",
+          "1": "#2C9678",
+          "2": "#1E6C59",
+          "3": "#4E6326",
+          "4": "#78311433",
           "5": "#6B8D57",
         },
         sidebar: {
-          DEFAULT: "#E5E5E2",
+          DEFAULT: "#F5F4F7",
           foreground: "#1A1A1D",
-          primary: "#1F4F00",
+          primary: "#2C9678",
           "primary-foreground": "#FFFFFF",
           accent: "#4E6326",
           "accent-foreground": "#FFFFFF",
-          border: "#783114",
-          ring: "#1F4F00",
+          border: "#E5E5E2",
+          ring: "#2C9678",
         },
       },
       keyframes: {

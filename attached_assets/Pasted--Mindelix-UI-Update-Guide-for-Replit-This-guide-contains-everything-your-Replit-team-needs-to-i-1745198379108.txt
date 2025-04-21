@@ -1,0 +1,253 @@
+## Mindelix UI Update Guide for Replit
+
+This guide contains everything your Replit team needs to implement the new Mindelix theme with primary color `#2C9678` (teal) and background `#F5F4F7` (light gray), using [Magic UI](https://magicui.design/) for both component styling and theming—no Tailwind plugin required.
+
+---
+
+### 1. Project Structure & Dependencies
+
+**Install Magic UI and peer dependencies:**
+```bash
+npm install magic-ui styled-components @emotion/react @emotion/styled
+# or yarn add magic-ui styled-components @emotion/react @emotion/styled
+```
+
+**Folder & File Placement**:
+```
+/public
+  /assets
+    neural-mesh-inverted.svg    <-- SVG background mesh
+src
+  theme.ts                     <-- Magic UI theme overrides
+  figma-tokens.json            <-- Figma design tokens
+```
+Ensure `/public/assets` is served by Vite and import Magic UI’s global CSS in your entrypoint (e.g. `main.tsx`):
+```tsx
+import 'magic-ui/dist/index.css';
+```  
+Then wrap your app in Magic UI’s `ThemeProvider`:
+```tsx
+import { ThemeProvider } from 'magic-ui';
+import theme from './theme';
+
+function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <YourRoutes />
+    </ThemeProvider>
+  );
+}
+```  
+
+---
+
+### 2. Magic UI Theme Overrides (`src/theme.ts`)
+
+Create `theme.ts` to override Magic UI defaults with Mindelix colors, fonts, and the neural‑mesh background:
+
+```ts
+import { createTheme } from 'magic-ui';
+
+const theme = createTheme({
+  colors: {
+    background: '#F5F4F7',   // App background
+    surface:    '#FFFFFF',   // Cards, panels
+    text:       '#1A1A1D',   // Primary text
+    primary:    '#2C9678',   // Buttons, links
+    primaryDark:'#1E6C59',   // Hover / active
+    accent:     '#4E6326',   // Progress bars, tags
+  },
+  typography: {
+    fontFamily: 'Brandon Grotesque, sans-serif',
+    h1: { fontSize: '2rem', fontWeight: 700 },
+    h2: { fontSize: '1.5rem', fontWeight: 700 },
+    body: { fontSize: '1rem', fontWeight: 400 },
+  },
+  components: {
+    Card: {
+      styleOverrides: {
+        root: {
+          borderRadius: '1rem',
+          backgroundImage: "url('/assets/neural-mesh-inverted.svg')",
+          backgroundSize: 'cover',
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'center',
+        },
+        outlined: { borderLeft: '4px solid #783114' },
+      },
+    },
+    Button: {
+      defaultProps: { variant: 'solid', color: 'primary' },
+      styleOverrides: {
+        root: {
+          borderRadius: '9999px',
+          padding: '0.5rem 1rem',
+        },
+        solid: {
+          '&:hover': { backgroundColor: '#1E6C59' },
+        },
+      },
+    },
+    Sidebar: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#F5F4F7',
+          width: '4rem',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: '1rem 0',
+        },
+      },
+    },
+    Grid: {
+      defaultProps: { columns: 3, gap: '1rem' },
+    },
+  },
+});
+
+export default theme;
+```
+
+---
+
+### 3. SVG Neural Mesh Asset
+
+Save this at `/public/assets/neural-mesh-inverted.svg`:
+```svg
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200" height="800" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="mesh" patternUnits="userSpaceOnUse" width="200" height="200">
+      <path d="M0 100 C50 0,150 200,200 100" stroke="#1A1A1D" stroke-opacity="0.1" fill="none"/>
+      <path d="M100 0 C0 50,200 150,100 200" stroke="#1A1A1D" stroke-opacity="0.1" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#mesh)"/>
+</svg>
+```  
+
+---
+
+### 4. Figma Design Tokens (`figma-tokens.json`)
+
+Import into Figma:
+```json
+{
+  "$schema": "http://tokensource.dev/schemas/v1.json",
+  "metadata": { "name": "Mindelix Teal Theme", "version": "1.0.0" },
+  "global": {
+    "color": {
+      "background": { "value": "#F5F4F7" },
+      "surface":    { "value": "#FFFFFF" },
+      "text":       { "value": "#1A1A1D" },
+      "primary":    { "value": "#2C9678" },
+      "primaryDark":{ "value": "#1E6C59" },
+      "accent":     { "value": "#4E6326" }
+    },
+    "font": {
+      "family": { "value": "Brandon Grotesque, sans-serif" },
+      "sizes": {
+        "h1": { "value": "2rem" },
+        "h2": { "value": "1.5rem" },
+        "body": { "value": "1rem" }
+      }
+    },
+    "radii": {
+      "card":   { "value": "1rem" },
+      "button": { "value": "9999px" }
+    }
+  }
+}
+```  
+
+---
+
+### 5. Component Usage with Magic UI
+
+Leverage Magic UI’s components (no custom Tailwind classes needed).  
+
+#### 5.1 Journal List
+```tsx
+// src/components/JournalList.tsx
+import React from 'react';
+import { Sidebar, Card, Button } from 'magic-ui';
+
+export interface JournalEntry { id: string; title: string; date: string; progress: number; }
+
+export function JournalList({ entries }: { entries: JournalEntry[] }) {
+  return (
+    <div style={{ display: 'flex', background: theme.colors.background, minHeight: '100vh' }}>
+      <Sidebar variant="light">
+        {/* Add Sidebar.Items */}
+      </Sidebar>
+      <main style={{ flex: 1, padding: '2rem', background: 'transparent' }}>
+        <h1>{/* styled by theme.typography.h1 */}Journal</h1>
+        {entries.map(e => (
+          <Card key={e.id} variant="outlined" style={{ marginBottom: '1rem' }}>
+            <h2>{e.title}</h2>
+            <p>{e.date}</p>
+            <div style={{ background: '#78311433', height: '8px', borderRadius: '9999px' }}>
+              <div style={{ background: '#2C9678', width: `${e.progress}%`, height: '8px', borderRadius: '9999px' }} />
+            </div>
+          </Card>
+        ))}
+        <Button>+ New Entry</Button>
+      </main>
+    </div>
+  );
+}
+```
+
+#### 5.2 Psych Tests Page
+```tsx
+// src/pages/PsychTests.tsx
+import React from 'react';
+import { Sidebar, Grid, Card, Button } from 'magic-ui';
+
+interface PsychTest { id: string; name: string; icon: React.ReactNode; }
+
+export default function PsychTests({ tests, history }) {
+  return (
+    <div style={{ display: 'flex', background: theme.colors.background, minHeight: '100vh' }}>
+      <Sidebar variant="light" />
+      <section style={{ flex: 1, padding: '2rem' }}>
+        <h1>Psych Tests</h1>
+        <Grid>
+          {tests.map(t => (
+            <Card key={t.id} style={{ textAlign: 'center' }}>
+              <div>{t.icon}</div>
+              <h2>{t.name}</h2>
+              <Button>Start Test</Button>
+            </Card>
+          ))}
+        </Grid>
+        <h2>Result History</h2>
+        {history.map((h, idx) => (
+          <Card key={idx} variant="outlined">
+            <p>{h.name}</p>
+            <p>{h.date}</p>
+            <div style={{ background: '#78311433', height: '8px', borderRadius: '9999px' }}>
+              <div style={{ background: '#4E6326', width: `${h.score}%`, height: '8px', borderRadius: '9999px' }} />
+            </div>
+          </Card>
+        ))}
+      </section>
+    </div>
+  );
+}
+```
+
+---
+
+### 6. Further Tweaks & Accessibility
+
+- **Dark Mode**: Use `ThemeProvider` to update `colors.background` and `colors.text` dynamically.  
+- **Responsive**: Magic UI’s `<Grid>` supports breakpoints; configure via theme or component props.  
+- **ARIA**: Magic UI includes ARIA roles; add labels for custom elements.  
+- **Contrast**: Ensure `#2C9678` on `#F5F4F7` meets 4.5:1; adjust if needed.
+
+---
+
+Share this document and assets with your Replit team—they can integrate Magic UI directly without Tailwind plugin. Happy building!
+
