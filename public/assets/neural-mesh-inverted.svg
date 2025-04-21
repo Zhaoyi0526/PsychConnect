@@ -1,10 +1,25 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="1200" height="800" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="900" height="900" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <pattern id="mesh" patternUnits="userSpaceOnUse" width="200" height="200">
-      <path d="M0 100 C50 0,150 200,200 100" stroke="#1A1A1D" stroke-opacity="0.1" fill="none"/>
-      <path d="M100 0 C0 50,200 150,100 200" stroke="#1A1A1D" stroke-opacity="0.1" fill="none"/>
+    <pattern id="neural-pattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+      <!-- Dots -->
+      <circle cx="25" cy="25" r="1.5" fill="#2C9678" opacity="0.1" />
+      <circle cx="75" cy="25" r="1.5" fill="#2C9678" opacity="0.1" />
+      <circle cx="25" cy="75" r="1.5" fill="#2C9678" opacity="0.1" />
+      <circle cx="75" cy="75" r="1.5" fill="#2C9678" opacity="0.1" />
+      <circle cx="50" cy="50" r="1.5" fill="#2C9678" opacity="0.1" />
+      
+      <!-- Lines -->
+      <line x1="25" y1="25" x2="75" y2="25" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
+      <line x1="25" y1="25" x2="25" y2="75" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
+      <line x1="25" y1="25" x2="50" y2="50" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
+      <line x1="75" y1="25" x2="75" y2="75" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
+      <line x1="75" y1="25" x2="50" y2="50" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
+      <line x1="25" y1="75" x2="75" y2="75" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
+      <line x1="25" y1="75" x2="50" y2="50" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
+      <line x1="75" y1="75" x2="50" y2="50" stroke="#2C9678" stroke-width="0.5" opacity="0.05" />
     </pattern>
   </defs>
-  <rect width="1200" height="800" fill="url(#mesh)"/>
+  
+  <rect width="100%" height="100%" fill="url(#neural-pattern)" />
 </svg>

@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrainCog } from "lucide-react";
+import { MagicCard, MagicCardContent, MagicCardTitle } from "@/components/ui/magic-card";
 
 type FormMode = "login" | "register";
 
@@ -198,26 +199,28 @@ const AuthPage = () => {
   if (user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-card rounded-xl shadow-[0_3px_10px_rgba(0,0,0,0.03)] p-8 text-center space-y-6 border border-border">
-          <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-32 w-auto mx-auto" />
-          <h1 className="text-2xl font-bold">{t("auth.loginSuccessful")}</h1>
-          <p>{t("auth.redirectingMessage")}</p>
-          <Button 
-            className="w-full" 
-            onClick={() => {
-              const redirectPath = sessionStorage.getItem('redirectAfterLogin');
-              if (redirectPath) {
-                sessionStorage.removeItem('redirectAfterLogin');
-                // Use window.location for more reliable navigation
-                window.location.href = redirectPath;
-              } else {
-                window.location.href = "/";
-              }
-            }}
-          >
-            {t("auth.goToHomepage")}
-          </Button>
-        </div>
+        <MagicCard className="max-w-md w-full">
+          <MagicCardContent className="text-center space-y-6">
+            <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-32 w-auto mx-auto" />
+            <MagicCardTitle className="mb-2">{t("auth.loginSuccessful")}</MagicCardTitle>
+            <p>{t("auth.redirectingMessage")}</p>
+            <Button 
+              className="w-full" 
+              onClick={() => {
+                const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+                if (redirectPath) {
+                  sessionStorage.removeItem('redirectAfterLogin');
+                  // Use window.location for more reliable navigation
+                  window.location.href = redirectPath;
+                } else {
+                  window.location.href = "/";
+                }
+              }}
+            >
+              {t("auth.goToHomepage")}
+            </Button>
+          </MagicCardContent>
+        </MagicCard>
       </div>
     );
   }
@@ -226,168 +229,170 @@ const AuthPage = () => {
     <div className="flex min-h-screen">
       {/* Auth form section */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-card rounded-xl shadow-[0_3px_10px_rgba(0,0,0,0.03)] p-8 space-y-8 border border-border">
-          <div className="text-center">
-            <div className="flex justify-center">
-              <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-28 w-auto" />
+        <MagicCard className="max-w-md w-full" hoverScale={false}>
+          <MagicCardContent className="space-y-8">
+            <div className="text-center">
+              <div className="flex justify-center">
+                <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-28 w-auto" />
+              </div>
+              <MagicCardTitle as="h2" className="mt-4 text-3xl font-heading font-extrabold">
+                {mode === "login" ? t("auth.welcomeBack") : t("auth.welcomeToPlatform")}
+              </MagicCardTitle>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {mode === "login" 
+                  ? t("auth.accountAccess") 
+                  : "Join our community to share knowledge and grow with others"}
+              </p>
             </div>
-            <h2 className="mt-4 text-3xl font-heading font-extrabold">
-              {mode === "login" ? t("auth.welcomeBack") : t("auth.welcomeToPlatform")}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {mode === "login" 
-                ? t("auth.accountAccess") 
-                : "Join our community to share knowledge and grow with others"}
-            </p>
-          </div>
 
-          <Tabs value={mode} onValueChange={(value) => setMode(value as FormMode)} className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">{t("auth.login")}</TabsTrigger>
-              <TabsTrigger value="register">{t("auth.register")}</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="login" className="mt-6">
-              <Form {...loginForm}>
-                <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
-                  <FormField
-                    control={loginForm.control}
-                    name="username"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("auth.username")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("auth.usernamePlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={loginForm.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("auth.password")}</FormLabel>
-                        <FormControl>
-                          <PasswordInput placeholder={t("auth.passwordPlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <Button 
-                    type="submit" 
-                    className="w-full mt-6"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? t("auth.loggingIn") : t("auth.login")}
-                  </Button>
-                </form>
-              </Form>
-            </TabsContent>
-            
-            <TabsContent value="register" className="mt-6">
-              <Form {...registerForm}>
-                <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                  <FormField
-                    control={registerForm.control}
-                    name="username"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("auth.username")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("auth.usernamePlaceholder")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={registerForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("auth.email")}</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="email" 
-                            placeholder={t("auth.emailPlaceholder")} 
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={registerForm.control}
-                    name="fullName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("auth.fullName")}</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder={t("auth.fullNamePlaceholder")} 
-                            {...field} 
-                            value={field.value || ''} 
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={registerForm.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("auth.password")}</FormLabel>
-                        <FormControl>
-                          <PasswordInput 
-                            placeholder={t("auth.passwordPlaceholder")} 
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={registerForm.control}
-                    name="confirmPassword"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("auth.confirmPassword")}</FormLabel>
-                        <FormControl>
-                          <PasswordInput 
-                            placeholder={t("auth.confirmPasswordPlaceholder")} 
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <Button 
-                    type="submit" 
-                    className="w-full mt-6"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? t("auth.registering") : t("auth.register")}
-                  </Button>
-                </form>
-              </Form>
-            </TabsContent>
-          </Tabs>
-        </div>
+            <Tabs value={mode} onValueChange={(value) => setMode(value as FormMode)} className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">{t("auth.login")}</TabsTrigger>
+                <TabsTrigger value="register">{t("auth.register")}</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="login" className="mt-6">
+                <Form {...loginForm}>
+                  <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                    <FormField
+                      control={loginForm.control}
+                      name="username"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("auth.username")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("auth.usernamePlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={loginForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("auth.password")}</FormLabel>
+                          <FormControl>
+                            <PasswordInput placeholder={t("auth.passwordPlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <Button 
+                      type="submit" 
+                      className="w-full mt-6"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? t("auth.loggingIn") : t("auth.login")}
+                    </Button>
+                  </form>
+                </Form>
+              </TabsContent>
+              
+              <TabsContent value="register" className="mt-6">
+                <Form {...registerForm}>
+                  <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                    <FormField
+                      control={registerForm.control}
+                      name="username"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("auth.username")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("auth.usernamePlaceholder")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={registerForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("auth.email")}</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="email" 
+                              placeholder={t("auth.emailPlaceholder")} 
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={registerForm.control}
+                      name="fullName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("auth.fullName")}</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder={t("auth.fullNamePlaceholder")} 
+                              {...field} 
+                              value={field.value || ''} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={registerForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("auth.password")}</FormLabel>
+                          <FormControl>
+                            <PasswordInput 
+                              placeholder={t("auth.passwordPlaceholder")} 
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={registerForm.control}
+                      name="confirmPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("auth.confirmPassword")}</FormLabel>
+                          <FormControl>
+                            <PasswordInput 
+                              placeholder={t("auth.confirmPasswordPlaceholder")} 
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <Button 
+                      type="submit" 
+                      className="w-full mt-6"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? t("auth.registering") : t("auth.register")}
+                    </Button>
+                  </form>
+                </Form>
+              </TabsContent>
+            </Tabs>
+          </MagicCardContent>
+        </MagicCard>
       </div>
       
       {/* Hero section - only shown on wider screens */}
@@ -400,22 +405,30 @@ const AuthPage = () => {
             Your community for psychological knowledge, growth, and connection
           </p>
           <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto">
-            <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">Personal Journals</h3>
-              <p className="text-sm text-muted-foreground">Record your thoughts and insights in your private or public journal</p>
-            </div>
-            <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">Expert Q&A</h3>
-              <p className="text-sm text-muted-foreground">Get answers from practicing psychologists and mental health experts</p>
-            </div>
-            <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">Community Support</h3>
-              <p className="text-sm text-muted-foreground">Connect with others who share similar experiences and interests</p>
-            </div>
-            <div className="bg-card p-4 rounded-lg border border-border">
-              <h3 className="font-semibold">Research Articles</h3>
-              <p className="text-sm text-muted-foreground">Access the latest psychological research and discoveries</p>
-            </div>
+            <MagicCard className="p-0" size="sm">
+              <MagicCardContent>
+                <h3 className="font-semibold">Personal Journals</h3>
+                <p className="text-sm text-muted-foreground">Record your thoughts and insights in your private or public journal</p>
+              </MagicCardContent>
+            </MagicCard>
+            <MagicCard className="p-0" size="sm">
+              <MagicCardContent>
+                <h3 className="font-semibold">Expert Q&A</h3>
+                <p className="text-sm text-muted-foreground">Get answers from practicing psychologists and mental health experts</p>
+              </MagicCardContent>
+            </MagicCard>
+            <MagicCard className="p-0" size="sm">
+              <MagicCardContent>
+                <h3 className="font-semibold">Community Support</h3>
+                <p className="text-sm text-muted-foreground">Connect with others who share similar experiences and interests</p>
+              </MagicCardContent>
+            </MagicCard>
+            <MagicCard className="p-0" size="sm">
+              <MagicCardContent>
+                <h3 className="font-semibold">Research Articles</h3>
+                <p className="text-sm text-muted-foreground">Access the latest psychological research and discoveries</p>
+              </MagicCardContent>
+            </MagicCard>
           </div>
         </div>
       </div>
