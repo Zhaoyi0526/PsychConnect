@@ -1,0 +1,216 @@
+## Mindelix UI Update Guide for Replit
+
+This document provides all the assets, tokens, and instructions required to implement the new inverted dark‑green theme ("Inverted Organic Neural Mesh") into the Mindelix Replit project.
+
+---
+
+### 1. Project Structure & Asset Placement
+
+Place the following files in your Replit project:
+
+```
+/public
+  /assets
+    neural-mesh-inverted.svg    <-- SVG asset for background mesh
+  tailwind.config.ts            <-- Updated Tailwind configuration
+  figma-tokens.json             <-- Design tokens for Figma handoff
+```
+
+Ensure `/public/assets` is served statically by Vite.
+
+---
+
+### 2. Updated Tailwind Configuration
+
+Create or replace `tailwind.config.ts` with:
+
+```ts
+import { defineConfig } from 'windicss/helpers';
+
+export default defineConfig({
+  theme: {
+    extend: {
+      colors: {
+        background: '#E5E5E2',    // Page & sidebar background
+        foreground: '#FFFFFF',    // Cards & panels background
+        text:       '#1A1A1D',    // Body copy & headings
+
+        primary:   '#1F4F00',     // Buttons, headings accents
+        secondary: '#783114',     // Borders, highlights
+        accent:    '#4E6326',     // Progress bars, tags
+      },
+      fontFamily: {
+        sans: ['"Brandon Grotesque"', 'sans-serif'],
+      },
+      backgroundImage: {
+        'neural-mesh-inv': "url('/assets/neural-mesh-inverted.svg')",
+      },
+    },
+  },
+  plugins: [],
+});
+```
+
+---
+
+### 3. SVG Asset: `neural-mesh-inverted.svg`
+
+Add the following SVG code into `/public/assets/neural-mesh-inverted.svg`:
+
+```svg
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200" height="800" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="mesh" patternUnits="userSpaceOnUse" width="200" height="200">
+      <path d="M0 100 C50 0,150 200,200 100" stroke="#1A1A1D" stroke-opacity="0.1" fill="none"/>
+      <path d="M100 0 C0 50,200 150,100 200" stroke="#1A1A1D" stroke-opacity="0.1" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#mesh)"/>
+</svg>
+```
+
+*This pattern uses 10% opacity strokes for subtlety.*
+
+---
+
+### 4. Figma Design Tokens: `figma-tokens.json`
+
+```json
+{
+  "$schema": "http://tokensource.dev/schemas/v1.json",
+  "metadata": {
+    "name": "Mindelix Inverted Theme",
+    "version": "1.0.0"
+  },
+  "global": {
+    "color": {
+      "background": { "value": "#E5E5E2" },
+      "foreground": { "value": "#FFFFFF" },
+      "text":       { "value": "#1A1A1D" },
+      "primary":    { "value": "#1F4F00" },
+      "secondary":  { "value": "#783114" },
+      "accent":     { "value": "#4E6326" }
+    },
+    "font": {
+      "family": { "value": "Brandon Grotesque, sans-serif" },
+      "sizes": {
+        "h1": { "value": "2rem" },
+        "h2": { "value": "1.5rem" },
+        "body": { "value": "1rem" },
+        "caption": { "value": "0.875rem" }
+      },
+      "weights": {
+        "regular": { "value": "400" },
+        "bold": { "value": "700" }
+      }
+    },
+    "spacing": {
+      "sm": { "value": "0.5rem" },
+      "md": { "value": "1rem" },
+      "lg": { "value": "2rem" }
+    },
+    "radii": {
+      "card": { "value": "1rem" },
+      "button": { "value": "9999px" }
+    }
+  }
+}
+```
+
+Import this JSON into Figma via the Tokens plugin for your designers.
+
+---
+
+### 5. Component Implementation Examples
+
+#### Journal List Component
+
+```tsx
+// client/src/components/Results/JournalList.tsx
+import React from 'react';
+
+export interface JournalEntry { id: string; title: string; date: string; progress: number; }
+
+export function JournalList({ entries }: { entries: JournalEntry[] }) {
+  return (
+    <div className="flex bg-background min-h-screen>
+      <aside className="w-16 bg-background flex flex-col items-center py-4 space-y-6">
+        {/* sidebar icons */}
+      </aside>
+      <main className="flex-1 p-8 bg-neural-mesh-inv">
+        <h1 className="text-text font-sans text-3xl mb-6">Journal</h1>
+        {entries.map(e => (
+          <div key={e.id} className="bg-foreground rounded-2xl p-4 mb-4 border-l-4 border-secondary shadow-sm">
+            <h2 className="text-text font-bold text-xl">{e.title}</h2>
+            <p className="text-secondary text-sm mb-2">{e.date}</p>
+            <div className="w-full bg-secondary/20 h-2 rounded-full">
+              <div className="bg-primary h-2 rounded-full" style={{ width: `${e.progress}%` }} />
+            </div>
+          </div>
+        ))}
+      </main>
+    </div>
+  );
+}
+```
+
+#### Psych Tests Page
+
+```tsx
+// client/src/pages/PsychTests.tsx
+import React from 'react';
+import { FaBrain } from 'react-icons/fa';
+
+interface PsychTest { id: string; name: string; icon: React.ReactNode; }
+
+export default function PsychTests({ tests, history }: { tests: PsychTest[]; history: { name: string; date: string; score: number; }[] }) {
+  return (
+    <div className="flex bg-background min-h-screen>
+      <aside className="w-16 bg-background flex flex-col items-center py-4 space-y-6">
+        {/* sidebar icons */}
+      </aside>
+      <section className="flex-1 p-8 bg-neural-mesh-inv">
+        <h1 className="text-text font-bold text-3xl mb-6">Psych Tests</h1>
+        <div className="grid grid-cols-3 gap-6 mb-8">
+          {tests.map(t => (
+            <div key={t.id} className="bg-foreground rounded-2xl p-4 flex flex-col items-center shadow-sm">
+              <div className="text-primary text-4xl mb-3">{t.icon}</div>
+              <h2 className="text-text font-sans text-lg mb-4">{t.name}</h2>
+              <button className="bg-primary text-foreground font-bold px-4 py-2 rounded-full hover:bg-primary/90 transition">
+                Start Test
+              </button>
+            </div>
+          ))}
+        </div>
+        <div>
+          <h2 className="text-text font-bold text-2xl mb-4">Result History</h2>
+          {history.map((h, idx) => (
+            <div key={idx} className="bg-foreground rounded-2xl p-4 border-l-4 border-accent shadow-sm mb-4">
+              <p className="text-text font-sans mb-1">{h.name}</p>
+              <p className="text-secondary text-sm mb-2">{h.date}</p>
+              <div className="w-full bg-secondary/20 h-2 rounded-full">
+                <div className="bg-accent h-2 rounded-full" style={{ width: `${h.score}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+```
+
+---
+
+### 6. Further Tweaks & Accessibility
+
+- **Dark Mode**: Invert background/text colors via a `.dark` class and Tailwind's `dark:` variants.
+- **Contrast**: Ensure 4.5:1 ratio; adjust opacity of `accent` highlights if too faint.
+- **Responsive**: Collapse sidebar into a bottom nav on screens <640px.
+- **ARIA**: Add `role="navigation"` on `<aside>` and `aria-label` on buttons.
+
+---
+
+For any questions or additional assets, reach out to the design lead. Happy coding!
+

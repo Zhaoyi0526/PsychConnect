@@ -1,0 +1,39 @@
+{
+  "$schema": "http://tokensource.dev/schemas/v1.json",
+  "metadata": {
+    "name": "Mindelix Inverted Theme",
+    "version": "1.0.0"
+  },
+  "global": {
+    "color": {
+      "background": { "value": "#E5E5E2" },
+      "foreground": { "value": "#FFFFFF" },
+      "text":       { "value": "#1A1A1D" },
+      "primary":    { "value": "#1F4F00" },
+      "secondary":  { "value": "#783114" },
+      "accent":     { "value": "#4E6326" }
+    },
+    "font": {
+      "family": { "value": "Brandon Grotesque, sans-serif" },
+      "sizes": {
+        "h1": { "value": "2rem" },
+        "h2": { "value": "1.5rem" },
+        "body": { "value": "1rem" },
+        "caption": { "value": "0.875rem" }
+      },
+      "weights": {
+        "regular": { "value": "400" },
+        "bold": { "value": "700" }
+      }
+    },
+    "spacing": {
+      "sm": { "value": "0.5rem" },
+      "md": { "value": "1rem" },
+      "lg": { "value": "2rem" }
+    },
+    "radii": {
+      "card": { "value": "1rem" },
+      "button": { "value": "9999px" }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "variant": "professional",
-  "primary": "hsl(262, 52%, 47%)",
+  "primary": "#1F4F00",
   "appearance": "light",
-  "radius": 0.5
+  "radius": 1
 }
