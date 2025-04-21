@@ -1,0 +1,275 @@
+# Resources Module: Full Replit‑Ready Development Guide
+
+## 1. Overview
+This guide walks your Replit team step‑by‑step through implementing a weekly “Top 10 Neuropsychology” feed, switching from cards to a concise list, and building detail pages with original‑source links.
+
+## 2. Prerequisites
+- Node.js ≥14 and npm installed on Replit
+- Existing Express‑based backend and React‑based frontend
+- Database setup (e.g., PostgreSQL via Prisma or Sequelize)
+- Environment variables configured in Replit Secrets
+
+## 3. Architecture Overview
+- **Scheduler & Scraper**: `node-cron` triggers every Monday to pull, rank, and summarize from trusted RSS/API sources.
+- **Storage**: New `ResourceTopic` table to persist weekly top 10 items.
+- **API**: Two endpoints (`/api/resources/top10`, `/api/resources/:id`) to serve list and detail.
+- **Frontend**: React components for list view with filter tabs and a detail page with full content and “View Original” link.
+
+---
+
+## 4. Backend Implementation
+
+### 4.1 Install Dependencies
+In your backend root:
+```bash
+npm install node-cron rss-parser axios openai dotenv
+```
+
+### 4.2 Environment Variables
+Set in Replit Secrets:
+```
+SCRAPER_SOURCES=["https://pubmed.ncbi.nlm.nih.gov/rss/search/...?limit=10","https://api.psyarxiv.com/rss/...",...]
+OPENAI_API_KEY=sk-...
+CRON_SCHEDULE="0 0 * * MON"
+```
+
+### 4.3 Data Model
+Add `ResourceTopic` model (example using Prisma):
+```prisma
+model ResourceTopic {
+  id          Int      @id @default(autoincrement())
+  title       String
+  source      String
+  publishedAt DateTime
+  summary     String
+  typeTag     String
+  content     String
+  originalUrl String
+  fetchedAt   DateTime @default(now())
+}
+```
+
+### 4.4 Scraper Service
+Create `/backend/services/resourceScraper.js`:
+```js
+const cron = require('node-cron');
+const Parser = require('rss-parser');
+const axios = require('axios');
+const { Configuration, OpenAIApi } = require('openai');
+const { ResourceTopic } = require('../models');
+require('dotenv').config();
+
+const parser = new Parser();
+const openai = new OpenAIApi(new Configuration({ apiKey: process.env.OPENAI_API_KEY }));
+const sources = JSON.parse(process.env.SCRAPER_SOURCES);
+
+async function fetchAndProcess() {
+  let items = [];
+  for (const url of sources) {
+    const feed = await parser.parseURL(url);
+    items.push(...feed.items);
+  }
+  // Dedupe by link
+  const unique = Array.from(new Map(items.map(i => [i.link, i])).values());
+
+  // Summarize & classify via OpenAI if needed
+  const processed = await Promise.all(unique.map(async item => {
+    const summaryRes = await openai.createCompletion({
+      model: 'gpt-3.5-turbo',
+      prompt: `Summarize in one line and tag type (News, Discussion, Experiment, Event): ${item.title} - ${item.contentSnippet}`,
+      max_tokens: 60
+    });
+    const [summary, typeTag] = summaryRes.data.choices[0].text.trim().split('|');
+    return {
+      title: item.title,
+      source: item.creator || item.origin?.title || 'Unknown',
+      publishedAt: new Date(item.pubDate),
+      summary: summary.trim(),
+      typeTag: typeTag.trim(),
+      content: item.content || item.contentSnippet,
+      originalUrl: item.link
+    };
+  }));
+
+  // Rank by publishedAt descending
+  processed.sort((a, b) => b.publishedAt - a.publishedAt);
+  const top10 = processed.slice(0, 10);
+
+  // Persist: clear last week then upsert
+  await ResourceTopic.deleteMany({});
+  await Promise.all(top10.map(i => ResourceTopic.create({ data: i })));
+  console.log('Top 10 resources updated:', top10.map(i => i.title));
+}
+
+// Schedule job
+cron.schedule(process.env.CRON_SCHEDULE, () => {
+  console.log('Running weekly resource scraper...');
+  fetchAndProcess().catch(console.error);
+});
+
+module.exports = { fetchAndProcess };
+```
+
+### 4.5 API Routes
+Create `/backend/routes/resources.js`:
+```js
+const express = require('express');
+const router = express.Router();
+const { ResourceTopic } = require('../models');
+
+// GET /api/resources/top10
+router.get('/top10', async (req, res) => {
+  const filter = req.query.type ? { where: { typeTag: req.query.type } } : {};
+  const items = await ResourceTopic.findMany({
+    ...filter,
+    orderBy: { publishedAt: 'desc' },
+    take: 10
+  });
+  res.json(items);
+});
+
+// GET /api/resources/:id
+router.get('/:id', async (req, res) => {
+  const item = await ResourceTopic.findUnique({ where: { id: parseInt(req.params.id) } });
+  if (!item) return res.status(404).json({ error: 'Not found' });
+  res.json(item);
+});
+
+module.exports = router;
+```
+
+Then in your main server file (e.g. `app.js`):
+```js
+const resourcesRouter = require('./routes/resources');
+app.use('/api/resources', resourcesRouter);
+```
+
+---
+
+## 5. Frontend Implementation
+
+### 5.1 Install Dependencies
+```bash
+cd frontend
+npm install axios magic-ui react-router-dom
+```
+
+### 5.2 Routes Setup
+In your router config (e.g. `src/App.jsx`):
+```jsx
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import ResourcesList from './components/ResourcesList';
+import ResourceDetail from './pages/ResourceDetail';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/resources" element={<ResourcesList />} />
+        <Route path="/resources/:id" element={<ResourceDetail />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+export default App;
+```
+
+### 5.3 `ResourcesList.jsx`
+```jsx
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Tab, TabList, TabPanel } from 'magic-ui';
+
+export default function ResourcesList() {
+  const [items, setItems] = useState([]);
+  const [filter, setFilter] = useState('All');
+  const [updatedAt, setUpdatedAt] = useState(null);
+
+  useEffect(() => {
+    fetchData();
+  }, [filter]);
+
+  async function fetchData() {
+    const url = '/api/resources/top10' + (filter !== 'All' ? `?type=${filter}` : '');
+    const res = await axios.get(url);
+    setItems(res.data);
+    setUpdatedAt(new Date().toLocaleString());
+  }
+
+  const types = ['All', 'News', 'Discussion', 'Experiment', 'Event'];
+
+  return (
+    <div className="p-4">
+      <h2 className="text-xl mb-2">Top 10 Neuropsychology Resources</h2>
+      <p className="text-sm text-gray-500">Last updated: {updatedAt}</p>
+      <button onClick={fetchData} className="mb-4 underline">Refresh</button>
+
+      <TabList onChange={setFilter} value={filter} className="mb-4">
+        {types.map(t => <Tab key={t} value={t}>{t}</Tab>)}
+      </TabList>
+
+      <ul>
+        {items.map(item => (
+          <li key={item.id} className="py-2 border-b">
+            <span className="px-2 py-1 text-xs rounded bg-gray-200 mr-2">{item.typeTag}</span>
+            <a href={`/resources/${item.id}`} className="font-medium hover:underline">{item.title}</a>
+            <div className="text-sm text-gray-600">{item.source} · {new Date(item.publishedAt).toLocaleDateString()}</div>
+            <p className="mt-1 text-sm">{item.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+### 5.4 `ResourceDetail.jsx`
+```jsx
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import axios from 'axios';
+
+export default function ResourceDetail() {
+  const { id } = useParams();
+  const [item, setItem] = useState(null);
+
+  useEffect(() => {
+    axios.get(`/api/resources/${id}`).then(res => setItem(res.data));
+  }, [id]);
+
+  if (!item) return <p>Loading...</p>;
+  return (
+    <div className="p-4">
+      <h1 className="text-2xl mb-2">{item.title}</h1>
+      <div className="text-sm text-gray-600 mb-4">
+        <span className="px-2 py-1 text-xs rounded bg-gray-200 mr-2">{item.typeTag}</span>
+        {item.source} · {new Date(item.publishedAt).toLocaleDateString()}
+      </div>
+      <div className="prose max-w-none mb-6" dangerouslySetInnerHTML={{ __html: item.content }} />
+      <a href={item.originalUrl} target="_blank" rel="noopener noreferrer" className="underline">
+        View Original Source
+      </a>
+    </div>
+  );
+}
+```
+
+---
+
+## 6. CI/CD & Deployment
+- **Replit**: Auto‑deploy on push. Ensure new dependencies are in `package.json` for both backend and frontend.
+- **Secrets**: Confirm `OPENAI_API_KEY`, `SCRAPER_SOURCES`, `CRON_SCHEDULE` are set in Replit Secrets.
+
+## 7. Testing
+- **Manual**: Trigger `fetchAndProcess()` locally via import to validate scraping/ranking.
+- **API**: Use Postman or browser to validate `/api/resources/top10` and `/:id`.
+- **UI**: Navigate to `/resources`, test filters, click into detail pages.
+
+## 8. Maintenance
+- Update `SCRAPER_SOURCES` as new trusted feeds appear.
+- Monitor OpenAI usage; adjust frequency or summarization fallback if needed.
+
+---
+
+*End of guide.*
+

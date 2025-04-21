@@ -144,7 +144,7 @@ export const insertCommunitySchema = createInsertSchema(communities).omit({
   likes: z.number().optional()
 });
 
-// Resource model
+// Resource model (legacy - keeping for database compatibility)
 export const resources = pgTable("resources", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
@@ -171,6 +171,24 @@ export const insertResourceSchema = createInsertSchema(resources).omit({
   createdAt: true
 }).extend({
   likes: z.number().optional()
+});
+
+// ResourceTopic model - new implementation for Top 10 Neuropsychology Resources
+export const resourceTopics = pgTable("resource_topics", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  source: text("source").notNull(),
+  publishedAt: timestamp("published_at").notNull(),
+  summary: text("summary").notNull(),
+  typeTag: text("type_tag").notNull(), // 'News', 'Discussion', 'Experiment', 'Event'
+  content: text("content").notNull(),
+  originalUrl: text("original_url").notNull(),
+  fetchedAt: timestamp("fetched_at").defaultNow()
+});
+
+export const insertResourceTopicSchema = createInsertSchema(resourceTopics).omit({
+  id: true,
+  fetchedAt: true
 });
 
 // Comment model
@@ -215,6 +233,9 @@ export type InsertCommunity = z.infer<typeof insertCommunitySchema>;
 
 export type Resource = typeof resources.$inferSelect;
 export type InsertResource = z.infer<typeof insertResourceSchema>;
+
+export type ResourceTopic = typeof resourceTopics.$inferSelect;
+export type InsertResourceTopic = z.infer<typeof insertResourceTopicSchema>;
 
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
