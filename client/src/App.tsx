@@ -91,10 +91,9 @@ const CommunityDetailWrapper = () => {
 
 const ResourceDetailWrapper = () => {
   const [, params] = useRoute<{ id: string }>("/resources/:id");
-  const id = params?.id || "1";
   return (
     <ErrorBoundary>
-      <ResourceDetail id={id} />
+      <ResourceDetail />
     </ErrorBoundary>
   );
 };

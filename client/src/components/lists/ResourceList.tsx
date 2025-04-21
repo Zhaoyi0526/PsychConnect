@@ -1,10 +1,7 @@
 import React from 'react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Link } from 'wouter';
 import { Book, Video, Globe, Wrench, Eye } from 'lucide-react';
-import InteractionButtons from '../common/InteractionButtons';
 
 interface Resource {
   id: number;
@@ -50,57 +47,52 @@ export default function ResourceList({ resources }: ResourceListProps) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="space-y-4">
       {resources.map((resource) => (
-        <Card key={resource.id} className="overflow-hidden h-full flex flex-col hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <div className="flex justify-between items-start">
-              <Badge variant="outline" className="mb-2">
+        <div 
+          key={resource.id} 
+          className="bg-white dark:bg-gray-950 rounded-lg border p-5 hover:shadow-md transition-shadow cursor-pointer"
+          onClick={() => window.location.href = `/resources/${resource.id}`}
+        >
+          <div className="flex flex-col sm:flex-row justify-between">
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg font-semibold mb-1 text-foreground">{resource.title}</h3>
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-2">
+                {resource.author && (
+                  <span className="flex items-center">
+                    {resource.author}
+                  </span>
+                )}
+                {resource.createdAt && (
+                  <span className="flex items-center">
+                    <span className="mx-2">·</span>
+                    {new Date(resource.createdAt).toLocaleDateString()}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground line-clamp-1 mb-2">
+                {resource.description}
+              </p>
+            </div>
+            <div className="flex items-start gap-2 mt-2 sm:mt-0 sm:ml-4">
+              <Badge variant="outline" className="h-fit">
                 {getResourceIcon(resource.type)}
                 <span className="ml-1">{resource.type}</span>
               </Badge>
-              {resource.views && (
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <Eye className="mr-1 h-3 w-3" />
-                  {resource.views}
-                </div>
-              )}
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-8 w-8" 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open(resource.url, '_blank');
+                }}
+              >
+                <Globe className="h-4 w-4" />
+              </Button>
             </div>
-            <CardTitle className="text-xl line-clamp-2 hover:text-primary transition-colors">
-              {resource.title}
-            </CardTitle>
-            {resource.author && (
-              <CardDescription className="text-sm">
-                By: {resource.author}
-              </CardDescription>
-            )}
-          </CardHeader>
-          
-          <CardContent className="py-0 flex-grow">
-            <p className="text-muted-foreground line-clamp-3">
-              {resource.description}
-            </p>
-          </CardContent>
-          
-          <CardFooter className="flex items-center justify-between pt-4">
-            <InteractionButtons 
-              type="resource" 
-              id={resource.id} 
-              showShareButton={true} 
-            />
-            
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="ml-2"
-              asChild
-            >
-              <Link href={`/resources/${resource.id}`}>
-                View Details
-              </Link>
-            </Button>
-          </CardFooter>
-        </Card>
+          </div>
+        </div>
       ))}
     </div>
   );

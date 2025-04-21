@@ -86,52 +86,53 @@ export default function NeuropsychologyResourcesList() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-4">
           {filteredResources.map((resource) => (
-            <Card key={resource.id} className="overflow-hidden h-full flex flex-col hover:shadow-md transition-shadow">
-              <CardHeader className="pb-3">
-                <div className="flex justify-between items-start">
-                  <Badge variant="outline" className="mb-2">
+            <div 
+              key={resource.id} 
+              className="bg-white dark:bg-gray-950 rounded-lg border p-5 hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => window.location.href = `/resources/${resource.id}?source=topics`}
+            >
+              <div className="flex flex-col sm:flex-row justify-between">
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg font-semibold mb-1 text-foreground">{resource.title}</h3>
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-2">
+                    {resource.source && (
+                      <span className="flex items-center">
+                        {resource.source}
+                      </span>
+                    )}
+                    {resource.publishedAt && (
+                      <span className="flex items-center">
+                        <span className="mx-2">·</span>
+                        <Calendar className="h-3 w-3 mr-1 inline-block" />
+                        {format(new Date(resource.publishedAt), 'MMM dd, yyyy')}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-muted-foreground line-clamp-1 mb-2">
+                    {resource.summary}
+                  </p>
+                </div>
+                <div className="flex items-start gap-2 mt-2 sm:mt-0 sm:ml-4">
+                  <Badge variant="outline" className="h-fit">
                     <Book className="h-4 w-4 mr-1" />
                     {resource.typeTag}
                   </Badge>
-                  <Badge variant="secondary" className="text-xs font-normal">
-                    {resource.source}
-                  </Badge>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-8 w-8" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.open(resource.originalUrl, '_blank');
+                    }}
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </Button>
                 </div>
-                <CardTitle className="text-xl line-clamp-2 hover:text-primary transition-colors">
-                  {resource.title}
-                </CardTitle>
-                <CardDescription className="text-sm flex items-center">
-                  <Calendar className="h-3 w-3 mr-1 inline-block" />
-                  {resource.publishedAt ? format(new Date(resource.publishedAt), 'MMM dd, yyyy') : 'Date unavailable'}
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="py-0 flex-grow">
-                <p className="text-muted-foreground line-clamp-3">
-                  {resource.summary}
-                </p>
-              </CardContent>
-              
-              <CardFooter className="flex items-center justify-between pt-4">
-                <InteractionButtons 
-                  type="resource" 
-                  id={resource.id} 
-                  showShareButton={true} 
-                />
-                
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="ml-2"
-                  onClick={() => window.open(resource.originalUrl, '_blank')}
-                >
-                  <ExternalLink className="h-4 w-4 mr-1" />
-                  Source
-                </Button>
-              </CardFooter>
-            </Card>
+              </div>
+            </div>
           ))}
         </div>
       )}
