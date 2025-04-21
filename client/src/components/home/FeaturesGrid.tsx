@@ -74,7 +74,7 @@ const FeaturesGrid = () => {
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {features.map((feature, index) => (
-          <Card key={index} className="overflow-hidden hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all duration-300">
+          <Card key={index} className="overflow-hidden hover:shadow-[0_3px_10px_rgba(0,0,0,0.03)] transition-all duration-300">
             <CardContent className="p-6">
               <div className="w-12 h-12 flex items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
                 {feature.icon}
