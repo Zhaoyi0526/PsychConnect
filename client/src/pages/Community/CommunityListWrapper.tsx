@@ -168,7 +168,7 @@ const CommunityListWrapper = ({
           ))
         ) : filteredCommunities.length > 0 ? (
           filteredCommunities.map((community) => (
-            <Card key={community.id} className="overflow-hidden hover:shadow-[0_3px_10px_rgba(0,0,0,0.03)] transition-all duration-300">
+            <Card key={community.id} className="overflow-hidden hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all duration-300">
               {community.coverImage ? (
                 <div className="h-32 relative">
                   <img 
