@@ -1,52 +1,25 @@
 import ErrorBoundary from "@/components/ErrorBoundary";
-import ResourceListWrapper from "./ResourceListWrapper";
-import { checkAuthentication } from "@/lib/auth-utils";
-import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import ResourcesTabView from "@/components/resources/ResourcesTabView";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const ResourceList = () => {
-  const [user, setUser] = useState(null);
-  
-  // Fetch resources using React Query with aggressive refresh settings
-  const { data: resources = [], isLoading, refetch } = useQuery({
-    queryKey: ['/api/resources'],
-    staleTime: 0, // Always consider data stale
-    refetchOnWindowFocus: true, // Refetch when window regains focus
-  });
-
-  useEffect(() => {
-    // Fetch user data manually
-    const fetchUser = async () => {
-      try {
-        const userData = await checkAuthentication();
-        setUser(userData);
-      } catch (error) {
-        console.error("Error fetching user:", error);
-        setUser(null);
-      }
-    };
-
-    fetchUser();
-    
-    // Force a refetch of resources when component mounts
-    refetch();
-    
-    // Set up an interval to refetch resources every 10 seconds
-    const interval = setInterval(() => {
-      refetch();
-    }, 10000);
-    
-    return () => clearInterval(interval);
-  }, [refetch]);
+  const { t } = useTranslation();
 
   return (
     <ErrorBoundary>
-      <ResourceListWrapper 
-        manualUser={user} 
-        resources={resources} 
-        isLoading={isLoading} 
-        refetch={refetch}
-      />
+      <div className="mb-6 flex justify-between items-center">
+        <h1 className="text-3xl font-heading font-bold">{t("resources.title")}</h1>
+        <Button asChild>
+          <Link href="/resources/add">
+            <Plus className="mr-2 h-4 w-4" />
+            {t("resources.addButton")}
+          </Link>
+        </Button>
+      </div>
+      <ResourcesTabView />
     </ErrorBoundary>
   );
 };

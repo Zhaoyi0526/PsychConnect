@@ -840,6 +840,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  app.get('/api/resources/topics', async (req: Request, res: Response) => {
+    try {
+      const resources = await fetchTopResourceTopics();
+      res.status(200).json(resources);
+    } catch (error) {
+      console.error('Error fetching resource topics:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
   app.get('/api/resources/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
