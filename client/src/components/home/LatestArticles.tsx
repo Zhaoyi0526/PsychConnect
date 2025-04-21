@@ -6,12 +6,25 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useQuery } from "@tanstack/react-query";
 
+interface Article {
+  id: number;
+  title: string;
+  content: string;
+  summary?: string;
+  author?: string;
+  category?: string;
+  coverImage?: string;
+  createdAt: string;
+  type?: string;
+  readingTime?: string;
+}
+
 const LatestArticles = () => {
   const { t } = useTranslation();
   
   const { data: articles, isLoading } = useQuery({
     queryKey: ['/api/articles'],
-  });
+  }) as { data: Article[] | undefined, isLoading: boolean };
 
   // Format date
   const formatDate = (dateString: string) => {
@@ -62,7 +75,7 @@ const LatestArticles = () => {
           ))
         ) : articles && articles.length > 0 ? (
           // Render articles
-          articles.slice(0, 3).map((article: any) => (
+          articles.slice(0, 3).map((article: Article) => (
             <Card key={article.id} className="overflow-hidden hover:shadow-[0_3px_10px_rgba(0,0,0,0.03)] transition-all duration-300">
               <div className="md:flex">
                 <div className="md:flex-shrink-0">

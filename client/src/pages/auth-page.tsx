@@ -198,7 +198,7 @@ const AuthPage = () => {
   if (user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-card rounded-xl shadow-lg p-8 text-center space-y-6 border border-border">
+        <div className="max-w-md w-full bg-card rounded-xl shadow-[0_3px_10px_rgba(0,0,0,0.03)] p-8 text-center space-y-6 border border-border">
           <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-32 w-auto mx-auto" />
           <h1 className="text-2xl font-bold">{t("auth.loginSuccessful")}</h1>
           <p>{t("auth.redirectingMessage")}</p>
@@ -226,7 +226,7 @@ const AuthPage = () => {
     <div className="flex min-h-screen">
       {/* Auth form section */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-card rounded-xl shadow-lg p-8 space-y-8 border border-border">
+        <div className="max-w-md w-full bg-card rounded-xl shadow-[0_3px_10px_rgba(0,0,0,0.03)] p-8 space-y-8 border border-border">
           <div className="text-center">
             <div className="flex justify-center">
               <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-28 w-auto" />
