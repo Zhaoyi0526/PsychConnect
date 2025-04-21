@@ -179,7 +179,7 @@ const ArticleListWrapper = ({
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="absolute top-2 left-2 h-7 w-7 rounded-full bg-background/80 text-destructive hover:text-destructive/80 hover:bg-background shadow-sm"
+                  className="absolute top-2 left-2 h-7 w-7 rounded-full bg-background/80 text-destructive hover:text-destructive/80 hover:bg-background shadow-[0_3px_10px_rgba(0,0,0,0.03)]"
                   onClick={async (e) => {
                     e.preventDefault();
                     e.stopPropagation();
