@@ -107,7 +107,6 @@ const Header = () => {
     console.error("Theme context error:", error);
   }
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchDialogOpen, setSearchDialogOpen] = useState(false);
 
   const navLinks: NavLink[] = [
     { path: "/", label: t("nav.home") },
@@ -174,10 +173,7 @@ const Header = () => {
           {/* Right Items */}
           <div className="flex items-center space-x-3">
             {/* Search Button and Dialog */}
-            <SearchDialog 
-              open={searchDialogOpen} 
-              onOpenChange={setSearchDialogOpen} 
-            />
+            <SearchDialog />
 
             {/* Notifications Dropdown - only shown when logged in */}
             {isAuthenticated && <NotificationDropdown />}
