@@ -1,16 +1,33 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Search, Newspaper, HelpCircle, BookOpen, Users, MessageSquare, FileText } from "lucide-react";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogTrigger 
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { 
+  Search as SearchIcon, 
+  Loader2, 
+  FileText, 
+  MessageSquare, 
+  Newspaper, 
+  UsersRound, 
+  BookOpen,
+  Brain
+} from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { apiRequest } from "@/lib/queryClient";
-import { Link } from "wouter";
+import { useDebounce } from "@/hooks/use-debounce";
 
 interface SearchResult {
   id: number;
   title: string;
-  type: 'journal' | 'question' | 'article' | 'community' | 'resource';
+  type: 'journal' | 'question' | 'article' | 'community' | 'resource' | 'psychology-test';
   url: string;
+  snippet?: string;
 }
 
 interface SearchDialogProps {
@@ -20,200 +37,185 @@ interface SearchDialogProps {
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const { t } = useTranslation();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [, setLocation] = useLocation();
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query, 300);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedResultIndex, setSelectedResultIndex] = useState(-1);
 
-  const getIconForType = (type: string) => {
-    switch (type) {
-      case 'journal':
-        return <FileText className="mr-2 h-4 w-4" />;
-      case 'question':
-        return <HelpCircle className="mr-2 h-4 w-4" />;
-      case 'article':
-        return <Newspaper className="mr-2 h-4 w-4" />;
-      case 'community':
-        return <Users className="mr-2 h-4 w-4" />;
-      case 'resource':
-        return <BookOpen className="mr-2 h-4 w-4" />;
-      default:
-        return <Search className="mr-2 h-4 w-4" />;
-    }
-  };
-
+  // Reset state when dialog opens
   useEffect(() => {
-    if (!searchQuery.trim() || searchQuery.length < 2) {
+    if (open) {
+      setQuery("");
+      setResults([]);
+      setSelectedResultIndex(-1);
+    }
+  }, [open]);
+
+  // Search when debounced query changes
+  useEffect(() => {
+    if (!debouncedQuery.trim() || debouncedQuery.length < 2) {
       setResults([]);
       return;
     }
 
-    const handler = setTimeout(async () => {
+    const performSearch = async () => {
       setIsLoading(true);
       try {
-        // Get search results from different content types
-        const fetchJournals = apiRequest('GET', `/api/journals?search=${encodeURIComponent(searchQuery)}&limit=5`);
-        const fetchQuestions = apiRequest('GET', `/api/questions?search=${encodeURIComponent(searchQuery)}&limit=5`);
-        const fetchArticles = apiRequest('GET', `/api/articles?search=${encodeURIComponent(searchQuery)}&limit=5`);
-        const fetchResources = apiRequest('GET', `/api/resources?search=${encodeURIComponent(searchQuery)}&limit=5`);
-        const fetchCommunities = apiRequest('GET', `/api/communities?search=${encodeURIComponent(searchQuery)}&limit=5`);
-
-        const [journalsResp, questionsResp, articlesResp, resourcesResp, communitiesResp] = await Promise.allSettled([
-          fetchJournals,
-          fetchQuestions,
-          fetchArticles,
-          fetchResources,
-          fetchCommunities
-        ]);
-
-        const mergedResults: SearchResult[] = [];
-
-        // Process journals
-        if (journalsResp.status === 'fulfilled') {
-          const journalsData = await journalsResp.value.json();
-          journalsData.forEach((journal: any) => {
-            mergedResults.push({
-              id: journal.id,
-              title: journal.title,
-              type: 'journal',
-              url: `/journals/${journal.id}`
-            });
-          });
-        }
-
-        // Process questions
-        if (questionsResp.status === 'fulfilled') {
-          const questionsData = await questionsResp.value.json();
-          questionsData.forEach((question: any) => {
-            mergedResults.push({
-              id: question.id,
-              title: question.title,
-              type: 'question',
-              url: `/qa/${question.id}`
-            });
-          });
-        }
-
-        // Process articles
-        if (articlesResp.status === 'fulfilled') {
-          const articlesData = await articlesResp.value.json();
-          articlesData.forEach((article: any) => {
-            mergedResults.push({
-              id: article.id,
-              title: article.title,
-              type: 'article',
-              url: `/articles/${article.id}`
-            });
-          });
-        }
-
-        // Process resources
-        if (resourcesResp.status === 'fulfilled') {
-          const resourcesData = await resourcesResp.value.json();
-          resourcesData.forEach((resource: any) => {
-            mergedResults.push({
-              id: resource.id,
-              title: resource.title,
-              type: 'resource',
-              url: `/resources/${resource.id}`
-            });
-          });
-        }
-
-        // Process communities
-        if (communitiesResp.status === 'fulfilled') {
-          const communitiesData = await communitiesResp.value.json();
-          communitiesData.forEach((community: any) => {
-            mergedResults.push({
-              id: community.id,
-              title: community.name,
-              type: 'community',
-              url: `/communities/${community.id}`
-            });
-          });
-        }
-
-        setResults(mergedResults);
+        const response = await apiRequest(
+          "GET", 
+          `/api/search?q=${encodeURIComponent(debouncedQuery)}`
+        );
+        const data = await response.json();
+        setResults(data || []);
       } catch (error) {
-        console.error("Search error:", error);
+        console.error("Search failed:", error);
+        setResults([]);
       } finally {
         setIsLoading(false);
       }
-    }, 500);
+    };
 
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
+    performSearch();
+  }, [debouncedQuery]);
 
-  const closeSearchDialog = () => {
+  // Handle keyboard navigation
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedResultIndex(prev => 
+        prev < results.length - 1 ? prev + 1 : prev
+      );
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedResultIndex(prev => 
+        prev > 0 ? prev - 1 : prev
+      );
+    } else if (e.key === "Enter") {
+      if (selectedResultIndex >= 0 && selectedResultIndex < results.length) {
+        handleResultClick(results[selectedResultIndex]);
+      } else if (results.length > 0) {
+        handleResultClick(results[0]);
+      }
+    }
+  };
+
+  // Handle result click
+  const handleResultClick = (result: SearchResult) => {
+    setLocation(result.url);
     onOpenChange(false);
-    // Wait a bit before clearing the search query to avoid UI flicker
-    setTimeout(() => {
-      setSearchQuery("");
-      setResults([]);
-    }, 300);
-  }
+  };
 
-  const handleSelect = (url: string) => {
-    closeSearchDialog();
-    // Navigation will be handled by the Link component
+  // Get icon based on result type
+  const getResultIcon = (type: SearchResult['type']) => {
+    switch (type) {
+      case 'journal':
+        return <FileText className="h-4 w-4 mr-2 text-emerald-500" />;
+      case 'question':
+        return <MessageSquare className="h-4 w-4 mr-2 text-blue-500" />;
+      case 'article':
+        return <Newspaper className="h-4 w-4 mr-2 text-amber-500" />;
+      case 'community':
+        return <UsersRound className="h-4 w-4 mr-2 text-rose-500" />;
+      case 'resource':
+        return <BookOpen className="h-4 w-4 mr-2 text-violet-500" />;
+      case 'psychology-test':
+        return <Brain className="h-4 w-4 mr-2 text-primary" />;
+      default:
+        return <SearchIcon className="h-4 w-4 mr-2 text-muted-foreground" />;
+    }
+  };
+
+  // Get localized type name
+  const getTypeName = (type: SearchResult['type']) => {
+    const typeMap: Record<SearchResult['type'], string> = {
+      'journal': t("search.types.journal"),
+      'question': t("search.types.question"),
+      'article': t("search.types.article"),
+      'community': t("search.types.community"),
+      'resource': t("search.types.resource"),
+      'psychology-test': t("search.types.psychologyTest")
+    };
+
+    return typeMap[type] || type;
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="p-0 gap-0">
-        <Command className="rounded-lg border shadow-md overflow-hidden">
-          <CommandInput
-            placeholder={t("search.placeholder") || "Search content..."}
-            value={searchQuery}
-            onValueChange={setSearchQuery}
-            className="border-none focus:ring-0"
-          />
-          <CommandList>
-            <CommandEmpty>
-              {isLoading ? (
-                <div className="p-6 text-center">
-                  <div className="animate-pulse text-muted-foreground">
-                    {t("search.searching") || "Searching..."}
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="icon">
+          <SearchIcon className="h-5 w-5" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[550px]">
+        <div className="space-y-4 py-2">
+          <div className="flex items-center gap-2 border rounded-md">
+            <SearchIcon className="ml-3 h-5 w-5 shrink-0 text-muted-foreground" />
+            <Input
+              className="flex h-12 w-full border-0 bg-transparent py-3 text-base ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              placeholder={t("search.placeholder")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              autoFocus
+            />
+            {isLoading && <Loader2 className="mr-3 h-5 w-5 animate-spin text-muted-foreground" />}
+          </div>
+          
+          {results.length > 0 ? (
+            <ScrollArea className="h-[350px]">
+              <div className="space-y-1">
+                {results.map((result, index) => (
+                  <div
+                    key={`${result.type}-${result.id}`}
+                    className={`flex flex-col cursor-pointer rounded-md p-3 text-sm ${
+                      index === selectedResultIndex 
+                        ? "bg-muted" 
+                        : "hover:bg-muted"
+                    }`}
+                    onClick={() => handleResultClick(result)}
+                    onMouseEnter={() => setSelectedResultIndex(index)}
+                  >
+                    <div className="flex items-center">
+                      {getResultIcon(result.type)}
+                      <span className="font-medium">{result.title}</span>
+                      <span className="ml-auto text-xs text-muted-foreground">
+                        {getTypeName(result.type)}
+                      </span>
+                    </div>
+                    {result.snippet && (
+                      <p className="mt-1 text-xs text-muted-foreground line-clamp-2 pl-6">
+                        {result.snippet}
+                      </p>
+                    )}
                   </div>
-                </div>
-              ) : (
-                <div className="p-6 text-center">
-                  <p className="text-muted-foreground">
-                    {t("search.noResults") || "No results found."}
-                  </p>
-                </div>
-              )}
-            </CommandEmpty>
-
-            {results.length > 0 && (
-              <>
-                <CommandGroup heading={t("search.results") || "Search Results"}>
-                  {results.map((item) => (
-                    <Link key={`${item.type}-${item.id}`} to={item.url}>
-                      <CommandItem
-                        onSelect={() => handleSelect(item.url)}
-                        className="cursor-pointer"
-                      >
-                        {getIconForType(item.type)}
-                        <span className="truncate">{item.title}</span>
-                        <span className="ml-auto text-xs text-muted-foreground capitalize">
-                          {t(`search.${item.type}`) || item.type}
-                        </span>
-                      </CommandItem>
-                    </Link>
-                  ))}
-                </CommandGroup>
-
-                {searchQuery.length >= 3 && (
-                  <div className="px-2 py-1.5 text-xs text-muted-foreground border-t">
-                    <span className="select-none">
-                      {t("search.tip") || "Press Enter to view all results"}
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
-          </CommandList>
-        </Command>
+                ))}
+              </div>
+            </ScrollArea>
+          ) : query.length > 0 && !isLoading ? (
+            <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+              <SearchIcon className="h-12 w-12 mb-4 opacity-20" />
+              <p>{t("search.noResults")}</p>
+            </div>
+          ) : null}
+          
+          <div className="mt-6 text-xs text-muted-foreground flex justify-between">
+            <div>
+              <span className="px-2 py-1 bg-muted rounded mr-1">↑</span>
+              <span className="px-2 py-1 bg-muted rounded mr-2">↓</span>
+              {t("search.navigate")}
+            </div>
+            <div>
+              <span className="px-2 py-1 bg-muted rounded mr-2">Enter</span>
+              {t("search.select")}
+            </div>
+            <div>
+              <span className="px-2 py-1 bg-muted rounded mr-2">Esc</span>
+              {t("search.close")}
+            </div>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

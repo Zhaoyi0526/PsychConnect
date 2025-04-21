@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { 
   Menu, 
   Search, 
+  Bell,
   Moon, 
   Sun, 
   User, 
@@ -106,6 +107,7 @@ const Header = () => {
     console.error("Theme context error:", error);
   }
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchDialogOpen, setSearchDialogOpen] = useState(false);
 
   const navLinks: NavLink[] = [
     { path: "/", label: t("nav.home") },
