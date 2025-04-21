@@ -63,7 +63,7 @@ const LatestArticles = () => {
         ) : articles && articles.length > 0 ? (
           // Render articles
           articles.slice(0, 3).map((article: any) => (
-            <Card key={article.id} className="overflow-hidden hover:shadow-md transition-shadow">
+            <Card key={article.id} className="overflow-hidden hover:shadow-[0_4px_15px_rgba(0,0,0,0.05)] transition-all duration-300">
               <div className="md:flex">
                 <div className="md:flex-shrink-0">
                   {article.coverImage ? (
