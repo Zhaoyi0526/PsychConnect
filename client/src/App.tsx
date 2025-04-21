@@ -30,7 +30,8 @@ import SettingsPage from "./pages/Profile/SettingsPage";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./lib/protected-route";
 import { useAuth } from "./hooks/use-auth";
-
+import { ThemeProvider } from "./context/ThemeContext";
+import { LanguageProvider } from "./context/LanguageContext";
 
 // Route parameter wrappers
 const JournalDetailWrapper = () => {
@@ -132,164 +133,168 @@ const PsychTestResultsWrapper = () => {
 
 function App() {
   return (
-    <>
-      <Switch>
-        {/* Auth route with special wrapper */}
-        <Route path="/auth">
-          <ErrorBoundary fallback={<div className="p-8">Authentication service is not available. Please try again later.</div>}>
-            <AuthPage />
-          </ErrorBoundary>
-        </Route>
-        
-        {/* Main routes with layout */}
-        <Route path="/">
-          <MainLayout>
-            <Home />
-          </MainLayout>
-        </Route>
-        
-        {/* Journal routes */}
-        <Route path="/journals">
-          <MainLayout>
-            <JournalList />
-          </MainLayout>
-        </Route>
-        <Route path="/journals/create">
-          <MainLayout>
-            <ProtectedRoute path="/journals/create" component={CreateJournal} />
-          </MainLayout>
-        </Route>
-        <Route path="/journals/:id/analyze">
-          <MainLayout>
-            <JournalAnalysisWrapper />
-          </MainLayout>
-        </Route>
-        <Route path="/journals/:id">
-          <MainLayout>
-            <JournalDetailWrapper />
-          </MainLayout>
-        </Route>
-        
-        {/* QA routes */}
-        <Route path="/qa">
-          <MainLayout>
-            <QuestionList />
-          </MainLayout>
-        </Route>
-        <Route path="/qa/ask">
-          <MainLayout>
-            <ProtectedRoute path="/qa/ask" component={AskQuestion} />
-          </MainLayout>
-        </Route>
-        <Route path="/qa/:id">
-          <MainLayout>
-            <QuestionDetailWrapper />
-          </MainLayout>
-        </Route>
-        
-        {/* Article routes */}
-        <Route path="/articles">
-          <MainLayout>
-            <ArticleList />
-          </MainLayout>
-        </Route>
-        <Route path="/articles/create">
-          <MainLayout>
-            <ProtectedRoute path="/articles/create" component={CreateArticle} />
-          </MainLayout>
-        </Route>
-        <Route path="/articles/:id">
-          <MainLayout>
-            <ArticleDetailWrapper />
-          </MainLayout>
-        </Route>
-        
-        {/* Community routes */}
-        <Route path="/communities">
-          <MainLayout>
-            <CommunityList />
-          </MainLayout>
-        </Route>
-        <Route path="/communities/create">
-          <MainLayout>
-            <ProtectedRoute path="/communities/create" component={CreateCommunity} />
-          </MainLayout>
-        </Route>
-        <Route path="/communities/:id">
-          <MainLayout>
-            <CommunityDetailWrapper />
-          </MainLayout>
-        </Route>
-        
-        {/* Resource routes */}
-        <Route path="/resources">
-          <MainLayout>
-            <ResourceList />
-          </MainLayout>
-        </Route>
-        <Route path="/resources/add">
-          <MainLayout>
-            <ProtectedRoute path="/resources/add" component={CreateResource} />
-          </MainLayout>
-        </Route>
-        <Route path="/resources/:id">
-          <MainLayout>
-            <ResourceDetailWrapper />
-          </MainLayout>
-        </Route>
-        
-        {/* Profile routes */}
-        <Route path="/profile/:username">
-          <MainLayout>
-            <UserProfileWrapper />
-          </MainLayout>
-        </Route>
-        
-        {/* Psychology Tests routes */}
-        <Route path="/psychology-tests">
-          <MainLayout>
-            <PsychTestList />
-          </MainLayout>
-        </Route>
-        <Route path="/psychology-tests/:id">
-          <MainLayout>
-            <PsychTestDetailWrapper />
-          </MainLayout>
-        </Route>
-        <Route path="/psychology-test-results/:id">
-          <MainLayout>
-            <PsychTestResultsWrapper />
-          </MainLayout>
-        </Route>
-        <Route path="/user/psychology-test-results">
-          <MainLayout>
-            <ProtectedRoute path="/user/psychology-test-results" component={UserTestResults} />
-          </MainLayout>
-        </Route>
-        
-        {/* AI Clinic route */}
-        <Route path="/ai-clinic">
-          <MainLayout>
-            <ProtectedRoute path="/ai-clinic" component={() => <AIClinic />} />
-          </MainLayout>
-        </Route>
-        
-        {/* Settings route */}
-        <Route path="/settings">
-          <MainLayout>
-            <ProtectedRoute path="/settings" component={SettingsPage} />
-          </MainLayout>
-        </Route>
-        
-        {/* Fallback to 404 */}
-        <Route path="*">
-          <MainLayout>
-            <NotFound />
-          </MainLayout>
-        </Route>
-      </Switch>
-      <Toaster />
-    </>
+    <ThemeProvider>
+      <LanguageProvider>
+        <>
+          <Switch>
+            {/* Auth route with special wrapper */}
+            <Route path="/auth">
+              <ErrorBoundary fallback={<div className="p-8">Authentication service is not available. Please try again later.</div>}>
+                <AuthPage />
+              </ErrorBoundary>
+            </Route>
+            
+            {/* Main routes with layout */}
+            <Route path="/">
+              <MainLayout>
+                <Home />
+              </MainLayout>
+            </Route>
+          
+            {/* Journal routes */}
+            <Route path="/journals">
+              <MainLayout>
+                <JournalList />
+              </MainLayout>
+            </Route>
+            <Route path="/journals/create">
+              <MainLayout>
+                <ProtectedRoute path="/journals/create" component={CreateJournal} />
+              </MainLayout>
+            </Route>
+            <Route path="/journals/:id/analyze">
+              <MainLayout>
+                <JournalAnalysisWrapper />
+              </MainLayout>
+            </Route>
+            <Route path="/journals/:id">
+              <MainLayout>
+                <JournalDetailWrapper />
+              </MainLayout>
+            </Route>
+            
+            {/* QA routes */}
+            <Route path="/qa">
+              <MainLayout>
+                <QuestionList />
+              </MainLayout>
+            </Route>
+            <Route path="/qa/ask">
+              <MainLayout>
+                <ProtectedRoute path="/qa/ask" component={AskQuestion} />
+              </MainLayout>
+            </Route>
+            <Route path="/qa/:id">
+              <MainLayout>
+                <QuestionDetailWrapper />
+              </MainLayout>
+            </Route>
+            
+            {/* Article routes */}
+            <Route path="/articles">
+              <MainLayout>
+                <ArticleList />
+              </MainLayout>
+            </Route>
+            <Route path="/articles/create">
+              <MainLayout>
+                <ProtectedRoute path="/articles/create" component={CreateArticle} />
+              </MainLayout>
+            </Route>
+            <Route path="/articles/:id">
+              <MainLayout>
+                <ArticleDetailWrapper />
+              </MainLayout>
+            </Route>
+            
+            {/* Community routes */}
+            <Route path="/communities">
+              <MainLayout>
+                <CommunityList />
+              </MainLayout>
+            </Route>
+            <Route path="/communities/create">
+              <MainLayout>
+                <ProtectedRoute path="/communities/create" component={CreateCommunity} />
+              </MainLayout>
+            </Route>
+            <Route path="/communities/:id">
+              <MainLayout>
+                <CommunityDetailWrapper />
+              </MainLayout>
+            </Route>
+            
+            {/* Resource routes */}
+            <Route path="/resources">
+              <MainLayout>
+                <ResourceList />
+              </MainLayout>
+            </Route>
+            <Route path="/resources/add">
+              <MainLayout>
+                <ProtectedRoute path="/resources/add" component={CreateResource} />
+              </MainLayout>
+            </Route>
+            <Route path="/resources/:id">
+              <MainLayout>
+                <ResourceDetailWrapper />
+              </MainLayout>
+            </Route>
+            
+            {/* Profile routes */}
+            <Route path="/profile/:username">
+              <MainLayout>
+                <UserProfileWrapper />
+              </MainLayout>
+            </Route>
+            
+            {/* Psychology Tests routes */}
+            <Route path="/psychology-tests">
+              <MainLayout>
+                <PsychTestList />
+              </MainLayout>
+            </Route>
+            <Route path="/psychology-tests/:id">
+              <MainLayout>
+                <PsychTestDetailWrapper />
+              </MainLayout>
+            </Route>
+            <Route path="/psychology-test-results/:id">
+              <MainLayout>
+                <PsychTestResultsWrapper />
+              </MainLayout>
+            </Route>
+            <Route path="/user/psychology-test-results">
+              <MainLayout>
+                <ProtectedRoute path="/user/psychology-test-results" component={UserTestResults} />
+              </MainLayout>
+            </Route>
+            
+            {/* AI Clinic route */}
+            <Route path="/ai-clinic">
+              <MainLayout>
+                <ProtectedRoute path="/ai-clinic" component={() => <AIClinic />} />
+              </MainLayout>
+            </Route>
+            
+            {/* Settings route */}
+            <Route path="/settings">
+              <MainLayout>
+                <ProtectedRoute path="/settings" component={SettingsPage} />
+              </MainLayout>
+            </Route>
+            
+            {/* Fallback to 404 */}
+            <Route path="*">
+              <MainLayout>
+                <NotFound />
+              </MainLayout>
+            </Route>
+          </Switch>
+          <Toaster />
+        </>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
 
