@@ -575,7 +575,7 @@ Understanding your personality can help you make more informed decisions about w
                     {test.instructions || t('This test will help you understand aspects of your psychological profile. Answer honestly for the most accurate results.')}
                   </p>
                   
-                  <Alert className="mb-4">
+                  <Alert className="mb-4" variant="info">
                     <Info className="h-4 w-4" />
                     <AlertTitle>{t('Important Information')}</AlertTitle>
                     <AlertDescription>
@@ -583,9 +583,9 @@ Understanding your personality can help you make more informed decisions about w
                     </AlertDescription>
                   </Alert>
                   
-                  <div className="flex items-center my-4">
-                    <AlertCircle className="h-4 w-4 mr-2 text-yellow-500" />
-                    <p className="text-sm text-muted-foreground">
+                  <div className="flex items-center my-4 bg-yellow-50 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-200 p-3 rounded-md border border-yellow-200 dark:border-yellow-800">
+                    <AlertCircle className="h-4 w-4 mr-2 text-yellow-600 dark:text-yellow-400 flex-shrink-0" />
+                    <p className="text-sm font-medium">
                       {t('Note: These tests are for informational purposes only and do not constitute professional advice, diagnosis, or treatment.')}
                     </p>
                   </div>
@@ -605,7 +605,7 @@ Understanding your personality can help you make more informed decisions about w
                 )}
                 
                 {!user && (
-                  <Alert className="mt-4 border-yellow-400 text-yellow-700 bg-yellow-50 dark:bg-yellow-950 dark:text-yellow-300">
+                  <Alert className="mt-4" variant="warning">
                     <UserRound className="h-4 w-4" />
                     <AlertTitle>{t('Authentication Notice')}</AlertTitle>
                     <AlertDescription>
