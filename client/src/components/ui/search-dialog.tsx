@@ -31,13 +31,19 @@ interface SearchResult {
 }
 
 interface SearchDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function SearchDialog() {
-  const [open, setOpen] = useState(false);
-  const onOpenChange = (newOpen: boolean) => setOpen(newOpen);
+export function SearchDialog({ open: externalOpen, onOpenChange: externalOnOpenChange }: SearchDialogProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = externalOpen !== undefined ? externalOpen : internalOpen;
+  const onOpenChange = (newOpen: boolean) => {
+    setInternalOpen(newOpen);
+    if (externalOnOpenChange) {
+      externalOnOpenChange(newOpen);
+    }
+  };
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
   const [query, setQuery] = useState("");

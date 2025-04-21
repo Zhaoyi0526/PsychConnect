@@ -28,13 +28,26 @@ interface Notification {
   };
 }
 
-export function NotificationDropdown() {
+interface NotificationDropdownProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function NotificationDropdown({ open: externalOpen, onOpenChange: externalOnOpenChange }: NotificationDropdownProps = {}) {
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+
+  const open = externalOpen !== undefined ? externalOpen : internalOpen;
+  const onOpenChange = (newOpen: boolean) => {
+    setInternalOpen(newOpen);
+    if (externalOnOpenChange) {
+      externalOnOpenChange(newOpen);
+    }
+  };
   
   const unreadCount = notifications.filter(n => !n.isRead).length;
   
@@ -69,7 +82,7 @@ export function NotificationDropdown() {
     // Navigate to notification link
     if (notification.link) {
       setLocation(notification.link);
-      setOpen(false);
+      onOpenChange(false);
     }
   };
   
