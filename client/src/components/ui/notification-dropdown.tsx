@@ -213,7 +213,7 @@ export function NotificationDropdown({ open: externalOpen, onOpenChange: externa
   const hasUnread = displayNotifications.some(n => !n.isRead);
   
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
