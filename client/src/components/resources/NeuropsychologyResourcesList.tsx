@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Book, ExternalLink, Search } from 'lucide-react';
 import { format } from 'date-fns';
-import InteractionButtons from '../common/InteractionButtons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 
@@ -49,14 +47,22 @@ export default function NeuropsychologyResourcesList() {
           />
         </div>
         
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="flex flex-col space-y-3">
-              <Skeleton className="h-[200px] w-full rounded-md" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
+            <div key={i} className="rounded-lg border p-5">
+              <div className="flex flex-col sm:flex-row justify-between">
+                <div className="flex-1 min-w-0">
+                  <Skeleton className="h-6 w-3/4 mb-2" />
+                  <div className="flex space-x-2 mb-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                  <Skeleton className="h-4 w-full" />
+                </div>
+                <div className="flex items-start gap-2 mt-2 sm:mt-0 sm:ml-4">
+                  <Skeleton className="h-6 w-24" />
+                  <Skeleton className="h-8 w-8 rounded-md" />
+                </div>
               </div>
             </div>
           ))}
