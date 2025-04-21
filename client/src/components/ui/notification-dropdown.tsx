@@ -224,7 +224,7 @@ export function NotificationDropdown({ open: externalOpen, onOpenChange: externa
       </PopoverTrigger>
       <PopoverContent className="w-[380px] p-0" align="end">
         <div className="flex items-center justify-between p-4 border-b">
-          <h4 className="text-base font-medium">{t("notifications.title")}</h4>
+          <h4 className="text-base font-medium">Notifications</h4>
           {hasUnread && (
             <Button 
               variant="ghost" 
@@ -232,7 +232,7 @@ export function NotificationDropdown({ open: externalOpen, onOpenChange: externa
               onClick={markAllAsRead}
               className="h-8 text-xs"
             >
-              {t("notifications.markAllRead")}
+              Mark all as read
             </Button>
           )}
         </div>
@@ -243,13 +243,13 @@ export function NotificationDropdown({ open: externalOpen, onOpenChange: externa
               value="all" 
               className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none py-2"
             >
-              {t("notifications.all")}
+              All
             </TabsTrigger>
             <TabsTrigger 
               value="unread" 
               className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none py-2"
             >
-              {t("notifications.unread")}
+              Unread
             </TabsTrigger>
           </TabsList>
           

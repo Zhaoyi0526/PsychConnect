@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { 
   Dialog, 
   DialogContent, 
+  DialogTitle,
+  DialogDescription,
   DialogTrigger 
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -156,13 +158,17 @@ export function SearchDialog({ open: externalOpen, onOpenChange: externalOnOpenC
           <SearchIcon className="h-5 w-5" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[550px]">
+      <DialogContent className="sm:max-w-[550px]" aria-labelledby="search-title" aria-describedby="search-description">
+        <div id="search-title" className="sr-only">Search</div>
+        <div id="search-description" className="sr-only">
+          Search for content across the platform
+        </div>
         <div className="space-y-4 py-2">
           <div className="flex items-center gap-2 border rounded-md">
             <SearchIcon className="ml-3 h-5 w-5 shrink-0 text-muted-foreground" />
             <Input
               className="flex h-12 w-full border-0 bg-transparent py-3 text-base ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-              placeholder={t("search.placeholder")}
+              placeholder="Search for anything..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -204,7 +210,7 @@ export function SearchDialog({ open: externalOpen, onOpenChange: externalOnOpenC
           ) : query.length > 0 && !isLoading ? (
             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
               <SearchIcon className="h-12 w-12 mb-4 opacity-20" />
-              <p>{t("search.noResults")}</p>
+              <p>No results found</p>
             </div>
           ) : null}
           
@@ -212,15 +218,15 @@ export function SearchDialog({ open: externalOpen, onOpenChange: externalOnOpenC
             <div>
               <span className="px-2 py-1 bg-muted rounded mr-1">↑</span>
               <span className="px-2 py-1 bg-muted rounded mr-2">↓</span>
-              {t("search.navigate")}
+              Navigate
             </div>
             <div>
               <span className="px-2 py-1 bg-muted rounded mr-2">Enter</span>
-              {t("search.select")}
+              Select
             </div>
             <div>
               <span className="px-2 py-1 bg-muted rounded mr-2">Esc</span>
-              {t("search.close")}
+              Close
             </div>
           </div>
         </div>
