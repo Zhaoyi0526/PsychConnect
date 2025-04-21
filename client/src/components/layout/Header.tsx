@@ -173,18 +173,14 @@ const Header = () => {
 
           {/* Right Items */}
           <div className="flex items-center space-x-3">
-            {/* Search Button */}
-            <Button variant="ghost" size="icon">
-              <Search className="h-5 w-5" />
-            </Button>
+            {/* Search Button and Dialog */}
+            <SearchDialog 
+              open={searchDialogOpen} 
+              onOpenChange={setSearchDialogOpen} 
+            />
 
-            {/* Notifications Button - only shown when logged in */}
-            {isAuthenticated && (
-              <Button variant="ghost" size="icon" className="relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-[#FF4081]"></span>
-              </Button>
-            )}
+            {/* Notifications Dropdown - only shown when logged in */}
+            {isAuthenticated && <NotificationDropdown />}
 
             {/* Language Selector */}
             <LanguageSelector />

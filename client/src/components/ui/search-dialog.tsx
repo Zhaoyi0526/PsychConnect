@@ -35,7 +35,9 @@ interface SearchDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
+export function SearchDialog() {
+  const [open, setOpen] = useState(false);
+  const onOpenChange = (newOpen: boolean) => setOpen(newOpen);
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
   const [query, setQuery] = useState("");
