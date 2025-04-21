@@ -4,62 +4,73 @@ export default {
   darkMode: ["class"],
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
   theme: {
+    fontFamily: {
+      sans: ['"Brandon Grotesque"', 'sans-serif'],
+    },
     extend: {
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      backgroundImage: {
+        'neural-mesh-inv': "url('/assets/neural-mesh-inverted.svg')",
+      },
       colors: {
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
+        // New inverted organic neural mesh theme colors
+        background: "#E5E5E2",    // Page & sidebar background
+        foreground: "#FFFFFF",    // Cards & panels background
+        text:       "#1A1A1D",    // Body copy & headings
+        
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: "#1F4F00",     // Buttons, headings accents
+          foreground: "#FFFFFF",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: "#783114",     // Borders, highlights
+          foreground: "#FFFFFF",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          DEFAULT: "#4E6326",     // Progress bars, tags
+          foreground: "#FFFFFF",
+        },
+        
+        // Keep compatibility with existing components
+        card: {
+          DEFAULT: "#FFFFFF",
+          foreground: "#1A1A1D",
+        },
+        popover: {
+          DEFAULT: "#FFFFFF",
+          foreground: "#1A1A1D",
+        },
+        muted: {
+          DEFAULT: "#F3F3F0",
+          foreground: "#71717A",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
+        border: "#783114",
+        input: "#E5E5E2",
+        ring: "#1F4F00",
         chart: {
-          "1": "hsl(var(--chart-1))",
-          "2": "hsl(var(--chart-2))",
-          "3": "hsl(var(--chart-3))",
-          "4": "hsl(var(--chart-4))",
-          "5": "hsl(var(--chart-5))",
+          "1": "#1F4F00",
+          "2": "#4E6326",
+          "3": "#783114",
+          "4": "#B8833A",
+          "5": "#6B8D57",
         },
         sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
+          DEFAULT: "#E5E5E2",
+          foreground: "#1A1A1D",
+          primary: "#1F4F00",
+          "primary-foreground": "#FFFFFF",
+          accent: "#4E6326",
+          "accent-foreground": "#FFFFFF",
+          border: "#783114",
+          ring: "#1F4F00",
         },
       },
       keyframes: {

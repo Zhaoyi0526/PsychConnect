@@ -3,12 +3,107 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Base colors for the Inverted Organic Neural Mesh theme */
+    --background: 60 5% 89%;      /* #E5E5E2 */
+    --foreground: 0 0% 100%;      /* #FFFFFF */
+    --text: 240 6% 10%;           /* #1A1A1D */
+    
+    --primary: 106 100% 15%;      /* #1F4F00 */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
+    
+    --secondary: 14 72% 27%;      /* #783114 */
+    --secondary-foreground: 0 0% 100%; /* #FFFFFF */
+    
+    --accent: 82 45% 27%;         /* #4E6326 */
+    --accent-foreground: 0 0% 100%; /* #FFFFFF */
+    
+    --card: 0 0% 100%;            /* #FFFFFF */
+    --card-foreground: 240 6% 10%; /* #1A1A1D */
+    
+    --popover: 0 0% 100%;         /* #FFFFFF */
+    --popover-foreground: 240 6% 10%; /* #1A1A1D */
+    
+    --muted: 60 10% 95%;          /* #F3F3F0 */
+    --muted-foreground: 240 5% 46%; /* #71717A */
+    
+    --destructive: 0 70% 50%;     /* #D11C24 */
+    --destructive-foreground: 0 0% 100%; /* #FFFFFF */
+    
+    --border: 14 72% 27%;         /* #783114 */
+    --input: 60 5% 89%;           /* #E5E5E2 */
+    --ring: 106 100% 15%;         /* #1F4F00 */
+    
+    --chart-1: 106 100% 15%;      /* #1F4F00 */
+    --chart-2: 82 45% 27%;        /* #4E6326 */
+    --chart-3: 14 72% 27%;        /* #783114 */
+    --chart-4: 35 52% 47%;        /* #B8833A */
+    --chart-5: 94 24% 45%;        /* #6B8D57 */
+    
+    --sidebar-background: 60 5% 89%; /* #E5E5E2 */
+    --sidebar-foreground: 240 6% 10%; /* #1A1A1D */
+    --sidebar-primary: 106 100% 15%; /* #1F4F00 */
+    --sidebar-primary-foreground: 0 0% 100%; /* #FFFFFF */
+    --sidebar-accent: 82 45% 27%;  /* #4E6326 */
+    --sidebar-accent-foreground: 0 0% 100%; /* #FFFFFF */
+    --sidebar-border: 14 72% 27%; /* #783114 */
+    --sidebar-ring: 106 100% 15%; /* #1F4F00 */
+    
+    --radius: 1rem;
+  }
+  
+  .dark {
+    --background: 240 6% 10%;     /* #1A1A1D */
+    --foreground: 0 0% 90%;       /* #E5E5E5 */
+    --text: 0 0% 98%;             /* #FAFAFA */
+    
+    --primary: 106 70% 30%;       /* #4B8C20 */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF */
+    
+    --secondary: 14 60% 40%;      /* #A54E2A */
+    --secondary-foreground: 0 0% 100%; /* #FFFFFF */
+    
+    --accent: 82 40% 40%;         /* #748F45 */
+    --accent-foreground: 0 0% 100%; /* #FFFFFF */
+    
+    --card: 240 10% 14%;          /* #22222D */
+    --card-foreground: 0 0% 98%;  /* #FAFAFA */
+    
+    --popover: 240 10% 14%;       /* #22222D */
+    --popover-foreground: 0 0% 98%; /* #FAFAFA */
+    
+    --muted: 240 5% 20%;          /* #323238 */
+    --muted-foreground: 240 5% 65%; /* #A1A1AA */
+    
+    --destructive: 0 70% 45%;     /* #BB1A20 */
+    --destructive-foreground: 0 0% 98%; /* #FAFAFA */
+    
+    --border: 14 50% 35%;         /* #8F522F */
+    --input: 240 5% 20%;          /* #323238 */
+    --ring: 106 70% 30%;          /* #4B8C20 */
+    
+    --chart-1: 106 70% 30%;       /* #4B8C20 */
+    --chart-2: 82 40% 40%;        /* #748F45 */
+    --chart-3: 14 60% 40%;        /* #A54E2A */
+    --chart-4: 35 50% 55%;        /* #CC9A4D */
+    --chart-5: 94 20% 55%;        /* #89A778 */
+    
+    --sidebar-background: 240 10% 14%; /* #22222D */
+    --sidebar-foreground: 0 0% 98%;  /* #FAFAFA */
+    --sidebar-primary: 106 70% 30%; /* #4B8C20 */
+    --sidebar-primary-foreground: 0 0% 100%; /* #FFFFFF */
+    --sidebar-accent: 82 40% 40%;  /* #748F45 */
+    --sidebar-accent-foreground: 0 0% 100%; /* #FFFFFF */
+    --sidebar-border: 14 50% 35%; /* #8F522F */
+    --sidebar-ring: 106 70% 30%; /* #4B8C20 */
+  }
+  
   * {
     @apply border-border;
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-text;
   }
 }
 
