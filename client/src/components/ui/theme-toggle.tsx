@@ -1,12 +1,13 @@
 import { useTheme } from "@/context/ThemeContext";
-import { useTranslation } from "react-i18next";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const { t } = useTranslation();
+  
+  const lightModeText = "Switch to light mode";
+  const darkModeText = "Switch to dark mode";
   
   return (
     <TooltipProvider>
@@ -16,7 +17,7 @@ export function ThemeToggle() {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? t('theme.switchToLight') : t('theme.switchToDark')}
+            aria-label={theme === 'dark' ? lightModeText : darkModeText}
           >
             {theme === 'dark' ? (
               <Sun className="h-5 w-5 transition-all" />
@@ -26,7 +27,7 @@ export function ThemeToggle() {
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          {theme === 'dark' ? t('theme.switchToLight') : t('theme.switchToDark')}
+          {theme === 'dark' ? lightModeText : darkModeText}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

@@ -140,12 +140,12 @@ export function SearchDialog({ open: externalOpen, onOpenChange: externalOnOpenC
   // Get localized type name
   const getTypeName = (type: SearchResult['type']) => {
     const typeMap: Record<SearchResult['type'], string> = {
-      'journal': t("search.types.journal"),
-      'question': t("search.types.question"),
-      'article': t("search.types.article"),
-      'community': t("search.types.community"),
-      'resource': t("search.types.resource"),
-      'psychology-test': t("search.types.psychologyTest")
+      'journal': 'Journal',
+      'question': 'Question',
+      'article': 'Article',
+      'community': 'Community',
+      'resource': 'Resource',
+      'psychology-test': 'Psychology Test'
     };
 
     return typeMap[type] || type;
