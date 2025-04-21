@@ -295,7 +295,7 @@ function NotificationList({ notifications, onNotificationClick, isLoading }: Not
     return (
       <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
         <Bell className="h-12 w-12 mb-4 opacity-20" />
-        <p>{t("notifications.empty")}</p>
+        <p>No notifications</p>
       </div>
     );
   }
