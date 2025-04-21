@@ -22,7 +22,7 @@ interface ResourceTopic {
 }
 
 export default function NeuropsychologyResourcesList() {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   
   const { data: resourceTopics = [], isLoading } = useQuery<ResourceTopic[]>({
     queryKey: ['/api/resources/topics'],
