@@ -8,9 +8,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function ResourcesTabView() {
   const [activeTab, setActiveTab] = useState('general');
   
-  const { data: resources = [], isLoading: isLoadingResources } = useQuery({
-    queryKey: ['/api/resources'],
+  const { data: generalResources = [], isLoading: isLoadingGeneralResources } = useQuery({
+    queryKey: ['/api/resources', { source: 'general' }],
     staleTime: 60 * 1000, // 1 minute
+    queryFn: async () => {
+      const response = await fetch('/api/resources?source=general');
+      if (!response.ok) {
+        throw new Error('Failed to fetch general resources');
+      }
+      return response.json();
+    },
     enabled: activeTab === 'general'
   });
 
@@ -31,7 +38,7 @@ export default function ResourcesTabView() {
       </TabsContent>
       
       <TabsContent value="general" className="mt-0">
-        {isLoadingResources ? (
+        {isLoadingGeneralResources ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="flex flex-col space-y-3">
@@ -45,7 +52,7 @@ export default function ResourcesTabView() {
             ))}
           </div>
         ) : (
-          <ResourceList resources={resources as any} />
+          <ResourceList resources={generalResources as any} />
         )}
       </TabsContent>
       
