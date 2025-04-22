@@ -166,7 +166,7 @@ export default function NeuropsychologyResourcesList() {
               <div className="flex flex-col sm:flex-row justify-between">
                 <div className="flex-1 min-w-0">
                   <h3 className="text-xl font-bold mb-2 text-primary leading-tight">
-                    Neuropsychology Resource: {resource.title}
+                    {resource.title}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-2">
                     <Badge variant="secondary" className="h-fit">
