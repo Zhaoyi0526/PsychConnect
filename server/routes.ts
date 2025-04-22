@@ -865,9 +865,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/resources/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
+      const source = req.query.source as string;
       
-      // By default, look in resource topics first unless specifically requesting general
-      if (req.query.source !== 'general') {
+      // Handle explicit general resource requests
+      if (source === 'general') {
+        const resource = await storage.getResourceById(id);
+        
+        if (!resource) {
+          return res.status(404).json({ message: 'General resource not found' });
+        }
+        
+        return res.status(200).json(resource);
+      }
+      
+      // By default, look in resource topics first unless explicitly requesting general
+      if (source !== 'general') {
         try {
           const resource = await getResourceTopicById(id);
           
@@ -876,7 +888,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
           
           // If not found in topics but source=topics was explicitly specified, return 404
-          if (req.query.source === 'topics') {
+          if (source === 'topics') {
             return res.status(404).json({ message: 'Resource topic not found' });
           }
           
@@ -885,7 +897,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error(`Error fetching resource topic ${id}:`, error);
           // If explicit topics was requested but error occurred, return error
-          if (req.query.source === 'topics') {
+          if (source === 'topics') {
             return res.status(500).json({ message: 'Error fetching resource topic' });
           }
           // Otherwise continue to general resources

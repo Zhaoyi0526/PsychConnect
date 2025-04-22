@@ -99,7 +99,7 @@ export default function ResourceList({ resources }: ResourceListProps) {
             <div 
               key={resource.id} 
               className="bg-white dark:bg-gray-950 rounded-lg border-2 border-gray-300 dark:border-gray-700 p-5 hover:border-primary hover:shadow-md transition-all cursor-pointer"
-              onClick={() => setLocation(`/resources/${resource.id}`)}
+              onClick={() => setLocation(`/resources/${resource.id}?source=general`)}
             >
               <div className="flex flex-col sm:flex-row justify-between">
                 <div className="flex-1 min-w-0">
@@ -135,7 +135,7 @@ export default function ResourceList({ resources }: ResourceListProps) {
                     className="h-8 whitespace-nowrap"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setLocation(`/resources/${resource.id}`);
+                      setLocation(`/resources/${resource.id}?source=general`);
                     }}
                   >
                     Read More

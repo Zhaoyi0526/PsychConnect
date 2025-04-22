@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -52,6 +52,11 @@ export default function ResourceDetail() {
   // Extract source from query params to determine API endpoint and back button destination
   const searchParams = new URLSearchParams(window.location.search);
   const source = searchParams.get('source') || 'topics';
+  
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   
   // Query the resource with the source parameter
   const { data: resource, isLoading } = useQuery<Resource>({
