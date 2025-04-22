@@ -78,6 +78,7 @@ export interface IStorage {
   
   // Resource operations
   getResources(limit?: number, offset?: number): Promise<Resource[]>;
+  getResourcesBySource(source: string, limit?: number, offset?: number): Promise<Resource[]>;
   getResourceById(id: number): Promise<Resource | undefined>;
   createResource(resource: InsertResource & { contributorId: number }): Promise<Resource>;
   updateResource(id: number, resource: Partial<InsertResource>): Promise<Resource | undefined>;
@@ -489,6 +490,30 @@ export class DatabaseStorage implements IStorage {
       })
       .from(resources)
       .leftJoin(users, eq(resources.contributorId, users.id))
+      .orderBy(desc(resources.createdAt))
+      .limit(limit)
+      .offset(offset);
+    
+    // Transform data to include contributor information
+    return resourcesData.map(item => ({
+      ...item.resource,
+      contributor: item.contributor?.fullName || item.contributor?.username || "Anonymous"
+    }));
+  }
+  
+  async getResourcesBySource(source: string, limit: number = 10, offset: number = 0): Promise<any[]> {
+    const resourcesData = await db
+      .select({
+        resource: resources,
+        contributor: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName
+        }
+      })
+      .from(resources)
+      .leftJoin(users, eq(resources.contributorId, users.id))
+      .where(eq(resources.source, source))
       .orderBy(desc(resources.createdAt))
       .limit(limit)
       .offset(offset);

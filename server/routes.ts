@@ -817,15 +817,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
+      const source = req.query.source as string || null;
       
-      // By default, return topics unless explicitly asked for general resources
-      if (req.query.source !== 'general') {
+      // If specifically requesting neuropsychology resources or no source is specified
+      if (source === 'neuropsychology' || (!source && req.query.source !== 'general')) {
         try {
-          // Use the new resource scraper for topics by default
+          // Use the new resource scraper for neuropsychology resources
           const resources = await fetchTopResourceTopics();
           return res.status(200).json(resources);
         } catch (topicError) {
-          console.error('Error fetching topic resources, falling back to general:', topicError);
+          console.error('Error fetching neuropsychology resources, falling back to general:', topicError);
           // Continue to general resources if topics fail
         }
       }
@@ -836,7 +837,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(200).json(resources);
       }
       
-      // Otherwise use the existing implementation
+      // Filter by source if specified
+      if (source) {
+        const resources = await storage.getResourcesBySource(source, limit, offset);
+        return res.status(200).json(resources);
+      }
+      
+      // Otherwise return all resources
       const resources = await storage.getResources(limit, offset);
       res.status(200).json(resources);
     } catch (error) {
