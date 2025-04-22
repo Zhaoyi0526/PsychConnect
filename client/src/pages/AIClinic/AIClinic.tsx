@@ -328,10 +328,10 @@ const AIClinic: React.FC = () => {
                                 )}
                               </div>
                               <div 
-                                className={`p-4 rounded-lg ${
+                                className={`p-4 rounded-lg border ${
                                   message.role === 'user' 
-                                    ? 'bg-primary text-white' 
-                                    : 'bg-muted text-foreground'
+                                    ? 'bg-primary text-white border-primary/80' 
+                                    : 'bg-muted text-foreground border-muted-foreground/20'
                                 }`}
                               >
                                 <div className="prose prose-sm max-w-none dark:prose-invert break-words">
@@ -356,7 +356,7 @@ const AIClinic: React.FC = () => {
                               <div className="rounded-full p-2 bg-muted">
                                 <Brain className="h-5 w-5 text-foreground" />
                               </div>
-                              <div className="p-4 rounded-lg bg-muted text-foreground">
+                              <div className="p-4 rounded-lg bg-muted text-foreground border border-muted-foreground/20">
                                 <div className="flex items-center space-x-2">
                                   <div className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '0ms' }}></div>
                                   <div className="h-2 w-2 rounded-full bg-muted-foreground animate-bounce" style={{ animationDelay: '200ms' }}></div>
