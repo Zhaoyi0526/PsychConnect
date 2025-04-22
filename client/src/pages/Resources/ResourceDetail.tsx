@@ -127,7 +127,7 @@ export default function ResourceDetail() {
 
   // Helper to check if resource is a Topic Resource
   const isTopicResource = (res: Resource): res is TopicResource => {
-    return 'content' in res && 'summary' in res;
+    return 'content' in res && 'summary' in res && 'typeTag' in res;
   };
   
   // Use Type Guard to determine the resource type
@@ -240,19 +240,14 @@ export default function ResourceDetail() {
         <div className="flex flex-col pt-6 border-t">
           <div className="flex justify-between items-center">
             <p className="text-sm text-muted-foreground italic">
-              {isTopic && resource.originalUrl && resource.originalUrl.includes('example.com') ? 
-                "Note: Original source link is not available for this sample content." : 
-                ""}
-              {!isTopic && resource.url && resource.url.includes('example.com') ?
-                "Note: This is a sample resource with no external link." :
-                ""}
+              {/* No warning message needed since we're allowing all URLs */}
             </p>
             <Button 
               variant="outline"
               onClick={() => {
                 // For Topic Resources
                 if (isTopic) {
-                  if (resource.originalUrl && !resource.originalUrl.includes('example.com')) {
+                  if (resource.originalUrl) {
                     window.open(resource.originalUrl, '_blank');
                   } else {
                     toast({
@@ -264,7 +259,7 @@ export default function ResourceDetail() {
                 } 
                 // For General Resources
                 else {
-                  if (resource.url && !resource.url.includes('example.com')) {
+                  if (resource.url) {
                     window.open(resource.url, '_blank');
                   } else {
                     toast({
