@@ -379,7 +379,7 @@ const AIClinic: React.FC = () => {
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder="Type your message..."
-                        className="resize-none"
+                        className="resize-none border border-muted-foreground/20 focus-visible:border-primary/50"
                         disabled={isTyping}
                       />
                       <Button 
