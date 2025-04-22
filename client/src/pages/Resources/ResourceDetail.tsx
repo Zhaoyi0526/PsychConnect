@@ -68,7 +68,7 @@ export default function ResourceDetail() {
     window.scrollTo(0, 0);
   }, []);
   
-  // Check if the resource is already saved
+  // Check if the resource is already saved and fetch external content if needed
   useEffect(() => {
     if (!resourceId) return;
     
@@ -273,6 +273,13 @@ export default function ResourceDetail() {
   // Use Type Guard to determine the resource type
   const isTopic = isTopicResource(resource);
   
+  // Automatically fetch content when viewing a general resource with an external URL
+  useEffect(() => {
+    if (resource && !isTopic && 'url' in resource && resource.url && !resource.url.includes('example.com')) {
+      fetchExternalContent();
+    }
+  }, [resource, isTopic]);
+  
   return (
     <div className="container py-8 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
@@ -386,62 +393,23 @@ export default function ResourceDetail() {
                 </div>
               </div>
               
-              {/* Fetch content section */}
+              {/* External content display */}
               {!isTopic && resource.url && !resource.url.includes('example.com') && (
-                <div className="flex flex-col gap-4 mt-4 mb-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-medium">Full Content</h3>
-                      {fetchedContent ? (
-                        <Badge variant="outline" className="bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-400 border-green-300 dark:border-green-800">
-                          Available
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-400 border-amber-300 dark:border-amber-800">
-                          Not Fetched
-                        </Badge>
-                      )}
+                <div className="mt-6">
+                  <h3 className="text-lg font-medium mb-3">Full Content</h3>
+                  
+                  {/* Loading state */}
+                  {isFetchingContent && (
+                    <div className="flex justify-center items-center py-8">
+                      <RefreshCw className="h-8 w-8 animate-spin text-primary" />
                     </div>
-                    
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={isFetchingContent}
-                      onClick={fetchExternalContent}
-                      className="gap-2"
-                    >
-                      {isFetchingContent ? (
-                        <>
-                          <RefreshCw className="h-4 w-4 animate-spin" />
-                          Fetching...
-                        </>
-                      ) : fetchedContent ? (
-                        <>
-                          <RefreshCw className="h-4 w-4" />
-                          Refresh Content
-                        </>
-                      ) : (
-                        <>
-                          <Download className="h-4 w-4" />
-                          Fetch Full Content
-                        </>
-                      )}
-                    </Button>
-                  </div>
+                  )}
                   
                   {/* Error message */}
                   {fetchError && (
-                    <Alert variant="destructive" className="mt-2">
-                      <AlertDescription className="flex items-start justify-between">
-                        <span>{fetchError}</span>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="h-6 w-6 p-0" 
-                          onClick={() => setFetchError(null)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
+                    <Alert variant="destructive" className="mb-4">
+                      <AlertDescription>
+                        {fetchError}. We're unable to display content from this external resource.
                       </AlertDescription>
                     </Alert>
                   )}
@@ -450,12 +418,9 @@ export default function ResourceDetail() {
                   {fetchedContent && (
                     <div 
                       id="fetched-content" 
-                      className="mt-4 pt-4 border-t overflow-auto"
+                      className="overflow-auto prose dark:prose-invert max-w-none border-t pt-4"
                     >
-                      <div 
-                        className="prose dark:prose-invert max-w-none" 
-                        dangerouslySetInnerHTML={{ __html: fetchedContent }}
-                      />
+                      <div dangerouslySetInnerHTML={{ __html: fetchedContent }} />
                     </div>
                   )}
                 </div>
