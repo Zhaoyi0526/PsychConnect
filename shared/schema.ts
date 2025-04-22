@@ -160,6 +160,7 @@ export const resources = pgTable("resources", {
   language: text("language"),
   views: integer("views").default(0),
   likes: integer("likes").default(0),
+  source: text("source").default("general"), // "general" or "neuropsychology"
   createdAt: timestamp("created_at").defaultNow()
 });
 
