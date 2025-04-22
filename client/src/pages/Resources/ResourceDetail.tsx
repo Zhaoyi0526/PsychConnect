@@ -226,10 +226,37 @@ export default function ResourceDetail() {
               {resource.url && (
                 <Button
                   variant="default"
-                  onClick={() => window.open(resource.url, '_blank')}
+                  onClick={() => {
+                    if (resource.url && !resource.url.includes('example.com')) {
+                      window.open(resource.url, '_blank');
+                    } else {
+                      // Create a text file with the description and download it
+                      const blob = new Blob([
+                        resource.title + '\n\n' + 
+                        'Author: ' + (resource.author || 'Unknown') + '\n' +
+                        'Category: ' + (resource.category || 'Uncategorized') + '\n' +
+                        'Type: ' + resource.type + '\n\n' +
+                        resource.description
+                      ], {type: 'text/plain'});
+                      
+                      const url = window.URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = resource.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.txt';
+                      document.body.appendChild(a);
+                      a.click();
+                      window.URL.revokeObjectURL(url);
+                      document.body.removeChild(a);
+                      
+                      toast({
+                        title: 'Content downloaded',
+                        description: 'The content has been downloaded as a text file.',
+                      });
+                    }
+                  }}
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />
-                  Access Resource
+                  {resource.url && !resource.url.includes('example.com') ? 'Access Resource' : 'Download Content'}
                 </Button>
               )}
             </div>
@@ -240,39 +267,79 @@ export default function ResourceDetail() {
         <div className="flex flex-col pt-6 border-t">
           <div className="flex justify-between items-center">
             <p className="text-sm text-muted-foreground italic">
-              {/* No warning message needed since we're allowing all URLs */}
+              {((isTopic && resource.originalUrl && resource.originalUrl.includes('example.com')) ||
+               (!isTopic && resource.url && resource.url.includes('example.com'))) && 
+                "Note: This is a sample resource in our demonstration database. You can download the content as a text file."}
             </p>
             <Button 
               variant="outline"
               onClick={() => {
                 // For Topic Resources
                 if (isTopic) {
-                  if (resource.originalUrl) {
+                  if (resource.originalUrl && !resource.originalUrl.includes('example.com')) {
                     window.open(resource.originalUrl, '_blank');
                   } else {
+                    // Create a text file with the content and download it
+                    const blob = new Blob([
+                      resource.title + '\n\n' + 
+                      'Source: ' + resource.source + '\n' +
+                      'Date: ' + new Date(resource.publishedAt).toLocaleDateString() + '\n\n' +
+                      // Extract text from HTML content
+                      resource.content.replace(/<[^>]*>/g, '') 
+                    ], {type: 'text/plain'});
+                    
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = resource.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.txt';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
                     toast({
-                      title: 'Source unavailable',
-                      description: 'The original source is not available for this resource.',
-                      variant: 'destructive',
+                      title: 'Content downloaded',
+                      description: 'The content has been downloaded as a text file.',
                     });
                   }
                 } 
                 // For General Resources
                 else {
-                  if (resource.url) {
+                  if (resource.url && !resource.url.includes('example.com')) {
                     window.open(resource.url, '_blank');
                   } else {
+                    // Create a text file with the description and download it
+                    const blob = new Blob([
+                      resource.title + '\n\n' + 
+                      'Author: ' + (resource.author || 'Unknown') + '\n' +
+                      'Category: ' + (resource.category || 'Uncategorized') + '\n' +
+                      'Type: ' + resource.type + '\n\n' +
+                      resource.description
+                    ], {type: 'text/plain'});
+                    
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = resource.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.txt';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
                     toast({
-                      title: 'Source unavailable',
-                      description: 'The source link is not available for this resource.',
-                      variant: 'destructive',
+                      title: 'Content downloaded',
+                      description: 'The content has been downloaded as a text file.',
                     });
                   }
                 }
               }}
             >
               <ExternalLink className="h-4 w-4 mr-2" />
-              View Original Source
+              {/* Change button text based on whether it's a real URL or example.com */}
+              {(isTopic && resource.originalUrl && !resource.originalUrl.includes('example.com')) ||
+               (!isTopic && resource.url && !resource.url.includes('example.com')) 
+                ? 'View Original Source' 
+                : 'Download as Text'}
             </Button>
           </div>
         </div>
