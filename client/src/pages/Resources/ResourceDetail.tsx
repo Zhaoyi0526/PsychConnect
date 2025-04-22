@@ -446,8 +446,13 @@ export default function ResourceDetail() {
                   {/* Error message */}
                   {fetchError && (
                     <Alert variant="destructive" className="mb-4">
-                      <AlertDescription>
-                        {fetchError} We're unable to display content from this external resource.
+                      <AlertDescription className="flex flex-col gap-2">
+                        <div>
+                          <span className="font-semibold">External content unavailable:</span> {fetchError}
+                        </div>
+                        <div className="text-sm">
+                          Many websites restrict automated content access. Please use the "Access Original Source" button below to visit the website directly.
+                        </div>
                       </AlertDescription>
                     </Alert>
                   )}
