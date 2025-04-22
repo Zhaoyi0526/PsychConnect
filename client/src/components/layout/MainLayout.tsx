@@ -15,7 +15,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       <div className="flex flex-1">
         <Sidebar />
         <AnimatedGridBackground className="flex-1">
-          <main className="flex-1 z-10">
+          <main className="relative z-10">
             <div className="container mx-auto px-4 py-6">
               {children}
             </div>
