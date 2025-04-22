@@ -48,6 +48,7 @@ export default function ResourceDetail() {
   const params = useParams();
   const [, setLocation] = useLocation();
   const resourceId = params.id ? parseInt(params.id, 10) : null;
+  const [isSaved, setIsSaved] = useState(false);
   
   // Extract source from query params to determine API endpoint and back button destination
   const searchParams = new URLSearchParams(window.location.search);
@@ -58,73 +59,6 @@ export default function ResourceDetail() {
     window.scrollTo(0, 0);
   }, []);
   
-  // Query the resource with the source parameter
-  const { data: resource, isLoading } = useQuery<Resource>({
-    queryKey: [`/api/resources/${resourceId}`, source],
-    queryFn: async () => {
-      const url = `/api/resources/${resourceId}${source ? `?source=${source}` : ''}`;
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch resource');
-      }
-      
-      return response.json();
-    },
-    enabled: !!resourceId,
-  });
-
-  if (isLoading || !resource) {
-    return (
-      <div className="container py-8 max-w-4xl mx-auto">
-        <div className="flex items-center space-x-2 mb-6">
-          <Button variant="ghost" size="sm" onClick={() => setLocation('/resources')}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Resources
-          </Button>
-        </div>
-        
-        <div className="space-y-6">
-          <Skeleton className="h-10 w-3/4" />
-          <div className="flex space-x-4">
-            <Skeleton className="h-6 w-24" />
-            <Skeleton className="h-6 w-32" />
-          </div>
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-5/6" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-4/5" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const handleShare = () => {
-    // Get the current URL
-    const url = window.location.href;
-    
-    // Copy to clipboard
-    navigator.clipboard.writeText(url).then(() => {
-      toast({
-        title: 'Link copied to clipboard',
-        description: 'You can now share this resource with others',
-      });
-    }).catch(err => {
-      toast({
-        title: 'Failed to copy link',
-        description: 'Please try again',
-        variant: 'destructive',
-      });
-    });
-  };
-
-  const [isSaved, setIsSaved] = useState(false);
-
   // Check if the resource is already saved
   useEffect(() => {
     if (!resourceId) return;
@@ -146,6 +80,41 @@ export default function ResourceDetail() {
     
     checkSavedStatus();
   }, [resourceId]);
+  
+  // Query the resource with the source parameter
+  const { data: resource, isLoading } = useQuery<Resource>({
+    queryKey: [`/api/resources/${resourceId}`, source],
+    queryFn: async () => {
+      const url = `/api/resources/${resourceId}${source ? `?source=${source}` : ''}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch resource');
+      }
+      
+      return response.json();
+    },
+    enabled: !!resourceId,
+  });
+
+  const handleShare = () => {
+    // Get the current URL
+    const url = window.location.href;
+    
+    // Copy to clipboard
+    navigator.clipboard.writeText(url).then(() => {
+      toast({
+        title: 'Link copied to clipboard',
+        description: 'You can now share this resource with others',
+      });
+    }).catch(err => {
+      toast({
+        title: 'Failed to copy link',
+        description: 'Please try again',
+        variant: 'destructive',
+      });
+    });
+  };
 
   const handleSave = async () => {
     try {
@@ -200,6 +169,36 @@ export default function ResourceDetail() {
       });
     }
   };
+  
+  if (isLoading || !resource) {
+    return (
+      <div className="container py-8 max-w-4xl mx-auto">
+        <div className="flex items-center space-x-2 mb-6">
+          <Button variant="ghost" size="sm" onClick={() => setLocation('/resources')}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Resources
+          </Button>
+        </div>
+        
+        <div className="space-y-6">
+          <Skeleton className="h-10 w-3/4" />
+          <div className="flex space-x-4">
+            <Skeleton className="h-6 w-24" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Helper to check if resource is a Topic Resource
   const isTopicResource = (res: Resource): res is TopicResource => {

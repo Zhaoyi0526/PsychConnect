@@ -93,7 +93,10 @@ export default function ResourceList({ resources }: ResourceListProps) {
             <div 
               key={resource.id} 
               className="bg-white dark:bg-gray-950 rounded-lg border-2 border-gray-300 dark:border-gray-700 p-5 hover:border-primary hover:shadow-md transition-all cursor-pointer"
-              onClick={() => setLocation(`/resources/${resource.id}?source=general`)}
+              onClick={() => {
+                const sourceParam = window.location.pathname.includes('saved') ? 'saved' : 'general';
+                setLocation(`/resources/${resource.id}?source=${sourceParam}`);
+              }}
             >
               <div className="flex flex-col sm:flex-row justify-between">
                 <div className="flex-1 min-w-0">
@@ -129,25 +132,29 @@ export default function ResourceList({ resources }: ResourceListProps) {
                     className="h-8 whitespace-nowrap"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setLocation(`/resources/${resource.id}?source=general`);
+                      // Add source parameter based on current view
+                      const sourceParam = window.location.pathname.includes('saved') ? 'saved' : 'general';
+                      setLocation(`/resources/${resource.id}?source=${sourceParam}`);
                     }}
                   >
                     Read More
                   </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-8 w-8" 
-                    title="View Original Source"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (resource.url) {
-                        window.open(resource.url, '_blank');
-                      }
-                    }}
-                  >
-                    <Globe className="h-4 w-4" />
-                  </Button>
+                  {resource.url && (
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8" 
+                      title="View Original Source"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (resource.url) {
+                          window.open(resource.url, '_blank');
+                        }
+                      }}
+                    >
+                      <Globe className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
