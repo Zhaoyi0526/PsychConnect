@@ -408,7 +408,7 @@ const AIClinic: React.FC = () => {
                       ) : testResults && Array.isArray(testResults) && testResults.length > 0 ? (
                         <div className="space-y-2">
                           <Select value={selectedTestId || ''} onValueChange={setSelectedTestId}>
-                            <SelectTrigger>
+                            <SelectTrigger className="border border-input">
                               <SelectValue placeholder="Select a test" />
                             </SelectTrigger>
                             <SelectContent>
@@ -425,7 +425,7 @@ const AIClinic: React.FC = () => {
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="w-full" 
+                            className="w-full border border-input" 
                             onClick={() => setActiveTab('test-results')}
                           >
                             <Share2 className="h-4 w-4 mr-2" />
@@ -484,7 +484,7 @@ const AIClinic: React.FC = () => {
                           value={selectedTestId || ''} 
                           onValueChange={setSelectedTestId}
                         >
-                          <SelectTrigger className="w-full">
+                          <SelectTrigger className="w-full border border-input">
                             <SelectValue placeholder="Choose a test result" />
                           </SelectTrigger>
                           <SelectContent>
