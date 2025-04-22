@@ -96,59 +96,152 @@ export async function scrapeSources(): Promise<RawFeedItem[]> {
   return unique;
 }
 
+/**
+ * Process the RSS feed items with or without OpenAI enrichment
+ */
 export async function processItems(items: RawFeedItem[]) {
-  console.log('Processing items with OpenAI...');
-  const enriched = await Promise.all(items.map(async (item) => {
-    try {
-      // Create a prompt that extracts a summary and tags the content
-      const prompt = `
-        Analyze this neuropsychology article title and snippet. Provide:
-        1. A one-sentence summary (40 words max)
-        2. A single tag categorizing the content as one of: Research, Theory, News, Review, Technology, Clinical
-        
-        Format your response as JSON with keys "summary" and "typeTag".
-        
-        Title: ${item.title}
-        Snippet: ${item.contentSnippet || 'No snippet available'}
-      `;
-      
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [{ role: "user", content: prompt }],
-        response_format: { type: "json_object" },
-      });
-      
-      const result = JSON.parse(response.choices[0].message.content || '{"summary": "Unknown", "typeTag": "Research"}');
-      
-      return {
-        title: item.title,
-        source: item.creator || item.origin?.title || 'Scientific Source',
-        publishedAt: new Date(item.pubDate || item.isoDate || new Date()).toISOString(),
-        summary: result.summary,
-        typeTag: result.typeTag,
-        content: processContent(item.content || item.contentSnippet || ''),
-        originalUrl: item.link,
-        fetchedAt: new Date().toISOString(),
-      };
-    } catch (error) {
-      console.error(`Error processing item ${item.title}:`, error);
-      // Return a fallback with original data to prevent complete failure
-      return {
-        title: item.title,
-        source: item.creator || item.origin?.title || 'Scientific Source',
-        publishedAt: new Date(item.pubDate || item.isoDate || new Date()).toISOString(),
-        summary: item.contentSnippet || 'No summary available',
-        typeTag: 'Research',
-        content: processContent(item.content || item.contentSnippet || ''),
-        originalUrl: item.link,
-        fetchedAt: new Date().toISOString(),
-      };
-    }
+  console.log('Processing items...');
+  
+  // Clean titles and remove duplicates first
+  const cleanedItems = items.map(item => ({
+    ...item,
+    title: cleanText(item.title),
+    contentSnippet: item.contentSnippet ? cleanText(item.contentSnippet) : undefined
   }));
   
-  // Sort by date (newest first)
-  enriched.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
-  return enriched.slice(0, 10); // Return top 10 items
+  // Add basic processing without OpenAI to ensure we have results even if AI fails
+  const basicProcessed = cleanedItems.map(item => ({
+    title: item.title,
+    source: item.creator || item.origin?.title || getSourceFromUrl(item.link) || 'Scientific Source',
+    publishedAt: new Date(item.pubDate || item.isoDate || new Date()).toISOString(),
+    summary: truncateText(item.contentSnippet || 'No summary available', 120),
+    typeTag: detectTypeFromTitle(item.title),
+    content: processContent(item.content || item.contentSnippet || ''),
+    originalUrl: item.link,
+    fetchedAt: new Date().toISOString(),
+  }));
+  
+  // Sort by date (newest first) and get top 10
+  const sorted = [...basicProcessed].sort((a, b) => 
+    new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  );
+  const top10 = sorted.slice(0, 10);
+  
+  // Try to enrich with OpenAI if available
+  let enriched = [...top10];
+  
+  if (process.env.OPENAI_API_KEY) {
+    try {
+      console.log('Attempting to enrich resources with OpenAI...');
+      // Process one at a time to avoid rate limits
+      for (let i = 0; i < top10.length; i++) {
+        const item = top10[i];
+        
+        try {
+          // Create a prompt that extracts a summary and tags the content
+          const prompt = `
+            Analyze this neuropsychology article title and snippet. Provide:
+            1. A concise summary (40 words max)
+            2. A single tag categorizing the content as one of: Research, Theory, News, Review, Technology, Clinical
+            
+            Format your response as JSON with keys "summary" and "typeTag".
+            
+            Title: ${item.title}
+            Snippet: ${item.summary}
+          `;
+          
+          // Use a more cost-effective model and add a delay between requests
+          const response = await openai.chat.completions.create({
+            model: "gpt-3.5-turbo", // Use a cheaper model to avoid rate limits
+            messages: [{ role: "user", content: prompt }],
+            response_format: { type: "json_object" },
+            max_tokens: 150
+          });
+          
+          if (response.choices && response.choices[0]?.message?.content) {
+            const result = JSON.parse(response.choices[0].message.content);
+            
+            // Update the processed item with AI-enhanced data
+            enriched[i] = {
+              ...item,
+              summary: result.summary || item.summary,
+              typeTag: result.typeTag || item.typeTag
+            };
+            
+            console.log(`Successfully enriched resource ${i+1}/${top10.length}: ${item.title}`);
+          }
+          
+          // Add a small delay between requests to avoid rate limits
+          if (i < top10.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
+        } catch (aiError) {
+          console.warn(`Could not enrich item ${i+1} with OpenAI:`, aiError.message);
+          // Keep the original processed item
+        }
+      }
+    } catch (error) {
+      console.error('Error enriching resources with OpenAI:', error);
+      console.log('Continuing with basic processed resources...');
+    }
+  } else {
+    console.log('OPENAI_API_KEY not available. Using basic processed resources.');
+  }
+  
+  return enriched;
+}
+
+// Helper function to clean up text
+function cleanText(text: string): string {
+  if (!text) return '';
+  return text
+    .replace(/\n+/g, ' ')  // Replace multiple newlines with space
+    .replace(/\s+/g, ' ')  // Replace multiple spaces with single space
+    .trim();
+}
+
+// Helper function to truncate text to a specified length
+function truncateText(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength - 3) + '...';
+}
+
+// Extract a source name from a URL
+function getSourceFromUrl(url: string): string | null {
+  try {
+    const hostname = new URL(url).hostname;
+    const parts = hostname.split('.');
+    if (parts.length >= 2) {
+      // Return the main domain name, e.g. "nature" from "www.nature.com"
+      return parts[parts.length - 2].charAt(0).toUpperCase() + parts[parts.length - 2].slice(1);
+    }
+    return hostname;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Detect type tag from title heuristics
+function detectTypeFromTitle(title: string): string {
+  const lowerTitle = title.toLowerCase();
+  
+  if (lowerTitle.includes('review') || lowerTitle.includes('overview') || lowerTitle.includes('perspective')) {
+    return 'Review';
+  } else if (lowerTitle.includes('study') || lowerTitle.includes('analysis') || lowerTitle.includes('trial') || 
+     lowerTitle.includes('effect') || lowerTitle.includes('impact')) {
+    return 'Research';
+  } else if (lowerTitle.includes('theory') || lowerTitle.includes('framework') || lowerTitle.includes('model')) {
+    return 'Theory';
+  } else if (lowerTitle.includes('new') || lowerTitle.includes('update') || lowerTitle.includes('latest')) {
+    return 'News';
+  } else if (lowerTitle.includes('technology') || lowerTitle.includes('device') || lowerTitle.includes('tool')) {
+    return 'Technology';
+  } else if (lowerTitle.includes('treatment') || lowerTitle.includes('patient') || lowerTitle.includes('therapy')) {
+    return 'Clinical';
+  }
+  
+  // Default tag
+  return 'Research';
 }
 
 // Helper function to process and clean content
