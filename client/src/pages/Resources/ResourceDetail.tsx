@@ -313,50 +313,65 @@ export default function ResourceDetail() {
             </div>
           )}
           
-          {/* Display message for non-topic resources */}
+          {/* Display content for non-topic resources */}
           {!isTopic && (
-            <div className="bg-white dark:bg-gray-950 p-6 rounded-lg border text-center">
-              <FileType className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-lg font-medium mb-2">Resource Content</h3>
-              <p className="text-muted-foreground mb-4">
-                This is a reference resource with limited preview content. You may need to access the original source for full details.
-              </p>
-              {resource.url && (
-                <Button
-                  variant="default"
-                  onClick={() => {
-                    if (resource.url && !resource.url.includes('example.com')) {
-                      window.open(resource.url, '_blank');
-                    } else {
-                      // Create a text file with the description and download it
-                      const blob = new Blob([
-                        resource.title + '\n\n' + 
-                        'Author: ' + (resource.author || 'Unknown') + '\n' +
-                        'Category: ' + (resource.category || 'Uncategorized') + '\n' +
-                        'Type: ' + resource.type + '\n\n' +
-                        resource.description
-                      ], {type: 'text/plain'});
-                      
-                      const url = window.URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = resource.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.txt';
-                      document.body.appendChild(a);
-                      a.click();
-                      window.URL.revokeObjectURL(url);
-                      document.body.removeChild(a);
-                      
-                      toast({
-                        title: 'Content downloaded',
-                        description: 'The content has been downloaded as a text file.',
-                      });
-                    }
-                  }}
-                >
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  {resource.url && !resource.url.includes('example.com') ? 'Access Resource' : 'Download Content'}
-                </Button>
-              )}
+            <div className="bg-white dark:bg-gray-950 p-6 rounded-lg border">
+              {/* Resource Description Section */}
+              <div className="mb-6">
+                <h3 className="text-lg font-medium mb-3">Resource Summary</h3>
+                <div className="prose dark:prose-invert max-w-none">
+                  <p className="text-muted-foreground whitespace-pre-line">{resource.description}</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between pt-4 border-t">
+                <div className="flex items-center">
+                  <FileType className="h-5 w-5 mr-2 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">
+                    {resource.url && !resource.url.includes('example.com') 
+                      ? 'External resource - access original source for full content' 
+                      : 'Resource summary available for download'}
+                  </span>
+                </div>
+                
+                {resource.url && (
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={() => {
+                      if (resource.url && !resource.url.includes('example.com')) {
+                        window.open(resource.url, '_blank');
+                      } else {
+                        // Create a text file with the description and download it
+                        const blob = new Blob([
+                          resource.title + '\n\n' + 
+                          'Author: ' + (resource.author || 'Unknown') + '\n' +
+                          'Category: ' + (resource.category || 'Uncategorized') + '\n' +
+                          'Type: ' + resource.type + '\n\n' +
+                          resource.description
+                        ], {type: 'text/plain'});
+                        
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = resource.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.txt';
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        
+                        toast({
+                          title: 'Content downloaded',
+                          description: 'The content has been downloaded as a text file.',
+                        });
+                      }
+                    }}
+                  >
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    {resource.url && !resource.url.includes('example.com') ? 'Access Full Resource' : 'Download Content'}
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </div>
