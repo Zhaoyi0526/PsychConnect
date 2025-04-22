@@ -193,15 +193,27 @@ export default function ResourceDetail() {
       setIsFetchingContent(true);
       setFetchError(null);
       
+      console.log('Fetching content from URL:', resource.url);
+      
       // Call our API endpoint that does the scraping
-      const response = await fetch(`/api/resources/fetch-content?url=${encodeURIComponent(resource.url)}`);
+      const response = await fetch(`/api/resources/fetch-content?url=${encodeURIComponent(resource.url)}`, {
+        // Include credentials to ensure cookies are sent with the request
+        credentials: 'same-origin'
+      });
       
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to fetch content');
+        let errorMessage = 'Failed to fetch content';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch (e) {
+          console.error('Could not parse error response:', e);
+        }
+        throw new Error(errorMessage);
       }
       
       const data = await response.json();
+      console.log('Response data:', data);
       
       if (data.content) {
         setFetchedContent(data.content);
@@ -275,9 +287,13 @@ export default function ResourceDetail() {
   
   // Automatically fetch content when viewing a general resource with an external URL
   useEffect(() => {
-    if (resource && !isTopic && 'url' in resource && resource.url && !resource.url.includes('example.com')) {
+    if (!resource || isTopic) return;
+    
+    if ('url' in resource && resource.url && !resource.url.includes('example.com')) {
+      console.log('Attempting to fetch content from:', resource.url);
       fetchExternalContent();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resource, isTopic]);
   
   return (
