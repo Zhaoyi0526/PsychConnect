@@ -19,7 +19,6 @@ import CommunityDetail from "./pages/Community/CommunityDetail";
 import CreateCommunity from "./pages/Community/CreateCommunity";
 import ResourceList from "./pages/Resources/ResourceList";
 import ResourceDetail from "./pages/Resources/ResourceDetail";
-import CreateResource from "./pages/Resources/CreateResource";
 import PsychTestList from "./pages/PsychTests/PsychTestList";
 import PsychTestDetail from "./pages/PsychTests/PsychTestDetail";
 import PsychTestResults from "./pages/PsychTests/PsychTestResults";
@@ -227,11 +226,6 @@ function App() {
             <Route path="/resources">
               <MainLayout>
                 <ResourceList />
-              </MainLayout>
-            </Route>
-            <Route path="/resources/add">
-              <MainLayout>
-                <ProtectedRoute path="/resources/add" component={CreateResource} />
               </MainLayout>
             </Route>
             <Route path="/resources/:id">
