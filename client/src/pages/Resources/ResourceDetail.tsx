@@ -419,7 +419,7 @@ export default function ResourceDetail() {
                   {fetchError && (
                     <Alert variant="destructive" className="mb-4">
                       <AlertDescription>
-                        {fetchError}. We're unable to display content from this external resource.
+                        {fetchError} We're unable to display content from this external resource.
                       </AlertDescription>
                     </Alert>
                   )}
