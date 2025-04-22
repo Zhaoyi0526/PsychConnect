@@ -1,0 +1,132 @@
+## Collapsible Icon-Only SideNav Implementation Guide
+
+### 1. Overview
+This guide walks through implementing a collapsible, icon-only side navigation rail in your React + Tailwind-based Mindelix codebase. The rail is **48px (4rem)** wide by default (icons only) and expands to **224px (14rem)** on hover or via a toggle button, preserving screen real estate while keeping navigation accessible.
+
+### 2. Goals
+- **Default collapsed rail**: icons only, 4rem width
+- **Expand on hover or click**: reveal icon + label, 14rem width
+- **Smooth transitions**: width animates over 0.2s
+- **Tooltips**: show item name on hover when collapsed
+- **Accessibility**: ARIA labels and keyboard support
+
+### 3. Technical Stack & Dependencies
+- **React** (functional components + hooks)
+- **Tailwind CSS**
+- **Framer Motion** (for smooth width animation)
+- **Headless UI** or **@magic-ui/react** (for Tooltip)
+- **lucide-react** (for icon components)
+
+```bash
+# From your project root:
+npm install framer-motion @headlessui/react lucide-react
+# or for Magic UI:
+npm install framer-motion @magic-ui/react lucide-react
+```
+
+### 4. Tailwind Configuration (Optional)
+If you’d like semantic width utilities, extend your `tailwind.config.js`:
+```js
+module.exports = {
+  theme: {
+    extend: {
+      width: {
+        'sidebar-collapsed': '4rem',    // 48px
+        'sidebar-expanded': '14rem',    // 224px
+      }
+    }
+  }
+}
+```
+
+### 5. Component Implementation
+Create or update `src/components/SideNav.jsx`:
+
+```jsx
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Tooltip } from '@headlessui/react'; // or '@magic-ui/react';
+import { Home, FileText, Clipboard, Users, ChevronLeft, ChevronRight } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+
+const navItems = [
+  { name: 'Dashboard', icon: Home, path: '/dashboard' },
+  { name: 'Journals', icon: FileText, path: '/journals' },
+  { name: 'Tests', icon: Clipboard, path: '/tests' },
+  { name: 'Community', icon: Users, path: '/community' },
+];
+
+export default function SideNav() {
+  const [collapsed, setCollapsed] = useState(true);
+
+  return (
+    <motion.nav
+      initial={false}
+      animate={{ width: collapsed ? '4rem' : '14rem' }}
+      transition={{ duration: 0.2 }}
+      onHoverStart={() => setCollapsed(false)}
+      onHoverEnd={() => setCollapsed(true)}
+      className="fixed top-0 left-0 h-screen bg-gray-50 shadow-sm overflow-hidden z-20"
+      aria-label="Main navigation"
+    >
+      <div className="flex flex-col h-full">
+        <div className="flex-1 mt-4 space-y-2">
+          {navItems.map(({ name, icon: Icon, path }) => (
+            <Tooltip key={name} content={name} placement="right">
+              <NavLink
+                to={path}
+                className="flex items-center px-2 py-3 hover:bg-gray-100 focus:outline-none"
+                aria-label={name}
+              >
+                <Icon className="w-6 h-6" aria-hidden="true" />
+                {!collapsed && <span className="ml-4 text-sm font-medium">{name}</span>}
+              </NavLink>
+            </Tooltip>
+          ))}
+        </div>
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="p-2 m-2 rounded hover:bg-gray-200 focus:outline-none"
+          aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+        >
+          {collapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+        </button>
+      </div>
+    </motion.nav>
+  );
+}
+```
+
+### 6. Integrate into Layout
+In your main layout (e.g., `App.jsx` or `Layout.jsx`):
+```jsx
+import SideNav from './components/SideNav';
+
+function AppLayout({ children }) {
+  return (
+    <div className="flex">
+      <SideNav />
+      <main className="flex-1 ml-16 lg:ml-56 p-6">  {/* adjust margin to collapsed/expanded widths */}
+        {children}
+      </main>
+    </div>
+  );
+}
+```
+- Use responsive margin classes (`ml-16 lg:ml-56`) or listen to `collapsed` state in a context to adjust dynamically.
+
+### 7. Testing & QA
+- **Manual**: Verify hover expand/collapse, click toggle, tooltips, keyboard focus.
+- **Unit**: Snapshot tests for default render and expanded state.
+- **Responsiveness**: Ensure layout doesn’t break on narrow viewports.
+- **Accessibility**: Test with screen readers; ensure `aria-label`s are present.
+
+### 8. Styling & Theming
+- Adjust `bg-gray-50` / `hover:bg-gray-100` to match your theme.
+- Apply custom colors or shadows via existing design tokens.
+- Ensure contrast ratios meet WCAG standards.
+
+---
+
+With this document, your Replit teammate should have a clear, step-by-step path to implement the collapsible icon-only SideNav in Mindelix. Let me know if you need code snippets or further clarifications!
+

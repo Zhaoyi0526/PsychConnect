@@ -106,6 +106,10 @@ export default {
         "pulse-slow": "pulse-slow 4s ease-in-out infinite",
         "float": "float 6s ease-in-out infinite",
       },
+      width: {
+        'sidebar-collapsed': '4rem',    // 48px
+        'sidebar-expanded': '14rem',    // 224px
+      },
     },
   },
   plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
