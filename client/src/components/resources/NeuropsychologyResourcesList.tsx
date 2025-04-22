@@ -131,15 +131,21 @@ export default function NeuropsychologyResourcesList() {
   
   return (
     <div className="space-y-6">
-      <div className="relative w-full md:w-1/2 mb-6">
-        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder="Search neuropsychology resources..."
-          className="w-full pl-9"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight mb-4">Neuropsychology Resources</h1>
+        <p className="text-muted-foreground mb-6">
+          Discover the latest neuropsychology research and articles from trusted academic sources.
+        </p>
+        <div className="relative w-full md:w-1/2">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search neuropsychology resources..."
+            className="w-full pl-9 border-2 focus-visible:ring-1"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
       </div>
       
       {filteredResources.length === 0 ? (
@@ -154,12 +160,14 @@ export default function NeuropsychologyResourcesList() {
           {filteredResources.map((resource) => (
             <div 
               key={resource.id} 
-              className="bg-white dark:bg-gray-950 rounded-lg border p-5 hover:shadow-md transition-shadow cursor-pointer"
+              className="bg-white dark:bg-gray-950 rounded-lg border-2 p-5 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer"
               onClick={() => setLocation(`/resources/${resource.id}?source=topics`)}
             >
               <div className="flex flex-col sm:flex-row justify-between">
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-semibold mb-1 text-foreground">{resource.title}</h3>
+                  <h3 className="text-lg font-bold mb-2 text-foreground leading-tight">
+                    {resource.title}
+                  </h3>
                   <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-2">
                     <Badge variant="secondary" className="h-fit">
                       <BookOpen className="h-3 w-3 mr-1" />
