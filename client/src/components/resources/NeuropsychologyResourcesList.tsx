@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Book, ExternalLink, Search } from 'lucide-react';
@@ -21,6 +22,7 @@ interface ResourceTopic {
 
 export default function NeuropsychologyResourcesList() {
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [, setLocation] = useLocation();
   
   const { data: resourceTopics = [], isLoading } = useQuery<ResourceTopic[]>({
     queryKey: ['/api/resources/topics'],
@@ -97,7 +99,7 @@ export default function NeuropsychologyResourcesList() {
             <div 
               key={resource.id} 
               className="bg-white dark:bg-gray-950 rounded-lg border p-5 hover:shadow-md transition-shadow cursor-pointer"
-              onClick={() => window.location.href = `/resources/${resource.id}?source=topics`}
+              onClick={() => setLocation(`/resources/${resource.id}?source=topics`)}
             >
               <div className="flex flex-col sm:flex-row justify-between">
                 <div className="flex-1 min-w-0">
