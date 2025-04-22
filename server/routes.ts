@@ -862,6 +862,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Endpoint to fetch content from external URLs
+  // IMPORTANT: This route must come before '/api/resources/:id' to avoid route conflicts
+  app.get('/api/resources/fetch-content', async (req: Request, res: Response) => {
+    try {
+      const url = req.query.url as string;
+      
+      if (!url) {
+        return res.status(400).json({ message: 'URL parameter is required' });
+      }
+      
+      console.log('Fetching content from URL:', url);
+      
+      // Import the web scraper service
+      const { fetchWebContent } = await import('./services/webScraper');
+      
+      // Fetch content from the URL
+      const result = await fetchWebContent(url);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: 'Failed to fetch content',
+          error: result.error 
+        });
+      }
+      
+      res.status(200).json({
+        title: result.title,
+        content: result.content
+      });
+    } catch (error) {
+      console.error('Error fetching external content:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
   app.get('/api/resources/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
