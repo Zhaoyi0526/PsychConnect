@@ -54,15 +54,9 @@ export default function ResourceList({ resources }: ResourceListProps) {
     return (
       <div className="p-6 text-center border-2 border-gray-300 dark:border-gray-700 rounded-lg">
         <p className="text-lg mb-2">No general resources found.</p>
-        <p className="text-sm text-muted-foreground mb-4">
+        <p className="text-sm text-muted-foreground">
           General resources include articles, books, videos, and tools that can help with psychological well-being.
         </p>
-        <Button 
-          variant="outline"
-          onClick={() => window.location.href = '/resources/add'}
-        >
-          Add a Resource
-        </Button>
       </div>
     );
   }

@@ -4,7 +4,6 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistance } from "date-fns";
 import {
-  Plus,
   Filter,
   Book,
   FileText,
@@ -144,12 +143,6 @@ const ResourceListWrapper = ({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-heading font-bold">{t("resources.title")}</h1>
-        <Button asChild>
-          <Link to="/resources/add">
-            <Plus className="mr-2 h-4 w-4" />
-            {t("resources.addButton")}
-          </Link>
-        </Button>
       </div>
 
       <div className="flex flex-col md:flex-row gap-4 justify-between">
@@ -330,13 +323,7 @@ const ResourceListWrapper = ({
           ))
         ) : (
           <div className="col-span-full text-center py-10">
-            <p className="text-muted-foreground mb-4">{t("resources.noResources")}</p>
-            <Button asChild>
-              <Link to="/resources/add">
-                <Plus className="mr-2 h-4 w-4" />
-                {t("resources.addButton")}
-              </Link>
-            </Button>
+            <p className="text-muted-foreground">{t("resources.noResources")}</p>
           </div>
         )}
       </div>
