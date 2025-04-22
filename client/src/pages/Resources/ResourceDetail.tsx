@@ -222,10 +222,10 @@ export default function ResourceDetail() {
         
         <div className="flex space-x-2">
           <Button 
-            variant={isSaved ? "secondary" : "ghost"} 
+            variant={isSaved ? "default" : "secondary"} 
             size="sm" 
             onClick={handleSave}
-            className={isSaved ? "text-primary" : ""}
+            className={isSaved ? "bg-primary text-white hover:bg-primary/90" : ""}
           >
             <Bookmark className="h-4 w-4 mr-2" fill={isSaved ? "currentColor" : "none"} />
             {isSaved ? "Saved" : "Save"}
