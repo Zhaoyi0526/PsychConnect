@@ -9,16 +9,12 @@ import {
   ExternalLink,
   Bookmark,
   Share,
-  FileType,
-  Download,
-  RefreshCw,
-  X
+  FileType
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/hooks/use-toast';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 
 // Create a union type to handle both types of resources
 interface TopicResource {
@@ -53,11 +49,6 @@ export default function ResourceDetail() {
   const [, setLocation] = useLocation();
   const resourceId = params.id ? parseInt(params.id, 10) : null;
   const [isSaved, setIsSaved] = useState(false);
-  
-  // States for fetched content
-  const [fetchedContent, setFetchedContent] = useState<string | null>(null);
-  const [isFetchingContent, setIsFetchingContent] = useState(false);
-  const [fetchError, setFetchError] = useState<string | null>(null);
   
   // Extract source from query params to determine API endpoint and back button destination
   const searchParams = new URLSearchParams(window.location.search);
@@ -179,59 +170,6 @@ export default function ResourceDetail() {
         description: `Unable to ${isSaved ? 'remove' : 'save'} "${resource?.title || 'Resource'}". Please try again.`,
         variant: 'destructive',
       });
-    }
-  };
-  
-  // Function to fetch content from external URL
-  const fetchExternalContent = async () => {
-    if (!resource || isTopic || !('url' in resource) || !resource.url || resource.url.includes('example.com')) {
-      setFetchError('No valid URL available to fetch content');
-      return;
-    }
-    
-    try {
-      setIsFetchingContent(true);
-      setFetchError(null);
-      
-      // Call our API endpoint that does the scraping
-      const response = await fetch(`/api/resources/fetch-content?url=${encodeURIComponent(resource.url)}`);
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to fetch content');
-      }
-      
-      const data = await response.json();
-      
-      if (data.content) {
-        setFetchedContent(data.content);
-        
-        // Automatically scroll to the fetched content
-        setTimeout(() => {
-          const contentElement = document.getElementById('fetched-content');
-          if (contentElement) {
-            contentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }, 100);
-        
-        toast({
-          title: 'Content fetched successfully',
-          description: 'The external content has been retrieved and displayed below.',
-        });
-      } else {
-        setFetchError('No content found at the provided URL');
-      }
-    } catch (error) {
-      console.error('Error fetching external content:', error);
-      setFetchError(error instanceof Error ? error.message : 'An unexpected error occurred');
-      
-      toast({
-        title: 'Failed to fetch content',
-        description: error instanceof Error ? error.message : 'An unexpected error occurred',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsFetchingContent(false);
     }
   };
   
@@ -386,81 +324,6 @@ export default function ResourceDetail() {
                 </div>
               </div>
               
-              {/* Fetch content section */}
-              {!isTopic && resource.url && !resource.url.includes('example.com') && (
-                <div className="flex flex-col gap-4 mt-4 mb-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-medium">Full Content</h3>
-                      {fetchedContent ? (
-                        <Badge variant="outline" className="bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-400 border-green-300 dark:border-green-800">
-                          Available
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-400 border-amber-300 dark:border-amber-800">
-                          Not Fetched
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={isFetchingContent}
-                      onClick={fetchExternalContent}
-                      className="gap-2"
-                    >
-                      {isFetchingContent ? (
-                        <>
-                          <RefreshCw className="h-4 w-4 animate-spin" />
-                          Fetching...
-                        </>
-                      ) : fetchedContent ? (
-                        <>
-                          <RefreshCw className="h-4 w-4" />
-                          Refresh Content
-                        </>
-                      ) : (
-                        <>
-                          <Download className="h-4 w-4" />
-                          Fetch Full Content
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  
-                  {/* Error message */}
-                  {fetchError && (
-                    <Alert variant="destructive" className="mt-2">
-                      <AlertDescription className="flex items-start justify-between">
-                        <span>{fetchError}</span>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="h-6 w-6 p-0" 
-                          onClick={() => setFetchError(null)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                  
-                  {/* Fetched content display */}
-                  {fetchedContent && (
-                    <div 
-                      id="fetched-content" 
-                      className="mt-4 pt-4 border-t overflow-auto"
-                    >
-                      <div 
-                        className="prose dark:prose-invert max-w-none" 
-                        dangerouslySetInnerHTML={{ __html: fetchedContent }}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-              
               <div className="flex items-center justify-between pt-4 border-t">
                 <div className="flex items-center">
                   <FileType className="h-5 w-5 mr-2 text-muted-foreground" />
@@ -505,7 +368,7 @@ export default function ResourceDetail() {
                     }}
                   >
                     <ExternalLink className="h-4 w-4 mr-2" />
-                    {resource.url && !resource.url.includes('example.com') ? 'Access Original Source' : 'Download Content'}
+                    {resource.url && !resource.url.includes('example.com') ? 'Access Full Resource' : 'Download Content'}
                   </Button>
                 )}
               </div>

@@ -2047,38 +2047,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Endpoint to fetch content from external URLs
-  app.get('/api/resources/fetch-content', async (req: Request, res: Response) => {
-    try {
-      const url = req.query.url as string;
-      
-      if (!url) {
-        return res.status(400).json({ message: 'URL parameter is required' });
-      }
-      
-      // Import the web scraper service
-      const { fetchWebContent } = await import('./services/webScraper');
-      
-      // Fetch content from the URL
-      const result = await fetchWebContent(url);
-      
-      if (!result.success) {
-        return res.status(400).json({ 
-          message: 'Failed to fetch content',
-          error: result.error 
-        });
-      }
-      
-      res.status(200).json({
-        title: result.title,
-        content: result.content
-      });
-    } catch (error) {
-      console.error('Error fetching external content:', error);
-      res.status(500).json({ message: 'An unexpected error occurred' });
-    }
-  });
-
   // Initialize the resource scraper - this will schedule automatic updates
   // and possibly run an initial update if we're in development mode
   initResourceScraper();
