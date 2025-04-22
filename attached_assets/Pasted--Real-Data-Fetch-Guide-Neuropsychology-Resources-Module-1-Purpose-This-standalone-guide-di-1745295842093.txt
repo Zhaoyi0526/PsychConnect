@@ -1,0 +1,136 @@
+# Real‑Data Fetch Guide: Neuropsychology Resources Module
+
+## 1. Purpose
+This standalone guide directs your Replit team to replace any mocked data with real, live fetches from trusted neuropsychology sources—ensuring your app ingests authentic content every Monday.
+
+## 2. Prerequisites
+- Existing backend and frontend skeleton (as in Resources Module guide)
+- Replit Secrets configured for API keys
+- No lingering mock‑data imports in code
+
+## 3. Trusted Data Sources
+Ensure `SCRAPER_SOURCES` includes only reliable neuropsychology feeds:  
+- **PubMed RSS** (neuropsychology search)  
+- **PsyArXiv RSS** (preprints)  
+- **APA News RSS** (American Psychological Association)  
+- **Neuroscience Society Announcements**  
+- **Major Conference Feeds** (e.g., Society for Neuroscience)
+
+## 4. Backend: Real Fetch Implementation
+
+### 4.1 Install & Configure
+```bash
+# In /backend
+git rm -r src/mocks
+npm install node-cron rss-parser axios openai dotenv
+```  
+Set in Replit Secrets:  
+```
+SCRAPER_SOURCES=[
+  "https://pubmed.ncbi.nlm.nih.gov/rss/search/label/neuropsychology",
+  "https://api.psyarxiv.com/rss/latest",
+  "https://www.apa.org/rss/news.rss",
+  "https://www.sfn.org/News-and-Calendar/SDMX/News",
+  // additional feeds...
+]
+OPENAI_API_KEY=sk-...
+CRON_SCHEDULE="0 0 * * MON"
+```
+
+### 4.2 Scraper Service
+Create `/backend/services/fetchRealResources.js`:
+```js
+const cron = require('node-cron');
+const Parser = require('rss-parser');
+const axios = require('axios');
+const { OpenAIApi, Configuration } = require('openai');
+const { ResourceTopic } = require('../models');
+require('dotenv').config();
+
+const parser = new Parser();
+const openai = new OpenAIApi(new Configuration({ apiKey: process.env.OPENAI_API_KEY }));
+const sources = JSON.parse(process.env.SCRAPER_SOURCES);
+
+async function scrapeSources() {
+  let rawItems = [];
+  for (const feedUrl of sources) {
+    const feed = await parser.parseURL(feedUrl);
+    feed.items.forEach(item => rawItems.push(item));
+  }
+  // Filter duplicates by link
+  const unique = [...new Map(rawItems.map(i => [i.link, i])).values()];
+  return unique;
+}
+
+async function processItems(items) {
+  // Use OpenAI to enrich
+  const enriched = await Promise.all(items.map(async item => {
+    const prompt = `1‑line summary and tag (News|Discussion|Experiment|Event) of: ${item.title} — ${item.contentSnippet}`;
+    const res = await openai.createCompletion({ model: 'gpt-3.5-turbo', prompt, max_tokens: 60 });
+    const [summary, typeTag] = res.data.choices[0].text.trim().split('|');
+    return {
+      title: item.title,
+      source: item.creator || item.origin?.title || 'Unknown',
+      publishedAt: new Date(item.pubDate),
+      summary: summary.trim(),
+      typeTag: typeTag.trim(),
+      content: item.content || item.contentSnippet,
+      originalUrl: item.link
+    };
+  }));
+  // Sort and slice top 10
+  enriched.sort((a, b) => b.publishedAt - a.publishedAt);
+  return enriched.slice(0, 10);
+}
+
+async function updateResources() {
+  const raw = await scrapeSources();
+  const top10 = await processItems(raw);
+  // Reset and persist
+  await ResourceTopic.deleteMany({});
+  await Promise.all(top10.map(entry => ResourceTopic.create({ data: entry })));
+  console.log('Real fetch complete:', top10.map(e => e.title));
+}
+
+// Schedule weekly
+cron.schedule(process.env.CRON_SCHEDULE, () => {
+  console.log('Starting real-data resource fetch...');
+  updateResources().catch(console.error);
+});
+
+module.exports = { updateResources };
+```
+
+### 4.3 Verify No Mock Endpoints
+- Confirm `/backend/routes/resources.js` remains unchanged and points to `ResourceTopic`.
+
+## 5. Frontend: Connect to Real Endpoints
+
+### 5.1 Remove Mocks
+- Delete `/frontend/src/mocks` folder entirely.
+- Ensure `ResourcesList.jsx` and `ResourceDetail.jsx` call live endpoints via `axios.get('/api/resources/top10')` and `/api/resources/:id`.
+
+### 5.2 Refresh Logic
+In `ResourcesList.jsx`, keep the `Refresh` button to manually trigger `fetchData()`, verifying live data.
+
+## 6. Testing
+
+1. **Local Trigger**: In Replit console, run:
+   ```js
+   const { updateResources } = require('./services/fetchRealResources');
+   updateResources();
+   ```  
+   • Confirm console logs and database entries.
+
+2. **API**: GET `/api/resources/top10` should return real items.
+
+3. **UI**: Navigate to `/resources`, verify list reflects fetched RSS items, not mock labels.
+
+## 7. Maintenance
+- Rotate or add feeds in `SCRAPER_SOURCES` as needed.
+- Monitor OpenAI usage in Replit logs.
+
+---
+
+*End of Real‑Data Fetch Guide.*
+

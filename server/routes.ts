@@ -1,7 +1,7 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType } from './services/resourceScraper';
+import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType, initResourceScraper } from './services/resourceScraper';
 
 import { 
   insertUserSchema, 
@@ -2007,6 +2007,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'An error occurred while generating insights' });
     }
   });
+
+  // Initialize the resource scraper - this will schedule automatic updates
+  // and possibly run an initial update if we're in development mode
+  initResourceScraper();
 
   const httpServer = createServer(app);
   return httpServer;
