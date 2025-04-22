@@ -408,7 +408,7 @@ const AIClinic: React.FC = () => {
                       ) : testResults && Array.isArray(testResults) && testResults.length > 0 ? (
                         <div className="space-y-2">
                           <Select value={selectedTestId || ''} onValueChange={setSelectedTestId}>
-                            <SelectTrigger className="border border-input">
+                            <SelectTrigger className="border-2 border-primary/50 shadow-sm">
                               <SelectValue placeholder="Select a test" />
                             </SelectTrigger>
                             <SelectContent>
@@ -425,7 +425,7 @@ const AIClinic: React.FC = () => {
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="w-full border border-input" 
+                            className="w-full border-2 border-primary/50 shadow-sm" 
                             onClick={() => setActiveTab('test-results')}
                           >
                             <Share2 className="h-4 w-4 mr-2" />
@@ -437,7 +437,7 @@ const AIClinic: React.FC = () => {
                           <p className="text-sm text-muted-foreground mb-3">
                             You haven't taken any psychological tests yet
                           </p>
-                          <Button asChild variant="outline" size="sm">
+                          <Button asChild variant="outline" size="sm" className="border-2 border-primary/50 shadow-sm">
                             <Link href="/psychology-tests">Take a Test</Link>
                           </Button>
                         </div>
@@ -484,7 +484,7 @@ const AIClinic: React.FC = () => {
                           value={selectedTestId || ''} 
                           onValueChange={setSelectedTestId}
                         >
-                          <SelectTrigger className="w-full border border-input">
+                          <SelectTrigger className="w-full border-2 border-primary/50 shadow-sm">
                             <SelectValue placeholder="Choose a test result" />
                           </SelectTrigger>
                           <SelectContent>
@@ -520,7 +520,7 @@ const AIClinic: React.FC = () => {
                             <Button 
                               onClick={handleShareTestResults}
                               disabled={isTyping || insightsMutation.isPending}
-                              className="w-full"
+                              className="w-full border-2 border-primary/50 shadow-sm"
                             >
                               {insightsMutation.isPending ? (
                                 <>
@@ -544,7 +544,7 @@ const AIClinic: React.FC = () => {
                       <p className="text-muted-foreground">
                         You need to complete a psychological test before you can get AI insights
                       </p>
-                      <Button asChild>
+                      <Button asChild className="border-2 border-primary/50 shadow-sm">
                         <Link href="/psychology-tests">Take a Test Now</Link>
                       </Button>
                     </div>
