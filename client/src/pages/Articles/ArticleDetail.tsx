@@ -420,7 +420,7 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
               placeholder={t("articles.detail.commentInputPlaceholder")}
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              className="min-h-[100px]"
+              className="min-h-[100px] border-2 border-primary/50 shadow-sm"
             />
             <div className="flex justify-end">
               <Button onClick={handleSubmitComment} disabled={isSubmitting || !commentText.trim()}>

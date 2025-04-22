@@ -164,7 +164,7 @@ export function SearchDialog({ open: externalOpen, onOpenChange: externalOnOpenC
           Search for content across the platform
         </div>
         <div className="space-y-4 py-2">
-          <div className="flex items-center gap-2 border rounded-md">
+          <div className="flex items-center gap-2 border-2 border-primary/50 rounded-md shadow-sm">
             <SearchIcon className="ml-3 h-5 w-5 shrink-0 text-muted-foreground" />
             <Input
               className="flex h-12 w-full border-0 bg-transparent py-3 text-base ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"

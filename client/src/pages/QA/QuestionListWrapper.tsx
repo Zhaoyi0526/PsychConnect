@@ -135,7 +135,7 @@ const QuestionListWrapper = ({
             placeholder={t("qa.search")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-8"
+            className="pl-8 border-2 border-primary/50 shadow-sm"
           />
         </div>
       </div>
