@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -48,12 +48,6 @@ interface GeneralResource {
 
 type Resource = TopicResource | GeneralResource;
 
-// Helper type guard to determine the resource type
-const isTopicResource = (res: Resource | null | undefined): res is TopicResource => {
-  if (!res) return false;
-  return 'content' in res && 'summary' in res && 'typeTag' in res;
-};
-
 export default function ResourceDetail() {
   const params = useParams();
   const [, setLocation] = useLocation();
@@ -68,118 +62,6 @@ export default function ResourceDetail() {
   // Extract source from query params to determine API endpoint and back button destination
   const searchParams = new URLSearchParams(window.location.search);
   const source = searchParams.get('source') || 'topics';
-  
-  // Query the resource with the source parameter
-  const { data: resource, isLoading } = useQuery<Resource>({
-    queryKey: [`/api/resources/${resourceId}`, source],
-    queryFn: async () => {
-      const url = `/api/resources/${resourceId}${source ? `?source=${source}` : ''}`;
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch resource');
-      }
-      
-      return await response.json();
-    },
-    enabled: !!resourceId,
-  });
-  
-  // Determine if the resource is a topic resource
-  const isTopic = isTopicResource(resource);
-  
-  // Function to fetch content from external URL
-  const fetchExternalContent = useCallback(async () => {
-    if (!resource || isTopic || !('url' in resource) || !resource.url || resource.url.includes('example.com')) {
-      console.log('Cannot fetch content: invalid resource or URL');
-      setFetchError('No valid URL available to fetch content');
-      return;
-    }
-    
-    try {
-      setIsFetchingContent(true);
-      setFetchError(null);
-      
-      // Get the URL and prepare it for the API call
-      const resourceUrl = resource.url;
-      const encodedUrl = encodeURIComponent(resourceUrl);
-      console.log('Fetching content from URL:', resourceUrl);
-      
-      // Call our API endpoint that does the scraping with improved error handling
-      const response = await fetch(`/api/resources/fetch-content?url=${encodedUrl}`, {
-        method: 'GET',
-        credentials: 'include', // Use include instead of same-origin for consistency
-        headers: {
-          'Accept': 'application/json'
-        }
-      });
-      
-      // Handle non-200 responses
-      if (!response.ok) {
-        let errorMessage = `Failed to fetch content (${response.status} ${response.statusText})`;
-        
-        // Try to extract more detailed error information
-        try {
-          const errorData = await response.json();
-          if (errorData.message) {
-            errorMessage = errorData.message;
-          }
-          if (errorData.error) {
-            errorMessage += `: ${errorData.error}`;
-          }
-          console.log('Server returned error:', errorData);
-        } catch (e) {
-          console.error('Could not parse error response:', e);
-        }
-        
-        throw new Error(errorMessage);
-      }
-      
-      // Parse the successful response
-      const data = await response.json();
-      const contentLength = data.content?.length || 0;
-      console.log(`Received content (${contentLength} characters) with title: "${data.title || 'No title'}"`);
-      
-      if (data.content && contentLength > 0) {
-        // Store the fetched content in state
-        setFetchedContent(data.content);
-        
-        // Automatically scroll to the fetched content
-        setTimeout(() => {
-          const contentElement = document.getElementById('fetched-content');
-          if (contentElement) {
-            contentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }, 100);
-        
-        // Notify the user
-        toast({
-          title: 'Content fetched successfully',
-          description: `External content retrieved from ${new URL(resourceUrl).hostname}`,
-        });
-      } else {
-        console.log('Server returned empty content');
-        setFetchError('No meaningful content could be extracted from this URL');
-      }
-    } catch (error) {
-      // Detailed error logging and handling
-      console.error('Error fetching external content:', error);
-      
-      const errorMessage = error instanceof Error 
-        ? error.message 
-        : 'An unexpected error occurred while fetching content';
-      
-      setFetchError(errorMessage);
-      
-      toast({
-        title: 'Failed to fetch content',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-    } finally {
-      setIsFetchingContent(false);
-    }
-  }, [resource, isTopic, toast]);
   
   // Scroll to top when component mounts
   useEffect(() => {
@@ -208,19 +90,49 @@ export default function ResourceDetail() {
     checkSavedStatus();
   }, [resourceId]);
   
-  // Automatically fetch content when viewing a general resource with an external URL
-  useEffect(() => {
-    if (!resource || isTopic) return;
+  // Query the resource with the source parameter
+  const { data: resource, isLoading } = useQuery<Resource>({
+    queryKey: [`/api/resources/${resourceId}`, source],
+    queryFn: async () => {
+      const url = `/api/resources/${resourceId}${source ? `?source=${source}` : ''}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch resource');
+      }
+      
+      return response.json();
+    },
+    enabled: !!resourceId,
+  });
+
+  const handleShare = () => {
+    // Get the current URL
+    const url = window.location.href;
     
-    if ('url' in resource && resource.url && !resource.url.includes('example.com')) {
-      console.log('Attempting to fetch content from:', resource.url);
-      fetchExternalContent();
-    }
-  }, [resource, isTopic, fetchExternalContent]);
-  
-  // Handle save/bookmark interaction
+    // Copy to clipboard
+    navigator.clipboard.writeText(url).then(() => {
+      toast({
+        title: 'Link copied to clipboard',
+        description: 'You can now share this resource with others',
+      });
+    }).catch(err => {
+      toast({
+        title: 'Failed to copy link',
+        description: 'Please try again',
+        variant: 'destructive',
+      });
+    });
+  };
+
   const handleSave = async () => {
     try {
+      if (!resourceId) return;
+      
+      // Optimistic UI update
+      setIsSaved(!isSaved);
+      
+      // Make the API request
       const response = await fetch('/api/save', {
         method: 'POST',
         headers: {
@@ -229,7 +141,7 @@ export default function ResourceDetail() {
         credentials: 'include',
         body: JSON.stringify({
           contentType: 'resource',
-          contentId: resourceId,
+          contentId: resourceId
         }),
       });
       
@@ -238,53 +150,88 @@ export default function ResourceDetail() {
       }
       
       const data = await response.json();
+      
+      // Set the actual state based on server response
       setIsSaved(data.isSaved);
       
+      // Notify any other components that saved items have changed
+      import('@/lib/events').then(({ notifySavedItemsChanged }) => {
+        notifySavedItemsChanged();
+      });
+      
+      const actionText = data.isSaved ? 'saved' : 'removed';
+      const description = data.isSaved 
+        ? `"${resource?.title || 'Resource'}" has been added to your saved items` 
+        : `"${resource?.title || 'Resource'}" has been removed from your saved items`;
+      
       toast({
-        title: data.isSaved ? 'Saved to your bookmarks' : 'Removed from your bookmarks',
-        description: data.isSaved 
-          ? 'This resource has been saved to your bookmarks' 
-          : 'This resource has been removed from your bookmarks',
+        title: `Resource ${actionText}`,
+        description: description,
       });
     } catch (error) {
       console.error('Error saving resource:', error);
+      
+      // Revert optimistic update
+      setIsSaved(!isSaved);
+      
       toast({
-        title: 'Failed to save resource',
-        description: error instanceof Error ? error.message : 'An unexpected error occurred',
+        title: 'Error Saving Resource',
+        description: `Unable to ${isSaved ? 'remove' : 'save'} "${resource?.title || 'Resource'}". Please try again.`,
         variant: 'destructive',
       });
     }
   };
   
-  // Handle share interaction
-  const handleShare = async () => {
+  // Function to fetch content from external URL
+  const fetchExternalContent = async () => {
+    if (!resource || isTopic || !('url' in resource) || !resource.url || resource.url.includes('example.com')) {
+      setFetchError('No valid URL available to fetch content');
+      return;
+    }
+    
     try {
-      if (navigator.share) {
-        await navigator.share({
-          title: resource?.title || 'Shared resource',
-          text: isTopic 
-            ? (resource as TopicResource).summary 
-            : (resource as GeneralResource).description,
-          url: window.location.href,
-        });
-        
-        return;
+      setIsFetchingContent(true);
+      setFetchError(null);
+      
+      // Call our API endpoint that does the scraping
+      const response = await fetch(`/api/resources/fetch-content?url=${encodeURIComponent(resource.url)}`);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to fetch content');
       }
       
-      // Fallback for browsers that don't support native sharing
-      navigator.clipboard.writeText(window.location.href);
+      const data = await response.json();
+      
+      if (data.content) {
+        setFetchedContent(data.content);
+        
+        // Automatically scroll to the fetched content
+        setTimeout(() => {
+          const contentElement = document.getElementById('fetched-content');
+          if (contentElement) {
+            contentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 100);
+        
+        toast({
+          title: 'Content fetched successfully',
+          description: 'The external content has been retrieved and displayed below.',
+        });
+      } else {
+        setFetchError('No content found at the provided URL');
+      }
+    } catch (error) {
+      console.error('Error fetching external content:', error);
+      setFetchError(error instanceof Error ? error.message : 'An unexpected error occurred');
       
       toast({
-        title: 'Link copied to clipboard',
-        description: 'The link to this resource has been copied to your clipboard',
-      });
-    } catch (error) {
-      console.error('Error sharing resource:', error);
-      toast({
-        title: 'Failed to share resource',
+        title: 'Failed to fetch content',
         description: error instanceof Error ? error.message : 'An unexpected error occurred',
         variant: 'destructive',
       });
+    } finally {
+      setIsFetchingContent(false);
     }
   };
   
@@ -317,6 +264,14 @@ export default function ResourceDetail() {
       </div>
     );
   }
+
+  // Helper to check if resource is a Topic Resource
+  const isTopicResource = (res: Resource): res is TopicResource => {
+    return 'content' in res && 'summary' in res && 'typeTag' in res;
+  };
+  
+  // Use Type Guard to determine the resource type
+  const isTopic = isTopicResource(resource);
   
   return (
     <div className="container py-8 max-w-4xl mx-auto">
@@ -431,28 +386,62 @@ export default function ResourceDetail() {
                 </div>
               </div>
               
-              {/* External content display */}
+              {/* Fetch content section */}
               {!isTopic && resource.url && !resource.url.includes('example.com') && (
-                <div className="mt-6">
-                  <h3 className="text-lg font-medium mb-3">Full Content</h3>
-                  
-                  {/* Loading state */}
-                  {isFetchingContent && (
-                    <div className="flex justify-center items-center py-8">
-                      <RefreshCw className="h-8 w-8 animate-spin text-primary" />
+                <div className="flex flex-col gap-4 mt-4 mb-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-lg font-medium">Full Content</h3>
+                      {fetchedContent ? (
+                        <Badge variant="outline" className="bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-400 border-green-300 dark:border-green-800">
+                          Available
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-400 border-amber-300 dark:border-amber-800">
+                          Not Fetched
+                        </Badge>
+                      )}
                     </div>
-                  )}
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isFetchingContent}
+                      onClick={fetchExternalContent}
+                      className="gap-2"
+                    >
+                      {isFetchingContent ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 animate-spin" />
+                          Fetching...
+                        </>
+                      ) : fetchedContent ? (
+                        <>
+                          <RefreshCw className="h-4 w-4" />
+                          Refresh Content
+                        </>
+                      ) : (
+                        <>
+                          <Download className="h-4 w-4" />
+                          Fetch Full Content
+                        </>
+                      )}
+                    </Button>
+                  </div>
                   
                   {/* Error message */}
                   {fetchError && (
-                    <Alert variant="destructive" className="mb-4">
-                      <AlertDescription className="flex flex-col gap-2">
-                        <div>
-                          <span className="font-semibold">External content unavailable:</span> {fetchError}
-                        </div>
-                        <div className="text-sm">
-                          Many websites restrict automated content access. Please use the "Access Original Source" button below to visit the website directly.
-                        </div>
+                    <Alert variant="destructive" className="mt-2">
+                      <AlertDescription className="flex items-start justify-between">
+                        <span>{fetchError}</span>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-6 w-6 p-0" 
+                          onClick={() => setFetchError(null)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       </AlertDescription>
                     </Alert>
                   )}
@@ -461,9 +450,12 @@ export default function ResourceDetail() {
                   {fetchedContent && (
                     <div 
                       id="fetched-content" 
-                      className="overflow-auto prose dark:prose-invert max-w-none border-t pt-4"
+                      className="mt-4 pt-4 border-t overflow-auto"
                     >
-                      <div dangerouslySetInnerHTML={{ __html: fetchedContent }} />
+                      <div 
+                        className="prose dark:prose-invert max-w-none" 
+                        dangerouslySetInnerHTML={{ __html: fetchedContent }}
+                      />
                     </div>
                   )}
                 </div>
@@ -592,8 +584,12 @@ export default function ResourceDetail() {
                 }
               }}
             >
-              <Download className="h-4 w-4 mr-2" />
-              Download as Text
+              <ExternalLink className="h-4 w-4 mr-2" />
+              {/* Change button text based on whether it's a real URL or example.com */}
+              {(isTopic && resource.originalUrl && !resource.originalUrl.includes('example.com')) ||
+               (!isTopic && resource.url && !resource.url.includes('example.com')) 
+                ? 'View Original Source' 
+                : 'Download as Text'}
             </Button>
           </div>
         </div>
