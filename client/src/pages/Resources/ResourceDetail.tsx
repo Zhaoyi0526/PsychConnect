@@ -150,11 +150,14 @@ export default function ResourceDetail() {
         notifySavedItemsChanged();
       });
       
+      const actionText = data.isSaved ? 'saved' : 'removed';
+      const description = data.isSaved 
+        ? `"${resource?.title || 'Resource'}" has been added to your saved items` 
+        : `"${resource?.title || 'Resource'}" has been removed from your saved items`;
+      
       toast({
-        title: data.isSaved ? 'Resource saved' : 'Resource removed',
-        description: data.isSaved 
-          ? 'This resource has been added to your saved items' 
-          : 'This resource has been removed from your saved items',
+        title: `Resource ${actionText}`,
+        description: description,
       });
     } catch (error) {
       console.error('Error saving resource:', error);
@@ -163,8 +166,8 @@ export default function ResourceDetail() {
       setIsSaved(!isSaved);
       
       toast({
-        title: 'Error',
-        description: 'Failed to save resource. Please try again.',
+        title: 'Error Saving Resource',
+        description: `Unable to ${isSaved ? 'remove' : 'save'} "${resource?.title || 'Resource'}". Please try again.`,
         variant: 'destructive',
       });
     }
@@ -222,10 +225,13 @@ export default function ResourceDetail() {
         
         <div className="flex space-x-2">
           <Button 
-            variant={isSaved ? "default" : "secondary"} 
+            variant="default" 
             size="sm" 
             onClick={handleSave}
-            className={isSaved ? "bg-primary text-white hover:bg-primary/90" : ""}
+            className={isSaved 
+              ? "bg-primary text-white hover:bg-primary/90" 
+              : "bg-primary/20 text-primary hover:bg-primary/30 border-primary/30"
+            }
           >
             <Bookmark className="h-4 w-4 mr-2" fill={isSaved ? "currentColor" : "none"} />
             {isSaved ? "Saved" : "Save"}
