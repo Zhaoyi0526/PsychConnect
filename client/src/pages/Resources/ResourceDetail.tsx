@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -48,6 +48,12 @@ interface GeneralResource {
 
 type Resource = TopicResource | GeneralResource;
 
+// Helper type guard to determine the resource type
+const isTopicResource = (res: Resource | null | undefined): res is TopicResource => {
+  if (!res) return false;
+  return 'content' in res && 'summary' in res && 'typeTag' in res;
+};
+
 export default function ResourceDetail() {
   const params = useParams();
   const [, setLocation] = useLocation();
@@ -63,33 +69,6 @@ export default function ResourceDetail() {
   const searchParams = new URLSearchParams(window.location.search);
   const source = searchParams.get('source') || 'topics';
   
-  // Scroll to top when component mounts
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-  
-  // Check if the resource is already saved and fetch external content if needed
-  useEffect(() => {
-    if (!resourceId) return;
-    
-    async function checkSavedStatus() {
-      try {
-        const response = await fetch(`/api/user/interactions/resource/${resourceId}`, {
-          credentials: 'include'
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          setIsSaved(data.isSaved);
-        }
-      } catch (error) {
-        console.error('Error checking saved status:', error);
-      }
-    }
-    
-    checkSavedStatus();
-  }, [resourceId]);
-  
   // Query the resource with the source parameter
   const { data: resource, isLoading } = useQuery<Resource>({
     queryKey: [`/api/resources/${resourceId}`, source],
@@ -101,89 +80,16 @@ export default function ResourceDetail() {
         throw new Error('Failed to fetch resource');
       }
       
-      return response.json();
+      return await response.json();
     },
     enabled: !!resourceId,
   });
-
-  const handleShare = () => {
-    // Get the current URL
-    const url = window.location.href;
-    
-    // Copy to clipboard
-    navigator.clipboard.writeText(url).then(() => {
-      toast({
-        title: 'Link copied to clipboard',
-        description: 'You can now share this resource with others',
-      });
-    }).catch(err => {
-      toast({
-        title: 'Failed to copy link',
-        description: 'Please try again',
-        variant: 'destructive',
-      });
-    });
-  };
-
-  const handleSave = async () => {
-    try {
-      if (!resourceId) return;
-      
-      // Optimistic UI update
-      setIsSaved(!isSaved);
-      
-      // Make the API request
-      const response = await fetch('/api/save', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({
-          contentType: 'resource',
-          contentId: resourceId
-        }),
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to save resource');
-      }
-      
-      const data = await response.json();
-      
-      // Set the actual state based on server response
-      setIsSaved(data.isSaved);
-      
-      // Notify any other components that saved items have changed
-      import('@/lib/events').then(({ notifySavedItemsChanged }) => {
-        notifySavedItemsChanged();
-      });
-      
-      const actionText = data.isSaved ? 'saved' : 'removed';
-      const description = data.isSaved 
-        ? `"${resource?.title || 'Resource'}" has been added to your saved items` 
-        : `"${resource?.title || 'Resource'}" has been removed from your saved items`;
-      
-      toast({
-        title: `Resource ${actionText}`,
-        description: description,
-      });
-    } catch (error) {
-      console.error('Error saving resource:', error);
-      
-      // Revert optimistic update
-      setIsSaved(!isSaved);
-      
-      toast({
-        title: 'Error Saving Resource',
-        description: `Unable to ${isSaved ? 'remove' : 'save'} "${resource?.title || 'Resource'}". Please try again.`,
-        variant: 'destructive',
-      });
-    }
-  };
+  
+  // Determine if the resource is a topic resource
+  const isTopic = isTopicResource(resource);
   
   // Function to fetch content from external URL
-  const fetchExternalContent = async () => {
+  const fetchExternalContent = useCallback(async () => {
     if (!resource || isTopic || !('url' in resource) || !resource.url || resource.url.includes('example.com')) {
       setFetchError('No valid URL available to fetch content');
       return;
@@ -245,6 +151,113 @@ export default function ResourceDetail() {
     } finally {
       setIsFetchingContent(false);
     }
+  }, [resource, isTopic]);
+  
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  
+  // Check if the resource is already saved
+  useEffect(() => {
+    if (!resourceId) return;
+    
+    async function checkSavedStatus() {
+      try {
+        const response = await fetch(`/api/user/interactions/resource/${resourceId}`, {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setIsSaved(data.isSaved);
+        }
+      } catch (error) {
+        console.error('Error checking saved status:', error);
+      }
+    }
+    
+    checkSavedStatus();
+  }, [resourceId]);
+  
+  // Automatically fetch content when viewing a general resource with an external URL
+  useEffect(() => {
+    if (!resource || isTopic) return;
+    
+    if ('url' in resource && resource.url && !resource.url.includes('example.com')) {
+      console.log('Attempting to fetch content from:', resource.url);
+      fetchExternalContent();
+    }
+  }, [resource, isTopic, fetchExternalContent]);
+  
+  // Handle save/bookmark interaction
+  const handleSave = async () => {
+    try {
+      const response = await fetch('/api/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          contentType: 'resource',
+          contentId: resourceId,
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save resource');
+      }
+      
+      const data = await response.json();
+      setIsSaved(data.isSaved);
+      
+      toast({
+        title: data.isSaved ? 'Saved to your bookmarks' : 'Removed from your bookmarks',
+        description: data.isSaved 
+          ? 'This resource has been saved to your bookmarks' 
+          : 'This resource has been removed from your bookmarks',
+      });
+    } catch (error) {
+      console.error('Error saving resource:', error);
+      toast({
+        title: 'Failed to save resource',
+        description: error instanceof Error ? error.message : 'An unexpected error occurred',
+        variant: 'destructive',
+      });
+    }
+  };
+  
+  // Handle share interaction
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: resource?.title || 'Shared resource',
+          text: isTopic 
+            ? (resource as TopicResource).summary 
+            : (resource as GeneralResource).description,
+          url: window.location.href,
+        });
+        
+        return;
+      }
+      
+      // Fallback for browsers that don't support native sharing
+      navigator.clipboard.writeText(window.location.href);
+      
+      toast({
+        title: 'Link copied to clipboard',
+        description: 'The link to this resource has been copied to your clipboard',
+      });
+    } catch (error) {
+      console.error('Error sharing resource:', error);
+      toast({
+        title: 'Failed to share resource',
+        description: error instanceof Error ? error.message : 'An unexpected error occurred',
+        variant: 'destructive',
+      });
+    }
   };
   
   if (isLoading || !resource) {
@@ -276,25 +289,6 @@ export default function ResourceDetail() {
       </div>
     );
   }
-
-  // Helper to check if resource is a Topic Resource
-  const isTopicResource = (res: Resource): res is TopicResource => {
-    return 'content' in res && 'summary' in res && 'typeTag' in res;
-  };
-  
-  // Use Type Guard to determine the resource type
-  const isTopic = isTopicResource(resource);
-  
-  // Automatically fetch content when viewing a general resource with an external URL
-  useEffect(() => {
-    if (!resource || isTopic) return;
-    
-    if ('url' in resource && resource.url && !resource.url.includes('example.com')) {
-      console.log('Attempting to fetch content from:', resource.url);
-      fetchExternalContent();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resource, isTopic]);
   
   return (
     <div className="container py-8 max-w-4xl mx-auto">
@@ -565,12 +559,8 @@ export default function ResourceDetail() {
                 }
               }}
             >
-              <ExternalLink className="h-4 w-4 mr-2" />
-              {/* Change button text based on whether it's a real URL or example.com */}
-              {(isTopic && resource.originalUrl && !resource.originalUrl.includes('example.com')) ||
-               (!isTopic && resource.url && !resource.url.includes('example.com')) 
-                ? 'View Original Source' 
-                : 'Download as Text'}
+              <Download className="h-4 w-4 mr-2" />
+              Download as Text
             </Button>
           </div>
         </div>
