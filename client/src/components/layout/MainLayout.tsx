@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
 import Sidebar from "./Sidebar";
+import { AnimatedGridBackground } from "@/components/ui/animated-grid-background";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -13,11 +14,13 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       <Header />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 bg-neural-mesh-inv">
-          <div className="container mx-auto px-4 py-6">
-            {children}
-          </div>
-        </main>
+        <AnimatedGridBackground className="flex-1">
+          <main className="flex-1 z-10">
+            <div className="container mx-auto px-4 py-6">
+              {children}
+            </div>
+          </main>
+        </AnimatedGridBackground>
       </div>
       <Footer />
     </div>
