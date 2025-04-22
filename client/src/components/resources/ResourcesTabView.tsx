@@ -6,7 +6,7 @@ import NeuropsychologyResourcesList from './NeuropsychologyResourcesList';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ResourcesTabView() {
-  const [activeTab, setActiveTab] = useState('neuropsychology');
+  const [activeTab, setActiveTab] = useState('general');
   
   const { data: resources = [], isLoading: isLoadingResources } = useQuery({
     queryKey: ['/api/resources'],
@@ -19,10 +19,10 @@ export default function ResourcesTabView() {
   };
 
   return (
-    <Tabs defaultValue="neuropsychology" className="w-full" onValueChange={handleTabChange}>
+    <Tabs defaultValue="general" className="w-full" onValueChange={handleTabChange}>
       <TabsList className="mb-6 w-full justify-start">
-        <TabsTrigger value="neuropsychology">Neuropsychology</TabsTrigger>
         <TabsTrigger value="general">General Resources</TabsTrigger>
+        <TabsTrigger value="neuropsychology">Neuropsychology</TabsTrigger>
         <TabsTrigger value="saved">Saved Items</TabsTrigger>
       </TabsList>
       
