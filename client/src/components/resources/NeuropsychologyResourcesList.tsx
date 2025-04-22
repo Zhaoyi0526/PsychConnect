@@ -132,7 +132,7 @@ export default function NeuropsychologyResourcesList() {
   return (
     <div className="space-y-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight mb-4">Neuropsychology Resources</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight mb-4 text-primary">Neuropsychology Resources</h1>
         <p className="text-muted-foreground mb-6">
           Discover the latest neuropsychology research and articles from trusted academic sources.
         </p>
@@ -141,7 +141,7 @@ export default function NeuropsychologyResourcesList() {
           <Input
             type="search"
             placeholder="Search neuropsychology resources..."
-            className="w-full pl-9 border-2 focus-visible:ring-1"
+            className="w-full pl-9 border-2 border-gray-300 dark:border-gray-700 focus-visible:ring-1"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -160,13 +160,13 @@ export default function NeuropsychologyResourcesList() {
           {filteredResources.map((resource) => (
             <div 
               key={resource.id} 
-              className="bg-white dark:bg-gray-950 rounded-lg border-2 p-5 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer"
+              className="bg-white dark:bg-gray-950 rounded-lg border-2 border-gray-300 dark:border-gray-700 p-5 hover:border-primary hover:shadow-md transition-all cursor-pointer"
               onClick={() => setLocation(`/resources/${resource.id}?source=topics`)}
             >
               <div className="flex flex-col sm:flex-row justify-between">
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-bold mb-2 text-foreground leading-tight">
-                    {resource.title}
+                  <h3 className="text-xl font-bold mb-2 text-primary leading-tight">
+                    Neuropsychology Resource: {resource.title}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-2">
                     <Badge variant="secondary" className="h-fit">
