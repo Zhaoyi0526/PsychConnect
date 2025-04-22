@@ -91,6 +91,7 @@ export default function ResourceDetail() {
   // Function to fetch content from external URL
   const fetchExternalContent = useCallback(async () => {
     if (!resource || isTopic || !('url' in resource) || !resource.url || resource.url.includes('example.com')) {
+      console.log('Cannot fetch content: invalid resource or URL');
       setFetchError('No valid URL available to fetch content');
       return;
     }
@@ -99,29 +100,48 @@ export default function ResourceDetail() {
       setIsFetchingContent(true);
       setFetchError(null);
       
-      console.log('Fetching content from URL:', resource.url);
+      // Get the URL and prepare it for the API call
+      const resourceUrl = resource.url;
+      const encodedUrl = encodeURIComponent(resourceUrl);
+      console.log('Fetching content from URL:', resourceUrl);
       
-      // Call our API endpoint that does the scraping
-      const response = await fetch(`/api/resources/fetch-content?url=${encodeURIComponent(resource.url)}`, {
-        // Include credentials to ensure cookies are sent with the request
-        credentials: 'same-origin'
+      // Call our API endpoint that does the scraping with improved error handling
+      const response = await fetch(`/api/resources/fetch-content?url=${encodedUrl}`, {
+        method: 'GET',
+        credentials: 'include', // Use include instead of same-origin for consistency
+        headers: {
+          'Accept': 'application/json'
+        }
       });
       
+      // Handle non-200 responses
       if (!response.ok) {
-        let errorMessage = 'Failed to fetch content';
+        let errorMessage = `Failed to fetch content (${response.status} ${response.statusText})`;
+        
+        // Try to extract more detailed error information
         try {
           const errorData = await response.json();
-          errorMessage = errorData.message || errorMessage;
+          if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+          if (errorData.error) {
+            errorMessage += `: ${errorData.error}`;
+          }
+          console.log('Server returned error:', errorData);
         } catch (e) {
           console.error('Could not parse error response:', e);
         }
+        
         throw new Error(errorMessage);
       }
       
+      // Parse the successful response
       const data = await response.json();
-      console.log('Response data:', data);
+      const contentLength = data.content?.length || 0;
+      console.log(`Received content (${contentLength} characters) with title: "${data.title || 'No title'}"`);
       
-      if (data.content) {
+      if (data.content && contentLength > 0) {
+        // Store the fetched content in state
         setFetchedContent(data.content);
         
         // Automatically scroll to the fetched content
@@ -132,26 +152,34 @@ export default function ResourceDetail() {
           }
         }, 100);
         
+        // Notify the user
         toast({
           title: 'Content fetched successfully',
-          description: 'The external content has been retrieved and displayed below.',
+          description: `External content retrieved from ${new URL(resourceUrl).hostname}`,
         });
       } else {
-        setFetchError('No content found at the provided URL');
+        console.log('Server returned empty content');
+        setFetchError('No meaningful content could be extracted from this URL');
       }
     } catch (error) {
+      // Detailed error logging and handling
       console.error('Error fetching external content:', error);
-      setFetchError(error instanceof Error ? error.message : 'An unexpected error occurred');
+      
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'An unexpected error occurred while fetching content';
+      
+      setFetchError(errorMessage);
       
       toast({
         title: 'Failed to fetch content',
-        description: error instanceof Error ? error.message : 'An unexpected error occurred',
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {
       setIsFetchingContent(false);
     }
-  }, [resource, isTopic]);
+  }, [resource, isTopic, toast]);
   
   // Scroll to top when component mounts
   useEffect(() => {
