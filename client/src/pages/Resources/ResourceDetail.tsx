@@ -211,7 +211,19 @@ export default function ResourceDetail() {
           {/* Main content - Only for Topic Resources */}
           {isTopic && (
             <div className="prose dark:prose-invert max-w-none bg-white dark:bg-gray-950 p-6 rounded-lg border">
-              <div dangerouslySetInnerHTML={{ __html: resource.content }} />
+              <h2 className="text-xl font-semibold mb-4">Article Content</h2>
+              {/* Format the content to better handle scientific articles */}
+              <div 
+                className="scientific-content"
+                dangerouslySetInnerHTML={{ 
+                  __html: resource.content
+                    .split('\n').join('<br />')  // Add line breaks where needed
+                    .replace(
+                      /(Abstract:|Introduction:|Methods:|Results:|Discussion:|Conclusion:)/g, 
+                      '<h3 class="font-bold text-lg mt-6 mb-2">$1</h3>'
+                    ) 
+                }} 
+              />
             </div>
           )}
           

@@ -3,10 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Book, ExternalLink, Search } from 'lucide-react';
+import { Calendar, BookOpen, ExternalLink, Search, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { toast } from '@/hooks/use-toast';
 
 interface ResourceTopic {
   id: number;
@@ -24,7 +26,7 @@ export default function NeuropsychologyResourcesList() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [, setLocation] = useLocation();
   
-  const { data: resourceTopics = [], isLoading } = useQuery<ResourceTopic[]>({
+  const { data: resourceTopics = [], isLoading, isError, refetch } = useQuery<ResourceTopic[]>({
     queryKey: ['/api/resources/topics'],
     staleTime: 60 * 1000, // 1 minute
   });
@@ -33,8 +35,26 @@ export default function NeuropsychologyResourcesList() {
   const filteredResources = resourceTopics.filter(resource => 
     resource.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     resource.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    resource.source.toLowerCase().includes(searchQuery.toLowerCase())
+    resource.source.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    resource.typeTag.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  
+  // Handle external link click
+  const handleExternalLinkClick = (e: React.MouseEvent, url: string) => {
+    e.stopPropagation();
+    
+    if (url.includes('example.com')) {
+      toast({
+        title: 'Invalid link',
+        description: 'This example URL is not accessible. Please access the full content instead.',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    // Open in new tab
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
   
   if (isLoading) {
     return (
@@ -73,6 +93,42 @@ export default function NeuropsychologyResourcesList() {
     );
   }
   
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error loading resources</AlertTitle>
+          <AlertDescription>
+            There was a problem loading the neuropsychology resources.
+            <Button 
+              variant="outline" 
+              className="mt-2" 
+              onClick={() => refetch()}
+            >
+              Try Again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+  
+  // Display a message if no resources are available (empty list from API)
+  if (resourceTopics.length === 0) {
+    return (
+      <div className="space-y-6">
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>No Resources Available</AlertTitle>
+          <AlertDescription>
+            We're currently updating our neuropsychology resources. Please check back later.
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+  
   return (
     <div className="space-y-6">
       <div className="relative w-full md:w-1/2 mb-6">
@@ -105,36 +161,47 @@ export default function NeuropsychologyResourcesList() {
                 <div className="flex-1 min-w-0">
                   <h3 className="text-lg font-semibold mb-1 text-foreground">{resource.title}</h3>
                   <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-2">
+                    <Badge variant="secondary" className="h-fit">
+                      <BookOpen className="h-3 w-3 mr-1" />
+                      {resource.typeTag}
+                    </Badge>
+                    
                     {resource.source && (
                       <span className="flex items-center">
                         {resource.source}
                       </span>
                     )}
+                    
                     {resource.publishedAt && (
                       <span className="flex items-center">
-                        <span className="mx-2">·</span>
+                        <span className="mx-1 text-muted-foreground/50">•</span>
                         <Calendar className="h-3 w-3 mr-1 inline-block" />
                         {format(new Date(resource.publishedAt), 'MMM dd, yyyy')}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-muted-foreground line-clamp-1 mb-2">
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
                     {resource.summary}
                   </p>
                 </div>
                 <div className="flex items-start gap-2 mt-2 sm:mt-0 sm:ml-4">
-                  <Badge variant="outline" className="h-fit">
-                    <Book className="h-4 w-4 mr-1" />
-                    {resource.typeTag}
-                  </Badge>
+                  <Button 
+                    variant="outline"
+                    size="sm"
+                    className="h-8 whitespace-nowrap"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLocation(`/resources/${resource.id}?source=topics`);
+                    }}
+                  >
+                    Read More
+                  </Button>
                   <Button 
                     variant="ghost" 
                     size="icon" 
                     className="h-8 w-8" 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      window.open(resource.originalUrl, '_blank');
-                    }}
+                    title="View Original Source"
+                    onClick={(e) => handleExternalLinkClick(e, resource.originalUrl)}
                   >
                     <ExternalLink className="h-4 w-4" />
                   </Button>

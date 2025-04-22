@@ -818,11 +818,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
       
-      // Handle the neuropsychology topic parameter
-      if (req.query.topic === 'neuropsychology') {
-        // If neuropsychology topic is requested, use the new resource scraper
-        const resources = await fetchTopResourceTopics();
-        return res.status(200).json(resources);
+      // By default, return topics unless explicitly asked for general resources
+      if (req.query.source !== 'general') {
+        try {
+          // Use the new resource scraper for topics by default
+          const resources = await fetchTopResourceTopics();
+          return res.status(200).json(resources);
+        } catch (topicError) {
+          console.error('Error fetching topic resources, falling back to general:', topicError);
+          // Continue to general resources if topics fail
+        }
       }
       
       // Handle resource filtering by type tag
@@ -854,15 +859,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       
-      // Check if we should look in resource topics first
-      if (req.query.source === 'topics') {
-        const resource = await getResourceTopicById(id);
-        
-        if (!resource) {
-          return res.status(404).json({ message: 'Resource topic not found' });
+      // By default, look in resource topics first unless specifically requesting general
+      if (req.query.source !== 'general') {
+        try {
+          const resource = await getResourceTopicById(id);
+          
+          if (resource) {
+            return res.status(200).json(resource);
+          }
+          
+          // If not found in topics but source=topics was explicitly specified, return 404
+          if (req.query.source === 'topics') {
+            return res.status(404).json({ message: 'Resource topic not found' });
+          }
+          
+          // Otherwise continue to check general resources
+          console.log(`Resource ${id} not found in topics, checking general resources...`);
+        } catch (error) {
+          console.error(`Error fetching resource topic ${id}:`, error);
+          // If explicit topics was requested but error occurred, return error
+          if (req.query.source === 'topics') {
+            return res.status(500).json({ message: 'Error fetching resource topic' });
+          }
+          // Otherwise continue to general resources
         }
-        
-        return res.status(200).json(resource);
       }
       
       // Otherwise use the existing implementation
