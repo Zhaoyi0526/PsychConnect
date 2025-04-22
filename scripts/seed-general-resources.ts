@@ -20,6 +20,7 @@ async function seedGeneralResources() {
         category: "well-being",
         difficulty: "beginner",
         language: "English",
+        source: "general",
         createdAt: new Date()
       },
       {
@@ -34,6 +35,7 @@ async function seedGeneralResources() {
         category: "clinical",
         difficulty: "intermediate",
         language: "English",
+        source: "general",
         createdAt: new Date()
       },
       {
@@ -48,6 +50,7 @@ async function seedGeneralResources() {
         category: "neuroscience",
         difficulty: "intermediate",
         language: "English",
+        source: "general",
         createdAt: new Date()
       },
       {
@@ -62,6 +65,7 @@ async function seedGeneralResources() {
         category: "clinical",
         difficulty: "beginner",
         language: "English",
+        source: "general",
         createdAt: new Date()
       },
       {
@@ -76,6 +80,7 @@ async function seedGeneralResources() {
         category: "clinical",
         difficulty: "intermediate",
         language: "English",
+        source: "general",
         createdAt: new Date()
       },
       {
@@ -90,6 +95,7 @@ async function seedGeneralResources() {
         category: "well-being",
         difficulty: "beginner",
         language: "English",
+        source: "general",
         createdAt: new Date()
       },
       {
@@ -104,6 +110,7 @@ async function seedGeneralResources() {
         category: "clinical",
         difficulty: "intermediate",
         language: "English",
+        source: "general",
         createdAt: new Date()
       },
       {
@@ -118,19 +125,20 @@ async function seedGeneralResources() {
         category: "well-being",
         difficulty: "beginner",
         language: "English",
+        source: "general",
         createdAt: new Date()
       }
     ];
     
     // Check if we already have general resources
-    const existingCount = await db.select({ count: sql`count(*)` }).from(resources);
+    const existingCount = await db.select({ count: sql`count(*)` }).from(resources).where(eq(resources.source, "general"));
     const count = Number(existingCount[0].count);
     
-    console.log(`Found ${count} existing resources in the database.`);
+    console.log(`Found ${count} existing general resources in the database.`);
     
-    // Delete existing resources - this will let us add our general resources
-    console.log("Clearing existing resources to add general resources...");
-    await db.delete(resources);
+    // Only delete existing general resources - leave the neuropsychology resources intact
+    console.log("Clearing existing general resources to add fresh general resources...");
+    await db.delete(resources).where(eq(resources.source, "general"));
     
     // Insert the resources
     for (const resource of generalResources) {
