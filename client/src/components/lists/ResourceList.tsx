@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation } from 'wouter';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Book, Video, Globe, Wrench, Eye } from 'lucide-react';
@@ -25,6 +26,8 @@ interface ResourceListProps {
 }
 
 export default function ResourceList({ resources }: ResourceListProps) {
+  const [, setLocation] = useLocation();
+  
   const getResourceIcon = (type: string) => {
     switch (type) {
       case 'book':
@@ -52,7 +55,7 @@ export default function ResourceList({ resources }: ResourceListProps) {
         <div 
           key={resource.id} 
           className="bg-white dark:bg-gray-950 rounded-lg border p-5 hover:shadow-md transition-shadow cursor-pointer"
-          onClick={() => window.location.href = `/resources/${resource.id}`}
+          onClick={() => setLocation(`/resources/${resource.id}`)}
         >
           <div className="flex flex-col sm:flex-row justify-between">
             <div className="flex-1 min-w-0">
