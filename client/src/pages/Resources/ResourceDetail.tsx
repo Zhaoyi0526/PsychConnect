@@ -145,19 +145,44 @@ export default function ResourceDetail() {
             )}
           </div>
           
-          <div className="prose dark:prose-invert max-w-none">
+          {/* Summary section */}
+          <div className="mb-6 bg-muted/20 p-5 rounded-lg border">
+            <h3 className="text-lg font-medium mb-2">Summary</h3>
+            <p className="text-muted-foreground">{resource.summary}</p>
+          </div>
+          
+          {/* Main content */}
+          <div className="prose dark:prose-invert max-w-none bg-white dark:bg-gray-950 p-6 rounded-lg border">
             <div dangerouslySetInnerHTML={{ __html: resource.content }} />
           </div>
         </div>
         
-        <div className="flex justify-end pt-6 border-t">
-          <Button 
-            variant="outline"
-            onClick={() => window.open(resource.originalUrl, '_blank')}
-          >
-            <ExternalLink className="h-4 w-4 mr-2" />
-            View Original Source
-          </Button>
+        <div className="flex flex-col pt-6 border-t">
+          <div className="flex justify-between items-center">
+            <p className="text-sm text-muted-foreground italic">
+              {resource.originalUrl && resource.originalUrl.includes('example.com') ? 
+                "Note: Original source link is not available for this sample content." : 
+                ""}
+            </p>
+            <Button 
+              variant="outline"
+              onClick={() => {
+                // Check if the URL is valid before opening
+                if (resource.originalUrl && !resource.originalUrl.includes('example.com')) {
+                  window.open(resource.originalUrl, '_blank');
+                } else {
+                  toast({
+                    title: 'Source unavailable',
+                    description: 'The original source is not available for this resource.',
+                    variant: 'destructive',
+                  });
+                }
+              }}
+            >
+              <ExternalLink className="h-4 w-4 mr-2" />
+              View Original Source
+            </Button>
+          </div>
         </div>
       </div>
     </div>
