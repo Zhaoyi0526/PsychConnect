@@ -123,11 +123,82 @@ export default function ResourceDetail() {
     });
   };
 
-  const handleSave = () => {
-    toast({
-      title: 'Resource saved',
-      description: 'This resource has been added to your saved items',
-    });
+  const [isSaved, setIsSaved] = useState(false);
+
+  // Check if the resource is already saved
+  useEffect(() => {
+    if (!resourceId) return;
+    
+    async function checkSavedStatus() {
+      try {
+        const response = await fetch(`/api/user/interactions/resource/${resourceId}`, {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setIsSaved(data.isSaved);
+        }
+      } catch (error) {
+        console.error('Error checking saved status:', error);
+      }
+    }
+    
+    checkSavedStatus();
+  }, [resourceId]);
+
+  const handleSave = async () => {
+    try {
+      if (!resourceId) return;
+      
+      // Optimistic UI update
+      setIsSaved(!isSaved);
+      
+      // Make the API request
+      const response = await fetch('/api/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          contentType: 'resource',
+          contentId: resourceId
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save resource');
+      }
+      
+      const data = await response.json();
+      
+      // Set the actual state based on server response
+      setIsSaved(data.isSaved);
+      
+      // Notify any other components that saved items have changed
+      import('@/lib/events').then(({ notifySavedItemsChanged }) => {
+        notifySavedItemsChanged();
+      });
+      
+      toast({
+        title: data.isSaved ? 'Resource saved' : 'Resource removed',
+        description: data.isSaved 
+          ? 'This resource has been added to your saved items' 
+          : 'This resource has been removed from your saved items',
+      });
+    } catch (error) {
+      console.error('Error saving resource:', error);
+      
+      // Revert optimistic update
+      setIsSaved(!isSaved);
+      
+      toast({
+        title: 'Error',
+        description: 'Failed to save resource. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   // Helper to check if resource is a Topic Resource
@@ -151,9 +222,14 @@ export default function ResourceDetail() {
         </Button>
         
         <div className="flex space-x-2">
-          <Button variant="ghost" size="sm" onClick={handleSave}>
-            <Bookmark className="h-4 w-4 mr-2" />
-            Save
+          <Button 
+            variant={isSaved ? "secondary" : "ghost"} 
+            size="sm" 
+            onClick={handleSave}
+            className={isSaved ? "text-primary" : ""}
+          >
+            <Bookmark className="h-4 w-4 mr-2" fill={isSaved ? "currentColor" : "none"} />
+            {isSaved ? "Saved" : "Save"}
           </Button>
           <Button variant="ghost" size="sm" onClick={handleShare}>
             <Share className="h-4 w-4 mr-2" />
