@@ -195,7 +195,9 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                       variant={isActive(link.path) ? "secondary" : "ghost"}
                       className={cn(
                         "w-full justify-start",
-                        isActive(link.path) ? "bg-primary text-primary-foreground" : "",
+                        isActive(link.path) 
+                          ? "bg-primary text-primary-foreground font-bold"
+                          : "text-foreground dark:text-white hover:text-primary", 
                         collapsed ? "px-2" : "px-4"
                       )}
                       aria-label={link.label}
@@ -230,7 +232,9 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                           variant={isActive(link.path) ? "secondary" : "ghost"}
                           className={cn(
                             "w-full justify-start",
-                            isActive(link.path) ? "bg-primary text-primary-foreground" : "",
+                            isActive(link.path) 
+                              ? "bg-primary text-primary-foreground font-bold" 
+                              : "text-foreground dark:text-white hover:text-primary",
                             collapsed ? "px-2" : "px-4"
                           )}
                           aria-label={link.label}

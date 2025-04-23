@@ -270,8 +270,8 @@ const Header = () => {
                 to={link.path}
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
                   isActive(link.path)
-                    ? "text-primary bg-muted" 
-                    : "text-foreground hover:bg-muted transition-colors"
+                    ? "text-primary bg-primary/10 font-bold" 
+                    : "text-foreground dark:text-white hover:bg-muted transition-colors"
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
