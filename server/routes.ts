@@ -2048,6 +2048,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Contextual help API endpoint
+  app.post('/api/ai/contextual-help', async (req: Request, res: Response) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Authentication required' });
+      }
+      
+      const { context, additionalInfo } = req.body;
+      
+      if (!context) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Context is required' 
+        });
+      }
+      
+      const userId = req.user.id.toString();
+      const result = await getContextualHelp(userId, { context, additionalInfo });
+      
+      res.status(200).json(result);
+    } catch (error: any) {
+      console.error('Error getting contextual help:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: error.message || 'Failed to get contextual help' 
+      });
+    }
+  });
+
   // Initialize the resource scraper - this will schedule automatic updates
   // and possibly run an initial update if we're in development mode
   initResourceScraper();
