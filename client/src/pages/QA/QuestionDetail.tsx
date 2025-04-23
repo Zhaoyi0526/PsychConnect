@@ -101,9 +101,21 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
     };
   }, [id, refetchQuestion]);
 
-  // Fetch answers
+  // Fetch answers with enhanced data including all interaction information
   const { data: answers, isLoading: isLoadingAnswers, refetch: refetchAnswers } = useQuery({
     queryKey: [`/api/questions/${id}/answers`],
+    select: (data) => {
+      // Ensure we have all the interaction data coming from the server
+      return Array.isArray(data) ? data.map(answer => ({
+        ...answer,
+        upvotes: answer.upvotes || 0,
+        downvotes: answer.downvotes || 0,
+        commentsCount: answer.commentsCount || 0,
+        isLiked: answer.isLiked || false,
+        isDisliked: answer.isDisliked || false,
+        isSaved: answer.isSaved || false
+      })) : [];
+    }
   });
 
   // Handle submitting an answer
@@ -421,10 +433,10 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                     contentId={answer.id}
                     likes={answer.upvotes || 0}
                     dislikes={answer.downvotes || 0}
-                    commentsCount={0}
-                    isLiked={false} // We would need to fetch this from the server
-                    isDisliked={false} // We would need to fetch this from the server
-                    isSaved={false} // We would need to fetch this from the server
+                    commentsCount={answer.commentsCount || 0}
+                    isLiked={answer.isLiked || false}
+                    isDisliked={answer.isDisliked || false}
+                    isSaved={answer.isSaved || false}
                     showDislike={true}
                     size="sm"
                     onLikeSuccess={(newLikes, isLiked) => {

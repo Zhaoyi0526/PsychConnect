@@ -699,8 +699,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const questionId = parseInt(req.params.id);
       const answers = await storage.getAnswersByQuestionId(questionId);
       
-      res.status(200).json(answers);
+      // If user is authenticated, include their interaction data for each answer
+      if (req.isAuthenticated()) {
+        const userId = req.user.id;
+        
+        // Get interaction data for all answers from this question
+        const answersWithInteractions = await Promise.all(
+          answers.map(async (answer) => {
+            try {
+              // Get interaction data for this specific answer
+              const interactions = await storage.getUserInteractionForContent(userId, 'answer', answer.id);
+              
+              // Add interaction data to the answer object
+              return {
+                ...answer,
+                isLiked: interactions?.isLiked || false,
+                isDisliked: interactions?.isDisliked || false,
+                isSaved: interactions?.isSaved || false,
+                // Ensure these fields are present with default values if not set
+                upvotes: answer.upvotes || 0,
+                downvotes: answer.downvotes || 0,
+                commentsCount: answer.commentsCount || 0
+              };
+            } catch (err) {
+              console.error(`Error getting interaction data for answer ${answer.id}:`, err);
+              // If there's an error, return the answer without interaction data
+              return {
+                ...answer,
+                isLiked: false,
+                isDisliked: false,
+                isSaved: false,
+                upvotes: answer.upvotes || 0,
+                downvotes: answer.downvotes || 0,
+                commentsCount: answer.commentsCount || 0
+              };
+            }
+          })
+        );
+        
+        return res.status(200).json(answersWithInteractions);
+      }
+      
+      // If user is not authenticated, just return the answers with default interaction values
+      const answersWithDefaults = answers.map(answer => ({
+        ...answer,
+        isLiked: false,
+        isDisliked: false,
+        isSaved: false,
+        upvotes: answer.upvotes || 0,
+        downvotes: answer.downvotes || 0,
+        commentsCount: answer.commentsCount || 0
+      }));
+      
+      res.status(200).json(answersWithDefaults);
     } catch (error) {
+      console.error('Error getting answers:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
