@@ -254,8 +254,8 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
           <div className="mr-6 mb-2">
             <InteractionButtons
               contentType="journal"
-              contentId={parseInt(id as string)}
-              likes={journal.likes}
+              contentId={Number(id)}
+              likes={journal.likes || 0}
               commentsCount={comments?.length || 0}
               size="default"
             />

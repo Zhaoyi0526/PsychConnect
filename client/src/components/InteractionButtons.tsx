@@ -80,6 +80,19 @@ export function InteractionButtons({
     }
   }, [likes, initialIsLiked, initialIsSaved, interactionQuery.data, contentType, contentId]);
   
+  // Refresh interaction data whenever we navigate to this component
+  useEffect(() => {
+    // Force refetch interaction status whenever component mounts or contentId changes
+    queryClient.invalidateQueries({ 
+      queryKey: [`/api/user/interactions/${contentType}/${contentId}`] 
+    });
+    
+    // Also refresh the content data to ensure like counts are up-to-date
+    queryClient.invalidateQueries({ 
+      queryKey: [`/api/${contentType}s/${contentId}`]
+    });
+  }, [contentType, contentId]);
+  
   const handleLike = async () => {
     try {
       // Optimistic update
