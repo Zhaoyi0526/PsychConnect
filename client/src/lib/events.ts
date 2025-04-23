@@ -50,3 +50,21 @@ export function notifyContentLiked(contentType: string, contentId: number, isLik
 export function notifyContentInteractionChanged(contentType: string, contentId: number, data: any) {
   eventBus.publish('content-interaction-changed', { contentType, contentId, ...data });
 }
+
+// Maintain a cache of the latest content like states to ensure consistency
+const contentLikeStates = new Map<string, {isLiked: boolean, likeCount: number}>();
+
+// Update the cache when a like notification occurs
+eventBus.subscribe('content-liked', (data) => {
+  const key = `${data.contentType}/${data.contentId}`;
+  contentLikeStates.set(key, {
+    isLiked: data.isLiked,
+    likeCount: data.likeCount
+  });
+});
+
+// Get the current state for a content item
+export function getCurrentLikeState(contentType: string, contentId: number) {
+  const key = `${contentType}/${contentId}`;
+  return contentLikeStates.get(key);
+}

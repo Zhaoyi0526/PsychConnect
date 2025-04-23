@@ -9,6 +9,7 @@ import {
   notifySavedItemsChanged,
   notifyContentLiked,
   notifyContentInteractionChanged,
+  getCurrentLikeState,
   eventBus
 } from '@/lib/events';
 
@@ -73,6 +74,9 @@ export function InteractionButtons({
   // Update local state when props or query data change
   useEffect(() => {
     console.log(`InteractionButtons for ${contentType}/${contentId} - likes updated to:`, likes);
+    
+    // IMPORTANT - Always update like count when likes prop changes to stay in sync
+    // This ensures the display is always up-to-date with the latest data
     setLikeCount(likes);
     
     // If we have server data about the user's interactions, use that
@@ -89,6 +93,15 @@ export function InteractionButtons({
   
   // Refresh interaction data whenever we navigate to this component
   useEffect(() => {
+    // Check if we have cached state from the event system first
+    const cachedState = getCurrentLikeState(contentType, contentId);
+    if (cachedState) {
+      console.log(`Using cached state for ${contentType}/${contentId}:`, cachedState);
+      // Update our local state with the cached values
+      setLikeCount(cachedState.likeCount);
+      setIsLiked(cachedState.isLiked);
+    }
+    
     // Force refetch interaction status whenever component mounts or contentId changes
     queryClient.invalidateQueries({ 
       queryKey: [`/api/user/interactions/${contentType}/${contentId}`] 
