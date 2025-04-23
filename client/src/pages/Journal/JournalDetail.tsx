@@ -28,6 +28,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { InteractionButtons } from "@/components/InteractionButtons";
 
 interface JournalDetailProps {
   id?: string;
@@ -249,22 +250,25 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
           </div>
         </div>
         
-        <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-6">
-          <div className="flex items-center">
-            <Eye className="mr-1 h-4 w-4" />
-            <span>{journal.views} views</span>
+        <div className="flex flex-wrap items-center mb-6">
+          <div className="mr-6 mb-2">
+            <InteractionButtons
+              contentType="journal"
+              contentId={parseInt(id as string)}
+              likes={journal.likes}
+              commentsCount={comments?.length || 0}
+              size="default"
+            />
           </div>
-          <div className="flex items-center">
-            <ThumbsUp className="mr-1 h-4 w-4" />
-            <span>{journal.likes} likes</span>
-          </div>
-          <div className="flex items-center">
-            <MessageSquare className="mr-1 h-4 w-4" />
-            <span>{comments?.length || 0} comments</span>
-          </div>
-          <div className="flex items-center">
-            <Clock className="mr-1 h-4 w-4" />
-            <span>{formatRelativeTime(journal.createdAt)}</span>
+          <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+            <div className="flex items-center">
+              <Eye className="mr-1 h-4 w-4" />
+              <span>{journal.views} views</span>
+            </div>
+            <div className="flex items-center">
+              <Clock className="mr-1 h-4 w-4" />
+              <span>{formatRelativeTime(journal.createdAt)}</span>
+            </div>
           </div>
         </div>
         
