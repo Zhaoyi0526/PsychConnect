@@ -276,7 +276,8 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                       contentType: 'question',
                       contentId: parseInt(id),
                       isLiked: data.isLiked,
-                      likeCount: data.likes // Use server-provided count
+                      likeCount: data.likes, // Use server-provided count
+                      fromServer: true // Mark this as coming directly from the server
                     });
                     
                     // More aggressive refetching to update UI everywhere
@@ -304,7 +305,8 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                 }}
               >
                 <ThumbsUp className={`mr-1 h-4 w-4 ${interactionData?.liked ? "fill-current" : ""}`} />
-                <span>{question.upvotes}</span>
+                {/* Display the server-provided likes count from the cache */}
+                <span>{question.upvotes !== undefined ? question.upvotes : 0}</span>
               </Button>
               <Button 
                 variant={interactionData?.disliked ? "default" : "outline"} 
@@ -327,7 +329,8 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                       contentType: 'question',
                       contentId: parseInt(id),
                       isDisliked: data.isDisliked,
-                      dislikeCount: data.dislikes // Use server-provided count
+                      dislikeCount: data.dislikes, // Use server-provided count
+                      fromServer: true // Mark this as coming directly from the server
                     });
                     
                     // More aggressive refetching to update UI everywhere
@@ -355,7 +358,8 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                 }}
               >
                 <ThumbsDown className={`mr-1 h-4 w-4 ${interactionData?.disliked ? "fill-current" : ""}`} />
-                <span>{question.downvotes}</span>
+                {/* Display the server-provided dislikes count from the cache */}
+                <span>{question.downvotes !== undefined ? question.downvotes : 0}</span>
               </Button>
             </div>
           </div>

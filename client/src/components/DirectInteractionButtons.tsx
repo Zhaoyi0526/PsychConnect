@@ -103,7 +103,7 @@ export function DirectInteractionButtons({
         onLikeSuccess(responseData.likes, responseData.isLiked);
         
         // Broadcast the server-confirmed change to all listening components
-        notifyContentLiked(contentType, contentId, responseData.isLiked, responseData.likes);
+        notifyContentLiked(contentType, contentId, responseData.isLiked, responseData.likes, true); // true = from server
         
         // Refresh other components showing this data
         await Promise.all([

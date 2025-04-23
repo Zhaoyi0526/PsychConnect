@@ -42,13 +42,13 @@ export function notifySavedItemsChanged() {
 }
 
 // Helper function to notify when content is liked/unliked
-export function notifyContentLiked(contentType: string, contentId: number, isLiked: boolean, likeCount: number) {
-  eventBus.publish('content-liked', { contentType, contentId, isLiked, likeCount });
+export function notifyContentLiked(contentType: string, contentId: number, isLiked: boolean, likeCount: number, fromServer = false) {
+  eventBus.publish('content-liked', { contentType, contentId, isLiked, likeCount, fromServer });
 }
 
 // Helper function to notify when content is disliked/undisliked
-export function notifyContentDisliked(contentType: string, contentId: number, isDisliked: boolean, dislikeCount: number) {
-  eventBus.publish('content-disliked', { contentType, contentId, isDisliked, dislikeCount });
+export function notifyContentDisliked(contentType: string, contentId: number, isDisliked: boolean, dislikeCount: number, fromServer = false) {
+  eventBus.publish('content-disliked', { contentType, contentId, isDisliked, dislikeCount, fromServer });
 }
 
 // Helper function to notify about any content interaction changes
@@ -57,23 +57,36 @@ export function notifyContentInteractionChanged(contentType: string, contentId: 
 }
 
 // Maintain a cache of the latest content like states to ensure consistency
-const contentLikeStates = new Map<string, {isLiked: boolean, likeCount: number, lastUpdated: number}>();
+const contentLikeStates = new Map<string, {isLiked: boolean, likeCount: number, lastUpdated: number, fromServer: boolean}>();
 
 // Update the cache when a like notification occurs
 eventBus.subscribe('content-liked', (data) => {
   const key = `${data.contentType}/${data.contentId}`;
   const now = Date.now();
+  const fromServer = !!data.fromServer; // Mark if this data comes directly from server
+  
+  // Only allow server-provided updates to overwrite existing server-provided updates
+  const current = contentLikeStates.get(key);
+  if (current && current.fromServer && !fromServer) {
+    console.log(`[EventBus] Rejecting client-side update for ${key} - server value takes precedence`);
+    return;
+  }
   
   console.log(`[EventBus] Updating cache for ${key}:`, {
     isLiked: data.isLiked,
     likeCount: data.likeCount,
-    timestamp: now
+    timestamp: now,
+    source: fromServer ? 'server' : 'client'
   });
+  
+  // Ensure like count is never negative
+  const likeCount = Math.max(0, data.likeCount);
   
   contentLikeStates.set(key, {
     isLiked: data.isLiked,
-    likeCount: data.likeCount,
-    lastUpdated: now
+    likeCount: likeCount,
+    lastUpdated: now,
+    fromServer: fromServer
   });
 });
 
