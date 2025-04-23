@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ import {
   Plus
 } from "lucide-react";
 import { InteractionButtons } from "@/components/InteractionButtons";
+import { eventBus } from "@/lib/events";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,6 +89,24 @@ const QuestionListWrapper = ({
     return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
   };
 
+  // Listen for like events to update question list
+  useEffect(() => {
+    if (!refetch) return;
+    
+    // Subscribe to content-liked events
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      if (data.contentType === 'question') {
+        console.log(`QuestionList: Detected like change for question ${data.contentId}, refetching list`);
+        // Refetch the question list when any question is liked/unliked
+        refetch();
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [refetch]);
+  
   // Filter and sort questions based on active tab and search
   const filteredQuestions = questions && questions.length > 0
     ? questions

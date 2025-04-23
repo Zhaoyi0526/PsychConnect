@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { checkAuthentication } from "@/lib/auth-utils";
+import { eventBus } from "@/lib/events";
 import {
   ThumbsUp,
   ThumbsDown,
@@ -57,9 +58,29 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
   }, []);
 
   // Fetch question details
-  const { data: question, isLoading: isLoadingQuestion } = useQuery({
+  const { data: question, isLoading: isLoadingQuestion, refetch: refetchQuestion } = useQuery({
     queryKey: [`/api/questions/${id}`],
+    refetchOnMount: true,
+    staleTime: 0 // Consider data stale immediately so we always refetch
   });
+  
+  // Listen for like/interaction events to force refetching of question data
+  useEffect(() => {
+    if (!id) return;
+    
+    // Subscribe to content-liked events for this specific question
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      if (data.contentType === 'question' && data.contentId === Number(id)) {
+        console.log(`QuestionDetail: Detected like change for question ${id}, refetching data`);
+        // Immediately refetch the question data when a like event is detected
+        refetchQuestion();
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [id, refetchQuestion]);
 
   // Fetch answers
   const { data: answers, isLoading: isLoadingAnswers, refetch: refetchAnswers } = useQuery({
