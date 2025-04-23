@@ -63,6 +63,14 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
     staleTime: 0, // Consider data stale immediately so we always refetch
   });
   
+  // Fetch user interaction status for this article
+  const interactionQueryKey = [`/api/user/interactions/article/${id}`];
+  const { data: interactionData, refetch: refetchInteraction } = useQuery({
+    queryKey: interactionQueryKey,
+    enabled: !!user && !!id, // Only run if user is logged in and we have an article ID
+    staleTime: 0,
+  });
+  
   // Listen for like/interaction events to force refetching of article data
   useEffect(() => {
     if (!id) return;
@@ -286,9 +294,9 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
             </div>
             <div className="flex items-center">
               <Button 
-                variant="ghost" 
+                variant={interactionData?.liked ? "default" : "ghost"} 
                 size="sm" 
-                className="flex items-center gap-1"
+                className={`flex items-center gap-1 ${interactionData?.liked ? "bg-primary text-primary-foreground" : ""}`}
                 onClick={async () => {
                   try {
                     const response = await apiRequest('POST', '/api/like', {
@@ -304,7 +312,8 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
                     eventBus.publish('content-liked', {
                       contentType: 'article',
                       contentId: parseInt(id),
-                      isLiked: data.isLiked
+                      isLiked: data.isLiked,
+                      likeCount: data.isLiked ? (article.likes || 0) + 1 : (article.likes || 0) - 1
                     });
                     
                     // More aggressive refetching to update UI everywhere
@@ -314,8 +323,9 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
                       queryClient.invalidateQueries({ queryKey: [`/api/user/interactions/article/${id}`] })
                     ]);
                     
-                    // Immediate refetch
+                    // Immediate refetch both article and interaction data
                     refetchArticle();
+                    refetchInteraction();
                     
                     toast({
                       title: data.isLiked ? "Article liked" : "Article unliked",
@@ -330,7 +340,7 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
                   }
                 }}
               >
-                <ThumbsUp className="h-4 w-4" />
+                <ThumbsUp className={`h-4 w-4 ${interactionData?.liked ? "fill-current" : ""}`} />
                 <span>{article.likes || 0}</span>
               </Button>
             </div>
