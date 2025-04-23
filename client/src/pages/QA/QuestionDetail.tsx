@@ -271,11 +271,12 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                     console.log('Like response:', data);
                     
                     // Emit an event to notify other components about the like action
+                    // Use the server-provided likes count instead of calculating locally
                     eventBus.publish('content-liked', {
                       contentType: 'question',
                       contentId: parseInt(id),
                       isLiked: data.isLiked,
-                      likeCount: data.isLiked ? (question.upvotes || 0) + 1 : (question.upvotes || 0) - 1
+                      likeCount: data.likes // Use server-provided count
                     });
                     
                     // More aggressive refetching to update UI everywhere
@@ -321,11 +322,12 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                     console.log('Dislike response:', data);
                     
                     // Emit an event to notify other components about the dislike action
+                    // Use the server-provided dislikes count instead of calculating locally
                     eventBus.publish('content-disliked', {
                       contentType: 'question',
                       contentId: parseInt(id),
                       isDisliked: data.isDisliked,
-                      dislikeCount: data.isDisliked ? (question.downvotes || 0) + 1 : (question.downvotes || 0) - 1
+                      dislikeCount: data.dislikes // Use server-provided count
                     });
                     
                     // More aggressive refetching to update UI everywhere
