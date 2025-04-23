@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Label } from "@/components/ui/label";
-
-// Import the CSS directly since we're importing the component from node_modules
-// The CSS needs to be properly managed with Tailwind's built-in classes
+import { EditorToolbar } from '@/components/ui/editor-toolbar';
 
 interface RichTextEditorProps {
   id?: string;
@@ -19,17 +17,7 @@ interface RichTextEditorProps {
 }
 
 const modules = {
-  toolbar: [
-    [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
-    ['bold', 'italic', 'underline', 'strike'],
-    [{ 'color': [] }, { 'background': [] }],
-    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-    [{ 'indent': '-1' }, { 'indent': '+1' }],
-    [{ 'align': [] }],
-    ['link', 'image'],
-    ['blockquote', 'code-block'],
-    ['clean']
-  ],
+  toolbar: false, // Disable the default toolbar, we'll use our custom one
 };
 
 const formats = [
@@ -44,7 +32,7 @@ const formats = [
 ];
 
 export function RichTextEditor({
-  id,
+  id = 'rich-text-editor',
   label,
   value,
   onChange,
@@ -112,6 +100,10 @@ export function RichTextEditor({
   return (
     <div className="space-y-2">
       {label && <Label htmlFor={id}>{label}</Label>}
+      
+      {/* Custom toolbar using Dock component */}
+      <EditorToolbar editorId={id} />
+      
       <div 
         className={`relative border rounded-md ${
           error ? 'border-destructive' : 'border-input'
@@ -139,89 +131,6 @@ export function RichTextEditor({
   );
 }
 
-// Additional CSS styles needed for proper integration with Tailwind
-// These can be added to your global CSS or scoped component CSS
-export const richTextEditorStyles = `
-  .quill {
-    display: flex;
-    flex-direction: column;
-    min-height: 200px;
-  }
-
-  .ql-toolbar.ql-snow {
-    border-top-left-radius: 0.375rem;
-    border-top-right-radius: 0.375rem;
-    border-bottom: 1px solid hsl(var(--border));
-    background-color: hsl(var(--muted));
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  .ql-container.ql-snow {
-    border: none;
-    border-bottom-left-radius: 0.375rem;
-    border-bottom-right-radius: 0.375rem;
-    background-color: hsl(var(--background));
-    height: auto;
-    flex-grow: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    position: relative;
-  }
-
-  .ql-editor {
-    min-height: 150px;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    padding: 1rem;
-    color: hsl(var(--foreground));
-    height: 100%;
-    position: relative;
-  }
-
-  .ql-editor.ql-blank::before {
-    color: hsl(var(--muted-foreground));
-    font-style: normal;
-  }
-
-  /* Fix for paste jumps */
-  .ql-clipboard {
-    position: fixed;
-    display: none;
-    left: -100000px;
-    height: 1px;
-    overflow-y: hidden;
-    top: 50%;
-  }
-  
-  /* Prevent unwanted scroll resets */
-  .ql-editor {
-    scroll-behavior: auto !important;
-  }
-  
-  /* Fix selections and focus behavior */
-  .ql-container:focus-within {
-    scroll-behavior: auto !important;
-  }
-
-  /* Dark mode adjustments */
-  .dark .ql-toolbar.ql-snow {
-    border-color: hsl(var(--border));
-  }
-  
-  .dark .ql-container.ql-snow,
-  .dark .ql-editor {
-    color: hsl(var(--foreground));
-  }
-  
-  .dark .ql-snow .ql-stroke {
-    stroke: hsl(var(--foreground));
-  }
-  
-  .dark .ql-snow .ql-fill {
-    fill: hsl(var(--foreground));
-  }
-`;
+// Additional CSS styles are in index.css
 
 export default RichTextEditor;

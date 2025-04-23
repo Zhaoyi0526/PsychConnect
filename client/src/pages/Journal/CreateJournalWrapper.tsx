@@ -114,8 +114,8 @@ const CreateJournalWrapper = () => {
                 control={form.control}
                 name="content"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("journal.newJournal.contentLabel")}</FormLabel>
+                  <FormItem className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                    <FormLabel className="text-black font-medium">{t("journal.newJournal.contentLabel")}</FormLabel>
                     <FormControl>
                       <RichTextEditor
                         id="journal-content"
