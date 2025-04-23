@@ -77,7 +77,7 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
     if (!id) return;
     
     // Subscribe to content-liked events for this specific question
-    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+    const likeUnsubscribe = eventBus.subscribe('content-liked', (data) => {
       if (data.contentType === 'question' && data.contentId === Number(id)) {
         console.log(`QuestionDetail: Detected like change for question ${id}, refetching data`);
         // Immediately refetch the question data when a like event is detected
@@ -85,8 +85,18 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
       }
     });
     
+    // Subscribe to content-disliked events for this specific question
+    const dislikeUnsubscribe = eventBus.subscribe('content-disliked', (data) => {
+      if (data.contentType === 'question' && data.contentId === Number(id)) {
+        console.log(`QuestionDetail: Detected dislike change for question ${id}, refetching data`);
+        // Immediately refetch the question data when a dislike event is detected
+        refetchQuestion();
+      }
+    });
+    
     return () => {
-      unsubscribe();
+      likeUnsubscribe();
+      dislikeUnsubscribe();
     };
   }, [id, refetchQuestion]);
 

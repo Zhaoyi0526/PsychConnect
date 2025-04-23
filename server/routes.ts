@@ -208,6 +208,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Dislike endpoint
+  app.post('/api/dislike', async (req: Request, res: Response) => {
+    try {
+      const { contentType, contentId } = req.body;
+      if (!contentType || !contentId) {
+        return res.status(400).json({ message: 'Content type and ID are required' });
+      }
+      
+      // Get user ID from the authenticated user, or use a default for testing
+      const userId = req.user?.id || 1;
+      
+      // Get the content to make sure it exists
+      let content;
+      switch (contentType) {
+        case 'article':
+          content = await storage.getArticleById(contentId);
+          break;
+        case 'journal':
+          content = await storage.getJournalById(contentId);
+          break;
+        case 'question':
+          content = await storage.getQuestionById(contentId);
+          break;
+        case 'resource':
+          content = await storage.getResourceById(contentId);
+          break;
+        case 'community':
+          content = await storage.getCommunityById(contentId);
+          break;
+        default:
+          return res.status(400).json({ message: 'Invalid content type' });
+      }
+      
+      if (!content) {
+        return res.status(404).json({ message: 'Content not found' });
+      }
+      
+      // Create or toggle the interaction
+      const interaction = await storage.createOrToggleInteraction({
+        userId,
+        contentType,
+        contentId,
+        interactionType: 'dislike'
+      });
+      
+      // Check the current state after toggling
+      const isDisliked = await storage.checkUserInteraction(
+        userId, 
+        contentType, 
+        contentId, 
+        'dislike'
+      );
+      
+      // Fetch the total count of dislikes for this content
+      const interactions = await db.select({ count: sql`count(*)` })
+        .from(userInteractions)
+        .where(and(
+          eq(userInteractions.contentType, contentType),
+          eq(userInteractions.contentId, contentId),
+          eq(userInteractions.interactionType, 'dislike')
+        ));
+      
+      const dislikesCount = parseInt(interactions[0].count.toString());
+      
+      // Return success with the current state
+      res.status(200).json({ 
+        success: true, 
+        isDisliked,
+        dislikes: dislikesCount
+      });
+    } catch (error) {
+      console.error('Error in dislike endpoint:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
   // Save/bookmark endpoint
   app.post('/api/save', async (req: Request, res: Response) => {
     try {
