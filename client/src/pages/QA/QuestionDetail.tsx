@@ -64,6 +64,14 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
     staleTime: 0 // Consider data stale immediately so we always refetch
   });
   
+  // Fetch user interaction status for this question
+  const interactionQueryKey = [`/api/user/interactions/question/${id}`];
+  const { data: interactionData, refetch: refetchInteraction } = useQuery({
+    queryKey: interactionQueryKey,
+    enabled: !!user && !!id, // Only run if user is logged in and we have a question ID
+    staleTime: 0,
+  });
+  
   // Listen for like/interaction events to force refetching of question data
   useEffect(() => {
     if (!id) return;
@@ -247,12 +255,104 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
             </div>
             
             <div className="flex items-center space-x-2">
-              <Button variant="outline" size="sm" className="flex items-center">
-                <ThumbsUp className="mr-1 h-4 w-4" />
+              <Button 
+                variant={interactionData?.liked ? "default" : "outline"} 
+                size="sm" 
+                className={`flex items-center ${interactionData?.liked ? "bg-primary text-primary-foreground" : ""}`}
+                onClick={async () => {
+                  try {
+                    const response = await apiRequest('POST', '/api/like', {
+                      contentType: 'question',
+                      contentId: parseInt(id)
+                    });
+                    
+                    // Get the updated like state
+                    const data = await response.json();
+                    console.log('Like response:', data);
+                    
+                    // Emit an event to notify other components about the like action
+                    eventBus.publish('content-liked', {
+                      contentType: 'question',
+                      contentId: parseInt(id),
+                      isLiked: data.isLiked,
+                      likeCount: data.isLiked ? (question.upvotes || 0) + 1 : (question.upvotes || 0) - 1
+                    });
+                    
+                    // More aggressive refetching to update UI everywhere
+                    await Promise.all([
+                      queryClient.invalidateQueries({ queryKey: [`/api/questions/${id}`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/questions`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/user/interactions/question/${id}`] })
+                    ]);
+                    
+                    // Immediate refetch both question and interaction data
+                    refetchQuestion();
+                    refetchInteraction();
+                    
+                    toast({
+                      title: data.isLiked ? "Question liked" : "Question unliked",
+                      description: "Thank you for your feedback!",
+                    });
+                  } catch (error) {
+                    toast({
+                      title: "Error",
+                      description: "Could not like the question",
+                      variant: "destructive"
+                    });
+                  }
+                }}
+              >
+                <ThumbsUp className={`mr-1 h-4 w-4 ${interactionData?.liked ? "fill-current" : ""}`} />
                 <span>{question.upvotes}</span>
               </Button>
-              <Button variant="outline" size="sm" className="flex items-center">
-                <ThumbsDown className="mr-1 h-4 w-4" />
+              <Button 
+                variant={interactionData?.disliked ? "default" : "outline"} 
+                size="sm" 
+                className={`flex items-center ${interactionData?.disliked ? "bg-primary text-primary-foreground" : ""}`}
+                onClick={async () => {
+                  try {
+                    const response = await apiRequest('POST', '/api/dislike', {
+                      contentType: 'question',
+                      contentId: parseInt(id)
+                    });
+                    
+                    // Get the updated dislike state
+                    const data = await response.json();
+                    console.log('Dislike response:', data);
+                    
+                    // Emit an event to notify other components about the dislike action
+                    eventBus.publish('content-disliked', {
+                      contentType: 'question',
+                      contentId: parseInt(id),
+                      isDisliked: data.isDisliked,
+                      dislikeCount: data.isDisliked ? (question.downvotes || 0) + 1 : (question.downvotes || 0) - 1
+                    });
+                    
+                    // More aggressive refetching to update UI everywhere
+                    await Promise.all([
+                      queryClient.invalidateQueries({ queryKey: [`/api/questions/${id}`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/questions`] }),
+                      queryClient.invalidateQueries({ queryKey: [`/api/user/interactions/question/${id}`] })
+                    ]);
+                    
+                    // Immediate refetch both question and interaction data
+                    refetchQuestion();
+                    refetchInteraction();
+                    
+                    toast({
+                      title: data.isDisliked ? "Question disliked" : "Dislike removed",
+                      description: "Thank you for your feedback!",
+                    });
+                  } catch (error) {
+                    toast({
+                      title: "Error",
+                      description: "Could not process this action",
+                      variant: "destructive"
+                    });
+                  }
+                }}
+              >
+                <ThumbsDown className={`mr-1 h-4 w-4 ${interactionData?.disliked ? "fill-current" : ""}`} />
                 <span>{question.downvotes}</span>
               </Button>
             </div>
