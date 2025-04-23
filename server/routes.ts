@@ -35,6 +35,7 @@ import {
   generateAndSaveWeeklySummary,
   getWeeklySummaries
 } from "./services/analysisService";
+import { getContextualHelp } from "./services/contextualHelp";
 
 // Helper function to validate request body
 function validateBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
