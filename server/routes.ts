@@ -708,14 +708,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           answers.map(async (answer) => {
             try {
               // Get interaction data for this specific answer
-              const interactions = await storage.getUserInteractionForContent(userId, 'answer', answer.id);
+              const interactionsList = await storage.getUserInteractionsByContent(userId, 'answer', answer.id);
+              const interactions = interactionsList.length > 0 ? interactionsList[0] : null;
+              
+              // Process interaction data to get like/dislike/save status
+              const isLiked = interactionsList.some(i => i.interactionType === 'like');
+              const isDisliked = interactionsList.some(i => i.interactionType === 'dislike');
+              const isSaved = interactionsList.some(i => i.interactionType === 'save');
               
               // Add interaction data to the answer object
               return {
                 ...answer,
-                isLiked: interactions?.isLiked || false,
-                isDisliked: interactions?.isDisliked || false,
-                isSaved: interactions?.isSaved || false,
+                isLiked,
+                isDisliked,
+                isSaved,
                 // Ensure these fields are present with default values if not set
                 upvotes: answer.upvotes || 0,
                 downvotes: answer.downvotes || 0,
