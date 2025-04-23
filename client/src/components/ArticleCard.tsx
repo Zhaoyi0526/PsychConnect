@@ -14,6 +14,7 @@ import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { DirectInteractionButtons } from "./DirectInteractionButtons";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { eventBus } from "@/lib/events";
 
 interface ArticleCardProps {
   article: any;

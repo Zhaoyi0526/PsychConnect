@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +16,7 @@ import {
 import { queryClient } from "@/lib/queryClient";
 import { InteractionButtons } from "@/components/InteractionButtons";
 import { ArticleCard } from "@/components/ArticleCard"; // Import our new component
+import { eventBus } from "@/lib/events";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,6 +59,24 @@ const ArticleListWrapper = ({
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+
+  // Listen for like events to update article list
+  useEffect(() => {
+    if (!refetch) return;
+    
+    // Subscribe to content-liked events
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      if (data.contentType === 'article') {
+        console.log(`ArticleList: Detected like change for article ${data.contentId}, refetching list`);
+        // Refetch the article list when any article is liked/unliked
+        refetch();
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [refetch]);
 
   // Format date relative to now
   const formatDate = (dateString: string) => {

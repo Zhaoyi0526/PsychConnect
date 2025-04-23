@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { checkAuthentication } from "@/lib/auth-utils";
+import { eventBus } from "@/lib/events";
 import {
   Calendar,
   User,
@@ -58,9 +59,27 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
   // Fetch article details
   const { data: article, isLoading: isLoadingArticle, refetch: refetchArticle } = useQuery({
     queryKey: [`/api/articles/${id}`],
-    refetchInterval: 2000, // Refresh every 2 seconds
-    staleTime: 0,
+    refetchOnMount: true,
+    staleTime: 0, // Consider data stale immediately so we always refetch
   });
+  
+  // Listen for like/interaction events to force refetching of article data
+  useEffect(() => {
+    if (!id) return;
+    
+    // Subscribe to content-liked events for this specific article
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      if (data.contentType === 'article' && data.contentId === Number(id)) {
+        console.log(`ArticleDetail: Detected like change for article ${id}, refetching data`);
+        // Immediately refetch the article data when a like event is detected
+        refetchArticle();
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [id, refetchArticle]);
 
   // Fetch comments
   const commentsQueryKey = [`/api/comments`, { targetType: 'article', targetId: id }];
@@ -280,6 +299,13 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
                     // Get the updated like state
                     const data = await response.json();
                     console.log('Like response:', data);
+                    
+                    // Emit an event to notify other components about the like action
+                    eventBus.publish('content-liked', {
+                      contentType: 'article',
+                      contentId: parseInt(id),
+                      isLiked: data.isLiked
+                    });
                     
                     // More aggressive refetching to update UI everywhere
                     await Promise.all([
