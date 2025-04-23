@@ -309,11 +309,12 @@ const ArticleDetail = ({ id }: ArticleDetailProps) => {
                     console.log('Like response:', data);
                     
                     // Emit an event to notify other components about the like action
+                    // Use the actual server-provided likes count from the API response
                     eventBus.publish('content-liked', {
                       contentType: 'article',
                       contentId: parseInt(id),
                       isLiked: data.isLiked,
-                      likeCount: data.isLiked ? (article.likes || 0) + 1 : (article.likes || 0) - 1
+                      likeCount: data.likes
                     });
                     
                     // More aggressive refetching to update UI everywhere
