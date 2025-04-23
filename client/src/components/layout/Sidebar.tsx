@@ -183,7 +183,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
           width: collapsed ? 'theme(width.sidebar-collapsed)' : 'theme(width.sidebar-expanded)'
         }}
         transition={{ duration: 0.2 }}
-        className="hidden md:block h-full border-r border-border bg-slate-800 z-30 overflow-hidden"
+        className="hidden md:block h-full border-r border-border bg-background z-30 overflow-hidden"
       >
         <div className="h-full py-6 flex flex-col">
           <div className="space-y-1 px-3">
@@ -196,8 +196,8 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                       className={cn(
                         "w-full justify-start",
                         isActive(link.path) 
-                          ? "bg-green-400 text-slate-800 font-bold"
-                          : "text-slate-200 hover:text-green-400 hover:bg-slate-700", 
+                          ? "bg-primary text-primary-foreground font-bold"
+                          : "text-slate-700 hover:text-primary hover:bg-primary/10", 
                         collapsed ? "px-2" : "px-4"
                       )}
                       aria-label={link.label}
@@ -219,7 +219,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
           {personalLinks.length > 0 && (
             <div className="mt-8 px-3">
               {!collapsed && (
-                <h3 className="px-4 text-xs font-medium text-slate-300 mb-2">
+                <h3 className="px-4 text-xs font-medium text-muted-foreground mb-2">
                   {t("sidebar.personal")}
                 </h3>
               )}
@@ -233,8 +233,8 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
                           className={cn(
                             "w-full justify-start",
                             isActive(link.path) 
-                              ? "bg-green-400 text-slate-800 font-bold" 
-                              : "text-slate-200 hover:text-green-400 hover:bg-slate-700",
+                              ? "bg-primary text-primary-foreground font-bold" 
+                              : "text-slate-700 hover:text-primary hover:bg-primary/10",
                             collapsed ? "px-2" : "px-4"
                           )}
                           aria-label={link.label}
@@ -283,17 +283,17 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
               <div className="space-y-1">
                 {!collapsed ? (
                   <>
-                    <Button asChild variant="outline" className="w-full text-slate-200 border-slate-600 hover:bg-slate-700 hover:text-green-400">
+                    <Button asChild variant="outline" className="w-full text-slate-700 border-slate-200 hover:bg-primary/10 hover:text-primary">
                       <Link to="/auth">{t("auth.login")}</Link>
                     </Button>
-                    <Button asChild className="w-full bg-green-400 text-slate-800 hover:bg-green-500">
+                    <Button asChild className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                       <Link to="/auth">{t("auth.register")}</Link>
                     </Button>
                   </>
                 ) : (
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button asChild className="w-full" size="icon">
+                      <Button asChild className="w-full text-slate-700 hover:text-primary hover:bg-primary/10" size="icon">
                         <Link to="/auth">
                           <User className="h-5 w-5" />
                         </Link>
@@ -311,7 +311,7 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
               variant="ghost"
               size="icon"
               onClick={() => setCollapsed(!collapsed)}
-              className="w-full mt-2 text-slate-200 hover:text-green-400 hover:bg-slate-700"
+              className="w-full mt-2 text-slate-700 hover:text-primary hover:bg-primary/10"
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {collapsed ? (
