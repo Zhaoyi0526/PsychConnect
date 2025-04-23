@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType, initResourceScraper } from './services/resourceScraper';
 
+import * as schema from "@shared/schema";
 import { 
   insertUserSchema, 
   insertJournalSchema, 
@@ -810,12 +811,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             eq(userInteractions.interactionType, 'like')
           ));
         
-        // Get comment count from database
+        // Get comment count from database - using the imported comments table from schema
         const commentCount = await db.select({ count: sql`count(*)` })
-          .from(comments)
+          .from(schema.comments)
           .where(and(
-            eq(comments.contentType, 'article'),
-            eq(comments.contentId, article.id)
+            eq(schema.comments.targetType, 'article'),
+            eq(schema.comments.targetId, article.id)
           ));
         
         // Get save count from database  
@@ -863,12 +864,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           eq(userInteractions.interactionType, 'like')
         ));
       
-      // Get current comment count from database
+      // Get current comment count from database - using the imported comments table from schema
       const commentCount = await db.select({ count: sql`count(*)` })
-        .from(comments)
+        .from(schema.comments)
         .where(and(
-          eq(comments.targetType, 'article'),
-          eq(comments.targetId, id)
+          eq(schema.comments.targetType, 'article'),
+          eq(schema.comments.targetId, id)
         ));
       
       // Get current save count from database
