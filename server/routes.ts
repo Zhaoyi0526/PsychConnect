@@ -796,9 +796,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
       
-      const articles = await storage.getArticles(limit, offset);
+      // First get the basic article data
+      let articles = await storage.getArticles(limit, offset);
+      
+      // Now enhance each article with interaction metrics from the database
+      articles = await Promise.all(articles.map(async (article) => {
+        // Get like count from database
+        const likeInteractions = await db.select({ count: sql`count(*)` })
+          .from(userInteractions)
+          .where(and(
+            eq(userInteractions.contentType, 'article'),
+            eq(userInteractions.contentId, article.id),
+            eq(userInteractions.interactionType, 'like')
+          ));
+        
+        // Get comment count from database
+        const commentCount = await db.select({ count: sql`count(*)` })
+          .from(comments)
+          .where(and(
+            eq(comments.contentType, 'article'),
+            eq(comments.contentId, article.id)
+          ));
+        
+        // Get save count from database  
+        const saveInteractions = await db.select({ count: sql`count(*)` })
+          .from(userInteractions)
+          .where(and(
+            eq(userInteractions.contentType, 'article'),
+            eq(userInteractions.contentId, article.id),
+            eq(userInteractions.interactionType, 'save')
+          ));
+        
+        // Return the article with fresh interaction counts from database
+        return {
+          ...article,
+          likes: parseInt(likeInteractions[0].count.toString()),
+          commentsCount: parseInt(commentCount[0].count.toString()),
+          savesCount: parseInt(saveInteractions[0].count.toString())
+        };
+      }));
+      
       res.status(200).json(articles);
     } catch (error) {
+      console.error('Error getting articles with interaction data:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
@@ -806,14 +846,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/articles/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
+      
+      // Get basic article data
       const article = await storage.getArticleById(id);
       
       if (!article) {
         return res.status(404).json({ message: 'Article not found' });
       }
       
-      res.status(200).json(article);
+      // Get current like count from database
+      const likeInteractions = await db.select({ count: sql`count(*)` })
+        .from(userInteractions)
+        .where(and(
+          eq(userInteractions.contentType, 'article'),
+          eq(userInteractions.contentId, id),
+          eq(userInteractions.interactionType, 'like')
+        ));
+      
+      // Get current comment count from database
+      const commentCount = await db.select({ count: sql`count(*)` })
+        .from(comments)
+        .where(and(
+          eq(comments.targetType, 'article'),
+          eq(comments.targetId, id)
+        ));
+      
+      // Get current save count from database
+      const saveInteractions = await db.select({ count: sql`count(*)` })
+        .from(userInteractions)
+        .where(and(
+          eq(userInteractions.contentType, 'article'),
+          eq(userInteractions.contentId, id),
+          eq(userInteractions.interactionType, 'save')
+        ));
+      
+      // Add interaction data to the article
+      const articleWithInteractions = {
+        ...article,
+        likes: parseInt(likeInteractions[0].count.toString()),
+        commentsCount: parseInt(commentCount[0].count.toString()),
+        savesCount: parseInt(saveInteractions[0].count.toString())
+      };
+      
+      res.status(200).json(articleWithInteractions);
     } catch (error) {
+      console.error('Error getting article with interaction data:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
