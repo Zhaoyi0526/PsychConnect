@@ -1,22 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { ThumbsUp, MessageSquare, Bookmark, Share2 } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, MessageSquare, Bookmark, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
-import { notifySavedItemsChanged, notifyContentLiked, eventBus } from '@/lib/events';
+import { notifySavedItemsChanged, notifyContentLiked, notifyContentDisliked, eventBus } from '@/lib/events';
 
 interface DirectInteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community';
   contentId: number;
   likes: number;
+  dislikes?: number;
   commentsCount: number;
   onLikeSuccess: (newLikes: number, isLiked: boolean) => void; // Pass state back to parent
+  onDislikeSuccess?: (newDislikes: number, isDisliked: boolean) => void; // Pass state back to parent
   onCommentClick?: () => void;
   onSaveSuccess: (isSaved: boolean) => void; // Pass state back to parent
   size?: 'sm' | 'default';
   minimal?: boolean;
   isLiked: boolean;
+  isDisliked?: boolean;
   isSaved: boolean;
+  showDislike?: boolean; // If true, show dislike button
 }
 
 /**
@@ -26,14 +30,18 @@ export function DirectInteractionButtons({
   contentType,
   contentId,
   likes,
+  dislikes = 0,
   commentsCount,
   onLikeSuccess,
+  onDislikeSuccess,
   onCommentClick,
   onSaveSuccess,
   size = 'default',
   minimal = false,
   isLiked,
-  isSaved
+  isDisliked = false,
+  isSaved,
+  showDislike = false
 }: DirectInteractionButtonsProps) {
   const { toast } = useToast();
   const buttonSize = size === 'sm' ? 'sm' : 'default';
@@ -43,17 +51,22 @@ export function DirectInteractionButtons({
   // Internal state to track current values for optimistic updates
   const [internalLikes, setInternalLikes] = useState(likes);
   const [internalIsLiked, setInternalIsLiked] = useState(isLiked);
+  const [internalDislikes, setInternalDislikes] = useState(dislikes);
+  const [internalIsDisliked, setInternalIsDisliked] = useState(isDisliked);
   const [internalIsSaved, setInternalIsSaved] = useState(isSaved);
   
   // Update internal state when props change (from parent)
   useEffect(() => {
     setInternalLikes(likes);
     setInternalIsLiked(isLiked);
+    setInternalDislikes(dislikes);
+    setInternalIsDisliked(isDisliked);
     setInternalIsSaved(isSaved);
-  }, [likes, isLiked, isSaved]);
+  }, [likes, isLiked, dislikes, isDisliked, isSaved]);
   
   // Processing states
   const [isProcessingLike, setIsProcessingLike] = useState(false);
+  const [isProcessingDislike, setIsProcessingDislike] = useState(false);
   const [isProcessingSave, setIsProcessingSave] = useState(false);
   
   const handleLike = async () => {
@@ -66,18 +79,41 @@ export function DirectInteractionButtons({
       const optimisticIsLiked = !internalIsLiked;
       const optimisticLikes = internalLikes + (optimisticIsLiked ? 1 : -1);
       
+      // If this like is replacing a dislike, update dislike state as well
+      let optimisticIsDisliked = internalIsDisliked;
+      let optimisticDislikes = internalDislikes;
+      
+      if (optimisticIsLiked && internalIsDisliked) {
+        // If we're liking something that was disliked, remove the dislike
+        optimisticIsDisliked = false;
+        optimisticDislikes = Math.max(0, internalDislikes - 1);
+      }
+      
       // Log the exact calculation for debugging
       console.log('Like calculation:', {
         currentLikes: internalLikes,
         currentIsLiked: internalIsLiked,
         optimisticIsLiked,
         adding: optimisticIsLiked ? 1 : -1,
-        optimisticLikes
+        optimisticLikes,
+        currentDislikes: internalDislikes,
+        currentIsDisliked: internalIsDisliked,
+        optimisticIsDisliked,
+        optimisticDislikes
       });
       
       // Update UI immediately for optimistic update
       setInternalLikes(optimisticLikes);
       setInternalIsLiked(optimisticIsLiked);
+      
+      // Also update dislike state if needed
+      if (internalIsDisliked !== optimisticIsDisliked) {
+        setInternalDislikes(optimisticDislikes);
+        setInternalIsDisliked(optimisticIsDisliked);
+        if (onDislikeSuccess) {
+          onDislikeSuccess(optimisticDislikes, optimisticIsDisliked);
+        }
+      }
       
       // Notify parent component
       onLikeSuccess(optimisticLikes, optimisticIsLiked);
@@ -121,7 +157,13 @@ export function DirectInteractionButtons({
       // Revert to original values on error
       setInternalLikes(likes);
       setInternalIsLiked(isLiked);
+      setInternalDislikes(dislikes);
+      setInternalIsDisliked(isDisliked);
+      
       onLikeSuccess(likes, isLiked);
+      if (onDislikeSuccess) {
+        onDislikeSuccess(dislikes, isDisliked);
+      }
       
       // Broadcast that we're reverting the optimistic update due to error
       notifyContentLiked(contentType, contentId, isLiked, likes);
@@ -133,6 +175,117 @@ export function DirectInteractionButtons({
       });
     } finally {
       setIsProcessingLike(false);
+    }
+  };
+  
+  const handleDislike = async () => {
+    if (isProcessingDislike) return; // Prevent double clicks
+    
+    try {
+      setIsProcessingDislike(true);
+      
+      // Calculate new values for optimistic update
+      const optimisticIsDisliked = !internalIsDisliked;
+      const optimisticDislikes = internalDislikes + (optimisticIsDisliked ? 1 : -1);
+      
+      // If this dislike is replacing a like, update like state as well
+      let optimisticIsLiked = internalIsLiked;
+      let optimisticLikes = internalLikes;
+      
+      if (optimisticIsDisliked && internalIsLiked) {
+        // If we're disliking something that was liked, remove the like
+        optimisticIsLiked = false;
+        optimisticLikes = Math.max(0, internalLikes - 1);
+      }
+      
+      // Log the exact calculation for debugging
+      console.log('Dislike calculation:', {
+        currentDislikes: internalDislikes,
+        currentIsDisliked: internalIsDisliked,
+        optimisticIsDisliked,
+        adding: optimisticIsDisliked ? 1 : -1,
+        optimisticDislikes,
+        currentLikes: internalLikes,
+        currentIsLiked: internalIsLiked,
+        optimisticIsLiked,
+        optimisticLikes
+      });
+      
+      // Update UI immediately for optimistic update
+      setInternalDislikes(optimisticDislikes);
+      setInternalIsDisliked(optimisticIsDisliked);
+      
+      // Also update like state if needed
+      if (internalIsLiked !== optimisticIsLiked) {
+        setInternalLikes(optimisticLikes);
+        setInternalIsLiked(optimisticIsLiked);
+        onLikeSuccess(optimisticLikes, optimisticIsLiked);
+      }
+      
+      // Notify parent component about dislike
+      if (onDislikeSuccess) {
+        onDislikeSuccess(optimisticDislikes, optimisticIsDisliked);
+      }
+      
+      // Don't emit optimistic events since they can cause inconsistencies
+      // We'll wait for the server response to emit the real event
+      
+      // Then make the API request
+      const response = await apiRequest('POST', '/api/dislike', {
+        contentType,
+        contentId
+      });
+      
+      const responseData = await response.json();
+      console.log('Dislike response data:', responseData);
+      
+      if (responseData.success) {
+        // Update with server values
+        setInternalDislikes(responseData.dislikes);
+        setInternalIsDisliked(responseData.isDisliked);
+        
+        // Update parent component
+        if (onDislikeSuccess) {
+          onDislikeSuccess(responseData.dislikes, responseData.isDisliked);
+        }
+        
+        // Broadcast the server-confirmed change to all listening components
+        notifyContentDisliked(contentType, contentId, responseData.isDisliked, responseData.dislikes, true); // true = from server
+        
+        // Refresh other components showing this data
+        await Promise.all([
+          queryClient.fetchQuery({ 
+            queryKey: [`/api/${contentType}s/${contentId}`]
+          }),
+          queryClient.fetchQuery({ 
+            queryKey: [`/api/${contentType}s`]
+          })
+        ]);
+      }
+    } catch (error) {
+      console.error('Error disliking content:', error);
+      
+      // Revert to original values on error
+      setInternalDislikes(dislikes);
+      setInternalIsDisliked(isDisliked);
+      setInternalLikes(likes);
+      setInternalIsLiked(isLiked);
+      
+      if (onDislikeSuccess) {
+        onDislikeSuccess(dislikes, isDisliked);
+      }
+      onLikeSuccess(likes, isLiked);
+      
+      // Broadcast that we're reverting the optimistic update due to error
+      notifyContentDisliked(contentType, contentId, isDisliked, dislikes);
+      
+      toast({
+        title: "Error",
+        description: "Could not process this action. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsProcessingDislike(false);
     }
   };
   
@@ -233,7 +386,8 @@ export function DirectInteractionButtons({
   };
   
   // Define class names based on internal state for immediate visual feedback
-  const likeButtonClassName = `px-2 ${internalIsLiked ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
+  const likeButtonClassName = `px-2 ${internalIsLiked ? 'text-green-500 hover:text-green-600 bg-green-50 dark:bg-green-950/30' : ''}`;
+  const dislikeButtonClassName = `px-2 ${internalIsDisliked ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
   const saveButtonClassName = `px-2 ${internalIsSaved ? 'text-yellow-500 hover:text-yellow-600 bg-yellow-50 dark:bg-yellow-950/30' : ''}`;
   
   if (minimal) {
@@ -249,6 +403,17 @@ export function DirectInteractionButtons({
         >
           <ThumbsUp className={iconSize} fill={internalIsLiked ? "currentColor" : "none"} />
         </Button>
+        {showDislike && (
+          <Button 
+            variant="ghost" 
+            size={buttonSize} 
+            onClick={handleDislike} 
+            className={dislikeButtonClassName}
+            disabled={isProcessingDislike}
+          >
+            <ThumbsDown className={iconSize} fill={internalIsDisliked ? "currentColor" : "none"} />
+          </Button>
+        )}
         <Button variant="ghost" size={buttonSize} onClick={onCommentClick} className="px-2">
           <MessageSquare className={iconSize} />
         </Button>
@@ -280,6 +445,18 @@ export function DirectInteractionButtons({
         <ThumbsUp className={iconSize} fill={internalIsLiked ? "currentColor" : "none"} />
         <span className={textClass}>{internalLikes}</span>
       </Button>
+      {showDislike && (
+        <Button 
+          variant="ghost" 
+          size={buttonSize} 
+          onClick={handleDislike} 
+          className={`flex items-center gap-1 ${dislikeButtonClassName}`}
+          disabled={isProcessingDislike}
+        >
+          <ThumbsDown className={iconSize} fill={internalIsDisliked ? "currentColor" : "none"} />
+          <span className={textClass}>{internalDislikes}</span>
+        </Button>
+      )}
       <Button 
         variant="ghost" 
         size={buttonSize} 
