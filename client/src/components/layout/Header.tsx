@@ -262,7 +262,7 @@ const Header = () => {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <nav className="md:hidden bg-background dark:bg-background border-t border-border">
+        <nav className="md:hidden bg-slate-800 dark:bg-slate-900 border-t border-border">
           <div className="container mx-auto px-4 py-3 space-y-1">
             {navLinks.map((link) => (
               <Link 
@@ -270,8 +270,8 @@ const Header = () => {
                 to={link.path}
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
                   isActive(link.path)
-                    ? "text-primary bg-primary/10 font-bold" 
-                    : "text-foreground dark:text-white hover:bg-muted transition-colors"
+                    ? "text-green-400 bg-slate-700 font-bold" 
+                    : "text-white hover:bg-slate-700 transition-colors"
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -282,12 +282,20 @@ const Header = () => {
             {/* Auth buttons for mobile */}
             {!isAuthenticated && (
               <div className="pt-2 space-y-1">
-                <Button asChild variant="ghost" className="w-full justify-start">
-                  <Link to="/auth">{t("auth.login")}</Link>
-                </Button>
-                <Button asChild className="w-full justify-start">
-                  <Link to="/auth?tab=register">{t("auth.register")}</Link>
-                </Button>
+                <Link 
+                  to="/auth" 
+                  className="block px-3 py-2 rounded-md text-base font-medium text-white bg-slate-700 hover:bg-slate-600 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {t("auth.login")}
+                </Link>
+                <Link 
+                  to="/auth?tab=register" 
+                  className="block px-3 py-2 rounded-md text-base font-medium text-white bg-primary hover:bg-primary/90 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {t("auth.register")}
+                </Link>
               </div>
             )}
           </div>
