@@ -68,8 +68,13 @@ const ArticleListWrapper = ({
     const unsubscribe = eventBus.subscribe('content-liked', (data) => {
       if (data.contentType === 'article') {
         console.log(`ArticleList: Detected like change for article ${data.contentId}, refetching list`);
-        // Refetch the article list when any article is liked/unliked
-        refetch();
+        
+        // Instead of immediate refetch, slightly delay to ensure server has updated
+        // This helps with potential race conditions when multiple components update at once
+        setTimeout(() => {
+          // Refetch the article list when any article is liked/unliked
+          refetch();
+        }, 300);
       }
     });
     
