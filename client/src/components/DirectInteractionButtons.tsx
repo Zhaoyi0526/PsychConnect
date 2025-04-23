@@ -6,7 +6,7 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 import { notifySavedItemsChanged, notifyContentLiked, notifyContentDisliked, eventBus } from '@/lib/events';
 
 interface DirectInteractionButtonsProps {
-  contentType: 'article' | 'journal' | 'question' | 'resource' | 'community';
+  contentType: 'article' | 'journal' | 'question' | 'resource' | 'community' | 'answer';
   contentId: number;
   likes: number;
   dislikes?: number;
