@@ -48,6 +48,8 @@ export function InteractionButtons({
   // Fetch user's interaction status with this content
   const interactionQuery = useQuery({
     queryKey: [`/api/user/interactions/${contentType}/${contentId}`],
+    staleTime: 0, // Consider data always stale
+    refetchOnMount: true, // Always refetch when component mounts
     queryFn: async () => {
       try {
         const response = await fetch(`/api/user/interactions/${contentType}/${contentId}`);
@@ -173,13 +175,13 @@ export function InteractionButtons({
       });
     } catch (error) {
       // Revert optimistic update on error
-      const revertedIsLiked = !newIsLiked;
-      const revertedLikeCount = newLikeCount - likeDelta;
-      setIsLiked(revertedIsLiked);
-      setLikeCount(revertedLikeCount);
+      const originalIsLiked = isLiked; // This was the value before the optimistic update
+      const originalLikeCount = likeCount - (isLiked ? -1 : 1); // Reverse the change
+      setIsLiked(originalIsLiked);
+      setLikeCount(originalLikeCount);
       
       // Notify other components about the reversal
-      notifyContentLiked(contentType, contentId, revertedIsLiked, revertedLikeCount);
+      notifyContentLiked(contentType, contentId, originalIsLiked, originalLikeCount);
       
       console.error('Error liking content:', error);
       toast({

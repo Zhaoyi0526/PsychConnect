@@ -76,6 +76,8 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
   // Fetch journal details
   const { data: journal, isLoading: isLoadingJournal } = useQuery<Journal>({
     queryKey: [`/api/journals/${id}`],
+    refetchOnMount: true, // Make sure we get the latest data when navigating to this page
+    staleTime: 0 // Consider data stale immediately so we always refetch
   });
 
   // Fetch comments
