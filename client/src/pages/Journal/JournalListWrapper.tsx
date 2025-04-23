@@ -26,6 +26,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { useAuth } from "@/hooks/use-auth";
 import { checkAuthentication } from "@/lib/auth-utils";
 import { queryClient } from "@/lib/queryClient";
+import { eventBus } from "@/lib/events";
 
 const JournalListWrapper = () => {
   const { t } = useTranslation();
@@ -78,6 +79,22 @@ const JournalListWrapper = () => {
   const { data: journals = [] as Journal[], isLoading, refetch } = useQuery<Journal[]>({
     queryKey: ['/api/journals'],
   });
+  
+  // Listen for like events to update journal list
+  useEffect(() => {
+    // Subscribe to content-liked events
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      if (data.contentType === 'journal') {
+        console.log(`JournalList: Detected like change for journal ${data.contentId}, refetching list`);
+        // Refetch the journal list when any journal is liked/unliked
+        refetch();
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [refetch]);
 
   // Format date relative to now
   const formatDate = (dateString: string) => {

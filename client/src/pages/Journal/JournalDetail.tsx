@@ -5,6 +5,7 @@ import { formatDistance, format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { eventBus } from "@/lib/events";
 // Use direct API authentication instead of useAuth
 import { checkAuthentication } from "@/lib/auth-utils";
 import { Journal, Comment } from "@shared/schema";
@@ -74,11 +75,29 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
   }, []);
 
   // Fetch journal details
-  const { data: journal, isLoading: isLoadingJournal } = useQuery<Journal>({
+  const { data: journal, isLoading: isLoadingJournal, refetch: refetchJournal } = useQuery<Journal>({
     queryKey: [`/api/journals/${id}`],
     refetchOnMount: true, // Make sure we get the latest data when navigating to this page
     staleTime: 0 // Consider data stale immediately so we always refetch
   });
+  
+  // Listen for like/interaction events to force refetching of journal data
+  useEffect(() => {
+    if (!id) return;
+    
+    // Subscribe to content-liked events for this specific journal
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      if (data.contentType === 'journal' && data.contentId === Number(id)) {
+        console.log(`JournalDetail: Detected like change for journal ${id}, refetching data`);
+        // Immediately refetch the journal data when a like event is detected
+        refetchJournal();
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [id, refetchJournal]);
 
   // Fetch comments
   const { data: comments = [], isLoading: isLoadingComments } = useQuery<Comment[]>({
