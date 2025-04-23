@@ -15,6 +15,7 @@ import {
   Calendar
 } from "lucide-react";
 import { InteractionButtons } from "@/components/InteractionButtons";
+import { HelpBubble } from "@/components/ui/help-bubble";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -142,7 +143,16 @@ const ResourceListWrapper = ({
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-heading font-bold">{t("resources.title")}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-3xl font-heading font-bold">{t("resources.title")}</h1>
+          <HelpBubble 
+            context="resources"
+            additionalInfo={`Active filter: ${activeTab}, Category: ${categoryFilter || 'all'}`}
+            position="right"
+            size="md"
+            className="mt-1"
+          />
+        </div>
       </div>
 
       <div className="flex flex-col md:flex-row gap-4 justify-between">

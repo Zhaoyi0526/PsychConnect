@@ -14,6 +14,7 @@ import {
   Trash
 } from "lucide-react";
 import { InteractionButtons } from "@/components/InteractionButtons";
+import { HelpBubble } from "@/components/ui/help-bubble";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -100,7 +101,16 @@ const JournalListWrapper = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-heading font-bold">{t("journal.title")}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-3xl font-heading font-bold">{t("journal.title")}</h1>
+          <HelpBubble 
+            context="journaling"
+            additionalInfo={`Current tab: ${activeTab}`}
+            position="right"
+            size="md"
+            className="mt-1"
+          />
+        </div>
         <Button asChild>
           <Link to="/journals/create">
             <Plus className="mr-2 h-4 w-4" />
