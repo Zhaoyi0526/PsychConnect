@@ -79,24 +79,21 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
     fetchInteractionStatus();
   }, [article.id, user]);
 
-  // When article changes, update our local state but maintain optimistic updates
+  // When article changes, always update our state with server values
   useEffect(() => {
     // The server-provided likes value
     const serverLikes = article.likes || 0;
+    
+    // Always update with server values to ensure consistency
+    setLikes(serverLikes);
+    setLastServerLikes(serverLikes);
 
-    // Only update if server value is different from what we last saw
-    // This avoids overwriting our optimistic update
-    if (serverLikes !== lastServerLikes) {
-      setLikes(serverLikes);
-      setLastServerLikes(serverLikes);
-
-      // Log for debugging
-      console.log(`Article ${article.id} server likes updated:`, serverLikes);
-    }
-
-    // Always update comments count - we don't do optimistic updates for that
+    // Log for debugging
+    console.log(`Article ${article.id} server likes updated:`, serverLikes);
+    
+    // Always update comments count
     setCommentsCount(article.comments || 0);
-  }, [article, lastServerLikes]);
+  }, [article]);
   
   // Listen for like events from other components
   useEffect(() => {
@@ -105,12 +102,24 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
       if (data.contentType === 'article' && data.contentId === article.id) {
         console.log(`ArticleCard: Received like update for article ${article.id}:`, data);
         
-        // Update our local state with the new values
+        // Update our local state with the new values from the server
         setLikes(data.likeCount);
         setIsLiked(data.isLiked);
         setLastServerLikes(data.likeCount);
+        
+        // Log the current state cache for debugging
+        setTimeout(() => logLikeStatesCache(), 100);
       }
     });
+    
+    // Check if we have a cached state for this article (helpful after component remounts)
+    const cachedState = getCurrentLikeState('article', article.id);
+    if (cachedState) {
+      console.log(`ArticleCard: Using cached state for article ${article.id}:`, cachedState);
+      setLikes(cachedState.likeCount);
+      setIsLiked(cachedState.isLiked);
+      setLastServerLikes(cachedState.likeCount);
+    }
     
     return () => {
       unsubscribe();

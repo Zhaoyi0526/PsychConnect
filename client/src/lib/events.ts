@@ -57,14 +57,23 @@ export function notifyContentInteractionChanged(contentType: string, contentId: 
 }
 
 // Maintain a cache of the latest content like states to ensure consistency
-const contentLikeStates = new Map<string, {isLiked: boolean, likeCount: number}>();
+const contentLikeStates = new Map<string, {isLiked: boolean, likeCount: number, lastUpdated: number}>();
 
 // Update the cache when a like notification occurs
 eventBus.subscribe('content-liked', (data) => {
   const key = `${data.contentType}/${data.contentId}`;
+  const now = Date.now();
+  
+  console.log(`[EventBus] Updating cache for ${key}:`, {
+    isLiked: data.isLiked,
+    likeCount: data.likeCount,
+    timestamp: now
+  });
+  
   contentLikeStates.set(key, {
     isLiked: data.isLiked,
-    likeCount: data.likeCount
+    likeCount: data.likeCount,
+    lastUpdated: now
   });
 });
 
@@ -72,4 +81,12 @@ eventBus.subscribe('content-liked', (data) => {
 export function getCurrentLikeState(contentType: string, contentId: number) {
   const key = `${contentType}/${contentId}`;
   return contentLikeStates.get(key);
+}
+
+// Debug function to log the entire state cache - useful for debugging sync issues
+export function logLikeStatesCache() {
+  console.log('Current like states cache:');
+  contentLikeStates.forEach((value, key) => {
+    console.log(`- ${key}:`, value);
+  });
 }

@@ -82,8 +82,8 @@ export function DirectInteractionButtons({
       // Notify parent component
       onLikeSuccess(optimisticLikes, optimisticIsLiked);
       
-      // Broadcast the optimistic change to all listening components
-      notifyContentLiked(contentType, contentId, optimisticIsLiked, optimisticLikes);
+      // Don't emit optimistic events since they can cause inconsistencies
+      // We'll wait for the server response to emit the real event
       
       // Then make the API request
       const response = await apiRequest('POST', '/api/like', {
