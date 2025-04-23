@@ -3,7 +3,7 @@ import { ThumbsUp, MessageSquare, Bookmark, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
-import { notifySavedItemsChanged } from '@/lib/events';
+import { notifySavedItemsChanged, notifyContentLiked, eventBus } from '@/lib/events';
 
 interface DirectInteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community';
@@ -82,6 +82,9 @@ export function DirectInteractionButtons({
       // Notify parent component
       onLikeSuccess(optimisticLikes, optimisticIsLiked);
       
+      // Broadcast the optimistic change to all listening components
+      notifyContentLiked(contentType, contentId, optimisticIsLiked, optimisticLikes);
+      
       // Then make the API request
       const response = await apiRequest('POST', '/api/like', {
         contentType,
@@ -98,6 +101,9 @@ export function DirectInteractionButtons({
         
         // Update parent component
         onLikeSuccess(responseData.likes, responseData.isLiked);
+        
+        // Broadcast the server-confirmed change to all listening components
+        notifyContentLiked(contentType, contentId, responseData.isLiked, responseData.likes);
         
         // Refresh other components showing this data
         await Promise.all([
@@ -116,6 +122,9 @@ export function DirectInteractionButtons({
       setInternalLikes(likes);
       setInternalIsLiked(isLiked);
       onLikeSuccess(likes, isLiked);
+      
+      // Broadcast that we're reverting the optimistic update due to error
+      notifyContentLiked(contentType, contentId, isLiked, likes);
       
       toast({
         title: "Error",

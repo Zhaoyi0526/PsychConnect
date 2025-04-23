@@ -97,6 +97,25 @@ export function ArticleCard({ article, user }: ArticleCardProps) {
     // Always update comments count - we don't do optimistic updates for that
     setCommentsCount(article.comments || 0);
   }, [article, lastServerLikes]);
+  
+  // Listen for like events from other components
+  useEffect(() => {
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      // Only update if this event is for our article
+      if (data.contentType === 'article' && data.contentId === article.id) {
+        console.log(`ArticleCard: Received like update for article ${article.id}:`, data);
+        
+        // Update our local state with the new values
+        setLikes(data.likeCount);
+        setIsLiked(data.isLiked);
+        setLastServerLikes(data.likeCount);
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [article.id]);
 
   // Handlers for interaction callbacks
   const handleLikeSuccess = (newLikes: number, newIsLiked: boolean) => {
