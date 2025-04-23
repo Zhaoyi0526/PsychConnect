@@ -56,8 +56,9 @@ export function notifyContentInteractionChanged(contentType: string, contentId: 
   eventBus.publish('content-interaction-changed', { contentType, contentId, ...data });
 }
 
-// Maintain a cache of the latest content like states to ensure consistency
+// Maintain a cache of the latest content like and dislike states to ensure consistency
 const contentLikeStates = new Map<string, {isLiked: boolean, likeCount: number, lastUpdated: number, fromServer: boolean}>();
+const contentDislikeStates = new Map<string, {isDisliked: boolean, dislikeCount: number, lastUpdated: number, fromServer: boolean}>();
 
 // Update the cache when a like notification occurs
 eventBus.subscribe('content-liked', (data) => {
@@ -72,7 +73,7 @@ eventBus.subscribe('content-liked', (data) => {
     return;
   }
   
-  console.log(`[EventBus] Updating cache for ${key}:`, {
+  console.log(`[EventBus] Updating like cache for ${key}:`, {
     isLiked: data.isLiked,
     likeCount: data.likeCount,
     timestamp: now,
@@ -90,16 +91,61 @@ eventBus.subscribe('content-liked', (data) => {
   });
 });
 
-// Get the current state for a content item
+// Update the cache when a dislike notification occurs
+eventBus.subscribe('content-disliked', (data) => {
+  const key = `${data.contentType}/${data.contentId}`;
+  const now = Date.now();
+  const fromServer = !!data.fromServer; // Mark if this data comes directly from server
+  
+  // Only allow server-provided updates to overwrite existing server-provided updates
+  const current = contentDislikeStates.get(key);
+  if (current && current.fromServer && !fromServer) {
+    console.log(`[EventBus] Rejecting client-side dislike update for ${key} - server value takes precedence`);
+    return;
+  }
+  
+  console.log(`[EventBus] Updating dislike cache for ${key}:`, {
+    isDisliked: data.isDisliked,
+    dislikeCount: data.dislikeCount,
+    timestamp: now,
+    source: fromServer ? 'server' : 'client'
+  });
+  
+  // Ensure dislike count is never negative
+  const dislikeCount = Math.max(0, data.dislikeCount);
+  
+  contentDislikeStates.set(key, {
+    isDisliked: data.isDisliked,
+    dislikeCount: dislikeCount,
+    lastUpdated: now,
+    fromServer: fromServer
+  });
+});
+
+// Get the current like state for a content item
 export function getCurrentLikeState(contentType: string, contentId: number) {
   const key = `${contentType}/${contentId}`;
   return contentLikeStates.get(key);
 }
 
-// Debug function to log the entire state cache - useful for debugging sync issues
+// Get the current dislike state for a content item
+export function getCurrentDislikeState(contentType: string, contentId: number) {
+  const key = `${contentType}/${contentId}`;
+  return contentDislikeStates.get(key);
+}
+
+// Debug function to log the like states cache - useful for debugging sync issues
 export function logLikeStatesCache() {
   console.log('Current like states cache:');
   contentLikeStates.forEach((value, key) => {
+    console.log(`- ${key}:`, value);
+  });
+}
+
+// Debug function to log the dislike states cache - useful for debugging sync issues
+export function logDislikeStatesCache() {
+  console.log('Current dislike states cache:');
+  contentDislikeStates.forEach((value, key) => {
     console.log(`- ${key}:`, value);
   });
 }
