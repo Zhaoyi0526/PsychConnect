@@ -1,6 +1,6 @@
 // Simple event system for synchronizing data across components
 
-type EventType = 'saved-items-changed';
+type EventType = 'saved-items-changed' | 'content-liked' | 'content-interaction-changed';
 type EventCallback = (data: any) => void;
 
 interface EventListener {
@@ -39,4 +39,14 @@ export const eventBus = new EventBus();
 // Helper function to publish saved items changes
 export function notifySavedItemsChanged() {
   eventBus.publish('saved-items-changed');
+}
+
+// Helper function to notify when content is liked/unliked
+export function notifyContentLiked(contentType: string, contentId: number, isLiked: boolean, likeCount: number) {
+  eventBus.publish('content-liked', { contentType, contentId, isLiked, likeCount });
+}
+
+// Helper function to notify about any content interaction changes
+export function notifyContentInteractionChanged(contentType: string, contentId: number, data: any) {
+  eventBus.publish('content-interaction-changed', { contentType, contentId, ...data });
 }

@@ -5,7 +5,12 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { queryClient } from '@/lib/queryClient';
 import { useQuery } from '@tanstack/react-query';
-import { notifySavedItemsChanged } from '@/lib/events';
+import { 
+  notifySavedItemsChanged,
+  notifyContentLiked,
+  notifyContentInteractionChanged,
+  eventBus
+} from '@/lib/events';
 
 interface InteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community';
@@ -93,13 +98,34 @@ export function InteractionButtons({
     });
   }, [contentType, contentId]);
   
+  // Listen for like events from other InteractionButtons components
+  useEffect(() => {
+    const unsubscribe = eventBus.subscribe('content-liked', (data) => {
+      // Only update if this event is for our content type and ID
+      if (data.contentType === contentType && data.contentId === contentId) {
+        console.log(`Received like update from another component: ${contentType}/${contentId}`, data);
+        setLikeCount(data.likeCount);
+        setIsLiked(data.isLiked);
+      }
+    });
+    
+    return () => {
+      unsubscribe();
+    };
+  }, [contentType, contentId]);
+  
   const handleLike = async () => {
     try {
       // Optimistic update
       const newIsLiked = !isLiked;
       const likeDelta = newIsLiked ? 1 : -1;
+      const newLikeCount = likeCount + likeDelta;
+      
       setIsLiked(newIsLiked);
-      setLikeCount(prevCount => prevCount + likeDelta);
+      setLikeCount(newLikeCount);
+      
+      // Broadcast the optimistic like change to other components
+      notifyContentLiked(contentType, contentId, newIsLiked, newLikeCount);
       
       // Make the API request
       const response = await apiRequest('POST', '/api/like', {
@@ -112,12 +138,14 @@ export function InteractionButtons({
       
       // Update with actual server values
       if (responseData) {
-        if (responseData.likes !== undefined) {
-          setLikeCount(responseData.likes);
-        }
-        if (responseData.isLiked !== undefined) {
-          setIsLiked(responseData.isLiked);
-        }
+        const updatedLikes = responseData.likes !== undefined ? responseData.likes : likeCount;
+        const updatedIsLiked = responseData.isLiked !== undefined ? responseData.isLiked : newIsLiked;
+        
+        setLikeCount(updatedLikes);
+        setIsLiked(updatedIsLiked);
+        
+        // Broadcast the like change to other components
+        notifyContentLiked(contentType, contentId, updatedIsLiked, updatedLikes);
       }
       
       // COMPLETELY REFETCH all data instead of just invalidating
@@ -145,8 +173,13 @@ export function InteractionButtons({
       });
     } catch (error) {
       // Revert optimistic update on error
-      setIsLiked(!isLiked);
-      setLikeCount(prevCount => prevCount + (isLiked ? 1 : -1));
+      const revertedIsLiked = !newIsLiked;
+      const revertedLikeCount = newLikeCount - likeDelta;
+      setIsLiked(revertedIsLiked);
+      setLikeCount(revertedLikeCount);
+      
+      // Notify other components about the reversal
+      notifyContentLiked(contentType, contentId, revertedIsLiked, revertedLikeCount);
       
       console.error('Error liking content:', error);
       toast({
