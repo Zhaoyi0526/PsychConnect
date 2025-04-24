@@ -260,14 +260,14 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 border-2 border-primary/50 p-1 rounded-lg">
-          <TabsTrigger value="insights" className="data-[state=active]:border-2 data-[state=active]:border-primary">
+        <TabsList className="grid w-full grid-cols-3 border-2 border-primary/50 p-0 rounded-lg overflow-hidden">
+          <TabsTrigger value="insights" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
             <BrainCog className="mr-2 h-4 w-4" /> Insights
           </TabsTrigger>
-          <TabsTrigger value="visualizations" className="data-[state=active]:border-2 data-[state=active]:border-primary">
+          <TabsTrigger value="visualizations" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
             <ImageIcon className="mr-2 h-4 w-4" /> Visualizations
           </TabsTrigger>
-          <TabsTrigger value="history" className="data-[state=active]:border-2 data-[state=active]:border-primary">
+          <TabsTrigger value="history" className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
             <Activity className="mr-2 h-4 w-4" /> Analysis History
           </TabsTrigger>
         </TabsList>
