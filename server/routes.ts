@@ -1916,12 +1916,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(200).json(dbQuestions);
         }
         
-        // If not found in database, try to get them from our new service
+        // If not found in database, try to get them from our crawler service
+        try {
+          const { getCrawledTestQuestions } = await import('./services/psychTestCrawler');
+          const crawledQuestions = await getCrawledTestQuestions(testId);
+          
+          if (crawledQuestions && crawledQuestions.length > 0) {
+            console.log(`Found ${crawledQuestions.length} crawler questions for test ${testId}`);
+            return res.status(200).json(crawledQuestions);
+          }
+        } catch (crawlerError) {
+          console.error('Error fetching from crawler:', crawlerError);
+          // Continue to legacy service if crawler fails
+        }
+        
+        // If not found in crawler, try the legacy service
         const { getTestQuestions } = await import('./services/newTestScoringService');
         const serviceQuestions = getTestQuestions(testId);
         
         if (serviceQuestions && serviceQuestions.length > 0) {
-          console.log(`Found ${serviceQuestions.length} questions for test ${testId} in service`);
+          console.log(`Found ${serviceQuestions.length} questions for test ${testId} in legacy service`);
           return res.status(200).json(serviceQuestions);
         }
         
@@ -1934,7 +1948,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const { getTestQuestions } = await import('./services/newTestScoringService');
           const questions = getTestQuestions(testId);
-          console.log(`Fallback: Found ${questions.length} questions for test ${testId} in service`);
+          console.log(`Fallback: Found ${questions.length} questions for test ${testId} in legacy service`);
           return res.status(200).json(questions);
         } catch (serviceError) {
           console.error('Service error:', serviceError);
@@ -1959,6 +1973,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (dbOptions && dbOptions.length > 0) {
           // If found in database, return them
           return res.status(200).json(dbOptions);
+        }
+        
+        // Try to get options from crawler service
+        try {
+          const { getQuestionOptions } = await import('./services/psychTestCrawler');
+          const crawlerOptions = await getQuestionOptions(questionId);
+          
+          if (crawlerOptions && crawlerOptions.length > 0) {
+            console.log(`Found ${crawlerOptions.length} crawler options for question ${questionId}`);
+            return res.status(200).json(crawlerOptions);
+          }
+        } catch (crawlerError) {
+          console.error('Error fetching options from crawler:', crawlerError);
+          // Continue to legacy service if crawler fails
         }
         
         // Try to extract testId from questionId, assuming a relationship
@@ -2188,6 +2216,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error in AI chat:', error);
       res.status(500).json({ message: 'An error occurred while processing your request' });
+    }
+  });
+  
+  // Trigger psychology test crawler (admin only)
+  app.post('/api/psychology-tests/crawler/run', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      // Admin only endpoint
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+      
+      // Start the crawler in background mode
+      const { triggerBackgroundCrawl } = await import('./services/psychTestCrawler');
+      
+      triggerBackgroundCrawl()
+        .then(() => {
+          console.log('Crawler completed successfully');
+        })
+        .catch(error => {
+          console.error('Background crawler failed:', error);
+        });
+      
+      // Immediately return success response since crawler runs in background
+      res.status(202).json({ 
+        message: 'Crawler started successfully', 
+        status: 'running' 
+      });
+    } catch (error) {
+      console.error('Error starting psychology test crawler:', error);
+      res.status(500).json({ message: 'An unexpected error occurred while starting the crawler' });
     }
   });
   

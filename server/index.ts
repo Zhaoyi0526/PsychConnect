@@ -39,6 +39,15 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
 
+  // Initialize psychology test crawler scheduler
+  try {
+    const { startCrawlerScheduler } = await import('./services/psychTestCrawler');
+    startCrawlerScheduler();
+    log('Psychology test crawler scheduler initialized');
+  } catch (error) {
+    console.error('Error initializing psychology test crawler scheduler:', error);
+  }
+
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
