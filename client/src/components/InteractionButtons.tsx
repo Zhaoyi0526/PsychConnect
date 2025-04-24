@@ -296,8 +296,8 @@ export function InteractionButtons({
     }
   };
   
-  // Define class names based on state
-  const likeButtonClassName = `px-2 ${isLiked ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
+  // Define class names based on state and like count
+  const likeButtonClassName = `px-2 ${isLiked && likeCount > 0 ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
   const saveButtonClassName = `px-2 ${isSaved ? 'text-yellow-500 hover:text-yellow-600 bg-yellow-50 dark:bg-yellow-950/30' : ''}`;
   
   if (minimal) {

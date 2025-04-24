@@ -385,9 +385,9 @@ export function DirectInteractionButtons({
     }
   };
   
-  // Define class names based on internal state for immediate visual feedback
-  const likeButtonClassName = `px-2 ${internalIsLiked ? 'text-green-500 hover:text-green-600 bg-green-50 dark:bg-green-950/30' : ''}`;
-  const dislikeButtonClassName = `px-2 ${internalIsDisliked ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
+  // Define class names based on internal state and like count for immediate visual feedback
+  const likeButtonClassName = `px-2 ${internalIsLiked && internalLikes > 0 ? 'text-green-500 hover:text-green-600 bg-green-50 dark:bg-green-950/30' : ''}`;
+  const dislikeButtonClassName = `px-2 ${internalIsDisliked && internalDislikes > 0 ? 'text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-950/30' : ''}`;
   const saveButtonClassName = `px-2 ${internalIsSaved ? 'text-yellow-500 hover:text-yellow-600 bg-yellow-50 dark:bg-yellow-950/30' : ''}`;
   
   if (minimal) {
