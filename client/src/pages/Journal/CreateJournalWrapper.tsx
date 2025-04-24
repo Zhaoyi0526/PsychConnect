@@ -124,7 +124,6 @@ const CreateJournalWrapper = () => {
                         placeholder={t("journal.newJournal.contentPlaceholder")}
                         minHeight={300}
                         error={form.formState.errors.content?.message}
-                        description="Use the formatting tools above to style your journal entry. You can add headings, lists, links, and more."
                       />
                     </FormControl>
                     <FormMessage />

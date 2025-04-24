@@ -30,14 +30,16 @@ export function DockItem({
         onClick={onClick}
         onHoverStart={() => setIsHovered(true)}
         onHoverEnd={() => setIsHovered(false)}
-        whileHover={{ scale: 1.2, y: -5 }}
+        whileHover={{ scale: 1.15, y: -3 }}
         whileTap={{ scale: 0.95 }}
         animate={{ scale: active ? 1.1 : 1 }}
         className={cn(
-          "relative flex items-center justify-center w-12 h-12 rounded-full overflow-hidden",
+          "relative flex items-center justify-center w-10 h-10 rounded-full overflow-hidden",
           "transition-all duration-200 ease-spring bg-white dark:bg-zinc-800",
-          "shadow-md hover:shadow-lg",
-          active ? "border-2 border-primary" : "border border-zinc-200 dark:border-zinc-700"
+          "shadow-sm hover:shadow-md",
+          active 
+            ? "border-2 border-primary ring-2 ring-primary/20" 
+            : "border border-zinc-200 dark:border-zinc-700 hover:border-primary/40"
         )}
       >
         <div className={cn(
@@ -47,7 +49,7 @@ export function DockItem({
         
         <div className={cn(
           "text-zinc-700 dark:text-zinc-300",
-          active && "text-primary dark:text-primary-foreground"
+          active ? "text-primary dark:text-primary-foreground" : "group-hover:text-primary/80"
         )}>
           {icon}
         </div>
@@ -59,7 +61,7 @@ export function DockItem({
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 5 }}
-            className="absolute top-full mt-2 px-2 py-1 bg-zinc-800 text-white text-xs rounded-md whitespace-nowrap z-50"
+            className="absolute top-full mt-2 px-2.5 py-1.5 bg-zinc-800 text-white text-xs font-medium rounded-md whitespace-nowrap z-50 shadow-md"
           >
             {label}
           </motion.div>
@@ -118,7 +120,7 @@ export function Dock({
       animate={{ opacity: 1, y: 0 }}
     >
       <div className={cn(
-        "flex gap-2",
+        "flex gap-3",
         isHorizontal ? "flex-row" : "flex-col"
       )}>
         {items.map((item, index) => (

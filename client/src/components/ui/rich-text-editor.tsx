@@ -98,14 +98,14 @@ export function RichTextEditor({
   }, []);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       {label && <Label htmlFor={id}>{label}</Label>}
       
       {/* Custom toolbar using Dock component */}
       <EditorToolbar editorId={id} />
       
       <div 
-        className={`relative border rounded-md ${
+        className={`relative border rounded-md mt-6 ${
           error ? 'border-destructive' : 'border-input'
         }`}
       >
@@ -118,14 +118,13 @@ export function RichTextEditor({
           onChange={handleChange}
           placeholder={placeholder}
           style={{ 
-            minHeight: `${minHeight}px`, 
-            maxHeight: `${maxHeight}px` 
+            minHeight: `${minHeight + 100}px`, 
+            maxHeight: `${maxHeight + 100}px` 
           }}
           className="rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           preserveWhitespace={true}
         />
       </div>
-      {description && <p className="text-sm text-muted-foreground">{description}</p>}
       {error && <p className="text-sm font-medium text-destructive">{error}</p>}
     </div>
   );

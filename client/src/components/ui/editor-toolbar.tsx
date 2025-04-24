@@ -154,12 +154,17 @@ export function EditorToolbar({ editorId }: EditorToolbarProps) {
   ];
 
   return (
-    <div className="my-2">
-      <Dock 
-        items={toolbarItems} 
-        position="top" 
-        className="relative bg-white/90 shadow-md border border-zinc-200 dark:border-zinc-800 dark:bg-zinc-900/90 w-fit mx-auto"
-      />
+    <div className="my-4 flex justify-center">
+      <div className="relative bg-white/95 shadow-lg border border-primary/20 dark:border-primary/30 dark:bg-zinc-900/95 py-3 px-4 rounded-xl w-auto inline-flex">
+        <div className="flex flex-wrap gap-3 justify-center">
+          {toolbarItems.map((item, index) => (
+            <DockItem 
+              key={index} 
+              {...item} 
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
