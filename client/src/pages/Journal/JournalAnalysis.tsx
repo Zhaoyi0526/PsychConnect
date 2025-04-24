@@ -208,7 +208,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
             <div>
               <label className="text-sm font-medium mb-1 block">Analysis Depth</label>
               <Select value={analysisMode} onValueChange={(value) => setAnalysisMode(value as AnalysisMode)}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full border-2 border-primary/50 shadow-sm">
                   <SelectValue placeholder="Select analysis mode" />
                 </SelectTrigger>
                 <SelectContent>
@@ -222,7 +222,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
             <Button 
               onClick={() => analyzeJournalMutation.mutate()} 
               disabled={analyzeJournalMutation.isPending}
-              className="w-full"
+              className="w-full bg-primary shadow-md hover:shadow-lg hover:bg-primary/90"
             >
               {analyzeJournalMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Analyze Journal
@@ -233,7 +233,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
             <div>
               <label className="text-sm font-medium mb-1 block">Image Style</label>
               <Select value={selectedImageStyle} onValueChange={setSelectedImageStyle}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full border-2 border-primary/50 shadow-sm">
                   <SelectValue placeholder="Select image style" />
                 </SelectTrigger>
                 <SelectContent>
@@ -250,7 +250,7 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
               onClick={() => generateImageMutation.mutate()} 
               disabled={generateImageMutation.isPending}
               variant="outline"
-              className="w-full"
+              className="w-full border-2 border-primary/50 shadow-sm hover:border-primary"
             >
               {generateImageMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Generate Visualization
@@ -260,14 +260,14 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="insights">
+        <TabsList className="grid w-full grid-cols-3 border-2 border-primary/50 p-1 rounded-lg">
+          <TabsTrigger value="insights" className="data-[state=active]:border-2 data-[state=active]:border-primary">
             <BrainCog className="mr-2 h-4 w-4" /> Insights
           </TabsTrigger>
-          <TabsTrigger value="visualizations">
+          <TabsTrigger value="visualizations" className="data-[state=active]:border-2 data-[state=active]:border-primary">
             <ImageIcon className="mr-2 h-4 w-4" /> Visualizations
           </TabsTrigger>
-          <TabsTrigger value="history">
+          <TabsTrigger value="history" className="data-[state=active]:border-2 data-[state=active]:border-primary">
             <Activity className="mr-2 h-4 w-4" /> Analysis History
           </TabsTrigger>
         </TabsList>
