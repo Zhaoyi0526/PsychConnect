@@ -17,6 +17,7 @@ import { PsychTest } from '@shared/schema';
 export default function PsychTestList() {
   const { t } = useTranslation();
   const { theme } = useTheme();
+  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   
   const { data: tests, isLoading, error } = useQuery<PsychTest[]>({
@@ -50,11 +51,10 @@ export default function PsychTestList() {
     }
   };
 
+  const isAdmin = user?.role === 'admin';
+
   if (isLoading) return <LoadingSpinner />;
   if (error) return <div>{t('Something went wrong')}...</div>;
-
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
 
   return (
     <div className="container mx-auto p-4">
