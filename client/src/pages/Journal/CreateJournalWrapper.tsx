@@ -177,7 +177,7 @@ const CreateJournalWrapper = () => {
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="border-2 border-gray-100 focus:border-primary/30">
                           <SelectValue placeholder="Select visibility" />
                         </SelectTrigger>
                       </FormControl>
@@ -203,6 +203,7 @@ const CreateJournalWrapper = () => {
                   type="button"
                   variant="outline"
                   onClick={() => navigate("/journals")}
+                  className="border-2 border-gray-100 hover:border-primary/30"
                 >
                   Cancel
                 </Button>
