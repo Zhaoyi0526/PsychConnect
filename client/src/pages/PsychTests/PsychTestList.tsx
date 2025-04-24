@@ -1,10 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/context/ThemeContext';
-import { useAuth } from '@/hooks/use-auth';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,12 +12,29 @@ import { Brain, BookOpen, BarChart2, Clock, Trophy, Settings } from 'lucide-reac
 import LoadingSpinner from '@/components/LoadingSpinner';
 import NoDataMessage from '@/components/NoDataMessage';
 import { PsychTest } from '@shared/schema';
+import { checkAuthentication } from '@/lib/auth-utils';
 
 export default function PsychTestList() {
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [user, setUser] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  
+  // Fetch user authentication status on component mount
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userData = await checkAuthentication();
+        setUser(userData);
+        setIsAdmin(userData?.role === 'admin');
+      } catch (error) {
+        console.error('Error fetching user:', error);
+      }
+    };
+    
+    fetchUser();
+  }, []);
   
   const { data: tests, isLoading, error } = useQuery<PsychTest[]>({
     queryKey: ['/api/psychology-tests'],
@@ -50,8 +66,6 @@ export default function PsychTestList() {
         return <Brain className="h-5 w-5" />;
     }
   };
-
-  const isAdmin = user?.role === 'admin';
 
   if (isLoading) return <LoadingSpinner />;
   if (error) return <div>{t('Something went wrong')}...</div>;
