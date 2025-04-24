@@ -57,12 +57,27 @@ export function DirectInteractionButtons({
   
   // Update internal state when props change (from parent)
   useEffect(() => {
-    setInternalLikes(likes);
+    // If the server says this content is liked, but the like count is 0,
+    // we should display 1 to maintain consistency with the isLiked state
+    if (isLiked && likes === 0) {
+      console.log(`DirectInteractionButtons: Correcting likes count for ${contentType}/${contentId}: isLiked=true but count=0, setting to 1`);
+      setInternalLikes(1);
+    } else {
+      setInternalLikes(likes);
+    }
+    
+    // Similarly handle dislikes for consistency
+    if (isDisliked && dislikes === 0) {
+      console.log(`DirectInteractionButtons: Correcting dislikes count for ${contentType}/${contentId}: isDisliked=true but count=0, setting to 1`);
+      setInternalDislikes(1);
+    } else {
+      setInternalDislikes(dislikes);
+    }
+    
     setInternalIsLiked(isLiked);
-    setInternalDislikes(dislikes);
     setInternalIsDisliked(isDisliked);
     setInternalIsSaved(isSaved);
-  }, [likes, isLiked, dislikes, isDisliked, isSaved]);
+  }, [likes, isLiked, dislikes, isDisliked, isSaved, contentType, contentId]);
   
   // Processing states
   const [isProcessingLike, setIsProcessingLike] = useState(false);

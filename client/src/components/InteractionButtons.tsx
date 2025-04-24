@@ -75,19 +75,26 @@ export function InteractionButtons({
   useEffect(() => {
     console.log(`InteractionButtons for ${contentType}/${contentId} - likes updated to:`, likes);
     
-    // IMPORTANT - Always update like count when likes prop changes to stay in sync
-    // This ensures the display is always up-to-date with the latest data
-    setLikeCount(likes);
-    
     // If we have server data about the user's interactions, use that
     if (interactionQuery.data) {
       console.log(`InteractionButtons for ${contentType}/${contentId} - interaction data:`, interactionQuery.data);
       setIsLiked(interactionQuery.data.isLiked);
       setIsSaved(interactionQuery.data.isSaved);
+      
+      // If the server says this content is liked, but the like count is 0,
+      // we should display 1 to maintain consistency with the isLiked state
+      if (interactionQuery.data.isLiked && likes === 0) {
+        console.log(`Correcting likes count for ${contentType}/${contentId}: server says isLiked=true but count=0, setting to 1`);
+        setLikeCount(1);
+      } else {
+        // Otherwise use the provided likes value
+        setLikeCount(likes);
+      }
     } else {
       // Otherwise fall back to props
       setIsLiked(initialIsLiked);
       setIsSaved(initialIsSaved);
+      setLikeCount(likes);
     }
   }, [likes, initialIsLiked, initialIsSaved, interactionQuery.data, contentType, contentId]);
   
