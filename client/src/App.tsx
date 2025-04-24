@@ -23,6 +23,7 @@ import PsychTestList from "./pages/PsychTests/PsychTestList";
 import PsychTestDetail from "./pages/PsychTests/PsychTestDetail";
 import PsychTestResults from "./pages/PsychTests/PsychTestResults";
 import UserTestResults from "./pages/PsychTests/UserTestResults";
+import PsychTestAdmin from "./pages/PsychTests/PsychTestAdmin";
 import AIClinic from "./pages/AIClinic/AIClinic";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
@@ -245,6 +246,11 @@ function App() {
             <Route path="/psychology-tests">
               <MainLayout>
                 <PsychTestList />
+              </MainLayout>
+            </Route>
+            <Route path="/psychology-tests/admin">
+              <MainLayout>
+                <ProtectedRoute path="/psychology-tests/admin" component={PsychTestAdmin} />
               </MainLayout>
             </Route>
             <Route path="/psychology-tests/:id">

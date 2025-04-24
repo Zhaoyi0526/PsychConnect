@@ -4,11 +4,12 @@ import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/hooks/use-auth';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Brain, BookOpen, BarChart2, Clock, Trophy } from 'lucide-react';
+import { Brain, BookOpen, BarChart2, Clock, Trophy, Settings } from 'lucide-react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import NoDataMessage from '@/components/NoDataMessage';
 import { PsychTest } from '@shared/schema';
@@ -52,6 +53,9 @@ export default function PsychTestList() {
   if (isLoading) return <LoadingSpinner />;
   if (error) return <div>{t('Something went wrong')}...</div>;
 
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+
   return (
     <div className="container mx-auto p-4">
       <motion.div
@@ -66,6 +70,20 @@ export default function PsychTestList() {
               {t('Explore tests to gain insight into your psychological traits and behaviors')}
             </p>
           </div>
+          
+          {isAdmin && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="mt-2 md:mt-0 border-2 border-primary/50"
+              asChild
+            >
+              <Link to="/psychology-tests/admin">
+                <Settings className="h-4 w-4 mr-2" />
+                {t('Test Admin')}
+              </Link>
+            </Button>
+          )}
         </div>
 
         {/* Categories filter */}
