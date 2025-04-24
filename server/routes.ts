@@ -2357,13 +2357,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       // Generate AI insights using our new service
+      // Try to parse the interpretation summary, but handle non-JSON strings
+      let interpretations = {};
+      try {
+        interpretations = typeof testResult.interpretationSummary === 'string' && testResult.interpretationSummary 
+          ? JSON.parse(testResult.interpretationSummary) 
+          : testResult.interpretationSummary || {};
+      } catch (parseError) {
+        console.warn('Failed to parse interpretation summary as JSON, using as plain text', parseError);
+        // If not valid JSON, create a simple interpretation object with the text
+        interpretations = { 
+          summary: typeof testResult.interpretationSummary === 'string' 
+            ? testResult.interpretationSummary 
+            : 'No detailed interpretation available.'
+        };
+      }
+      
       const insightsResponse = await enrichTestResults(
         test.title, 
         {
           scores: scaleScores,
-          interpretations: typeof testResult.interpretationSummary === 'string' 
-            ? JSON.parse(testResult.interpretationSummary) 
-            : testResult.interpretationSummary
+          interpretations: interpretations
         }
       );
       
