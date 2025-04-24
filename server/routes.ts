@@ -1932,7 +1932,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // If not found in crawler, try the legacy service
         const { getTestQuestions } = await import('./services/newTestScoringService');
-        const serviceQuestions = getTestQuestions(testId);
+        const serviceQuestions = await getTestQuestions(testId);
         
         if (serviceQuestions && serviceQuestions.length > 0) {
           console.log(`Found ${serviceQuestions.length} questions for test ${testId} in legacy service`);
@@ -1947,7 +1947,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Fallback to our service if database query fails
         try {
           const { getTestQuestions } = await import('./services/newTestScoringService');
-          const questions = getTestQuestions(testId);
+          const questions = await getTestQuestions(testId);
           console.log(`Fallback: Found ${questions.length} questions for test ${testId} in legacy service`);
           return res.status(200).json(questions);
         } catch (serviceError) {
@@ -2002,7 +2002,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const { getTestQuestions, getTestOptions } = await import('./services/newTestScoringService');
             
             // Get all questions for this test
-            const questions = getTestQuestions(testId);
+            const questions = await getTestQuestions(testId);
             
             // Find if our questionId belongs to this test
             const question = questions.find(q => q.id === questionId);
@@ -2015,7 +2015,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Otherwise get the general options for this test
-              const options = getTestOptions(testId);
+              const options = await getTestOptions(testId);
               if (options && options.length > 0) {
                 console.log(`Found options for question ${questionId} in test ${testId}`);
                 return res.status(200).json(options);
