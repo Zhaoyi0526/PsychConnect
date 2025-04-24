@@ -172,11 +172,6 @@ const Sidebar = ({ isAuthenticated: externalIsAuthenticated, user: externalUser 
       path: "/user/psychology-test-results", 
       label: "My Test Results", 
       icon: <BarChart className={collapsed ? "h-5 w-5" : "mr-3 h-5 w-5"} />
-    },
-    { 
-      path: "/analytics", 
-      label: "Activity Dashboard", 
-      icon: <BarChart className={collapsed ? "h-5 w-5" : "mr-3 h-5 w-5"} />
     }
   ] : [];
 

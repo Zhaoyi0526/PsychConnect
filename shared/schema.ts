@@ -446,22 +446,3 @@ export type InsertWeeklySummary = z.infer<typeof insertWeeklySummarySchema>;
 
 export type JournalImage = typeof journalImages.$inferSelect;
 export type InsertJournalImage = z.infer<typeof insertJournalImageSchema>;
-
-// User Activity Tracking
-export const userActivities = pgTable("user_activities", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
-  activityType: text("activity_type").notNull(), // 'login', 'view', 'create', 'comment', 'like', 'save', 'share', 'test_taken'
-  targetType: text("target_type"), // 'article', 'journal', 'question', 'resource', 'community', 'test'
-  targetId: integer("target_id"),
-  metadata: json("metadata").default({}), // Additional data like device info, location, etc.
-  createdAt: timestamp("created_at").defaultNow()
-});
-
-export const insertUserActivitySchema = createInsertSchema(userActivities).omit({
-  id: true,
-  createdAt: true
-});
-
-export type UserActivity = typeof userActivities.$inferSelect;
-export type InsertUserActivity = z.infer<typeof insertUserActivitySchema>;

@@ -20,9 +20,7 @@ import {
   insertPsychTestScaleSchema,
   insertPsychTestScaleRangeSchema,
   insertPsychTestResultSchema,
-  insertUserActivitySchema,
   userInteractions,
-  userActivities,
   psychTests
 } from "@shared/schema";
 import { z } from "zod";
@@ -2288,121 +2286,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         error: error.message || 'Failed to get contextual help' 
-      });
-    }
-  });
-
-  /*
-   * User Activity Analytics Routes
-   */
-  // Get user activity analytics
-  app.get('/api/analytics/user-activity', async (req: Request, res: Response) => {
-    try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Not authenticated" });
-      }
-
-      const userId = req.user.id;
-      
-      // Get activity counts by type for the past 30 days
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      
-      const activityCounts = await db.select({
-        activityType: userActivities.activityType,
-        count: sql`count(*)`.mapWith(Number),
-      })
-      .from(userActivities)
-      .where(and(
-        eq(userActivities.userId, userId),
-        sql`${userActivities.createdAt} >= ${thirtyDaysAgo}`
-      ))
-      .groupBy(userActivities.activityType);
-      
-      // Get activity trend data (daily counts for the past 30 days)
-      const activityTrends = await db.select({
-        date: sql`date_trunc('day', ${userActivities.createdAt})`.as('date'),
-        count: sql`count(*)`.mapWith(Number),
-      })
-      .from(userActivities)
-      .where(and(
-        eq(userActivities.userId, userId),
-        sql`${userActivities.createdAt} >= ${thirtyDaysAgo}`
-      ))
-      .groupBy(sql`date_trunc('day', ${userActivities.createdAt})`)
-      .orderBy(sql`date_trunc('day', ${userActivities.createdAt})`);
-      
-      // Get content type distribution
-      const contentTypeDistribution = await db.select({
-        targetType: userActivities.targetType,
-        count: sql`count(*)`.mapWith(Number),
-      })
-      .from(userActivities)
-      .where(and(
-        eq(userActivities.userId, userId),
-        sql`${userActivities.targetType} IS NOT NULL`
-      ))
-      .groupBy(userActivities.targetType);
-      
-      // Get recent activities
-      const recentActivities = await db.select()
-        .from(userActivities)
-        .where(eq(userActivities.userId, userId))
-        .orderBy(sql`${userActivities.createdAt} DESC`)
-        .limit(20);
-      
-      res.json({
-        activityCounts,
-        activityTrends,
-        contentTypeDistribution,
-        recentActivities
-      });
-    } catch (error) {
-      console.error('Error fetching user analytics:', error);
-      res.status(500).json({ message: "Error fetching analytics data", error: error.message });
-    }
-  });
-  
-  // Record user activity
-  app.post('/api/analytics/record-activity', async (req: Request, res: Response) => {
-    try {
-      if (!req.isAuthenticated()) {
-        return res.status(401).json({ message: "Not authenticated" });
-      }
-      
-      const userId = req.user.id;
-      const { activityType, targetType, targetId, metadata = {} } = req.body;
-      
-      // Create a complete activity data object with userId from the session
-      const activityData = {
-        userId,
-        activityType,
-        targetType,
-        targetId,
-        metadata
-      };
-      
-      // Validate the complete activity data
-      try {
-        validateBody(insertUserActivitySchema, activityData);
-      } catch (validationError) {
-        console.error('Validation error for activity data:', validationError, activityData);
-        return res.status(400).json({ 
-          message: "Invalid activity data", 
-          error: validationError instanceof Error ? validationError.message : String(validationError) 
-        });
-      }
-      
-      const activity = await db.insert(userActivities)
-        .values(activityData)
-        .returning();
-      
-      res.status(201).json(activity[0]);
-    } catch (error) {
-      console.error('Error recording user activity:', error);
-      res.status(500).json({ 
-        message: "Error recording activity", 
-        error: error instanceof Error ? error.message : String(error) 
       });
     }
   });

@@ -26,7 +26,6 @@ import UserTestResults from "./pages/PsychTests/UserTestResults";
 import AIClinic from "./pages/AIClinic/AIClinic";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import SettingsPage from "./pages/Profile/SettingsPage";
-import UserActivityDashboard from "./pages/Analytics/UserActivityDashboard";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./lib/protected-route";
 import { useAuth } from "./hooks/use-auth";
@@ -275,13 +274,6 @@ function App() {
             <Route path="/settings">
               <MainLayout>
                 <ProtectedRoute path="/settings" component={SettingsPage} />
-              </MainLayout>
-            </Route>
-            
-            {/* Analytics dashboard route */}
-            <Route path="/analytics">
-              <MainLayout>
-                <ProtectedRoute path="/analytics" component={UserActivityDashboard} />
               </MainLayout>
             </Route>
             

@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { notifySavedItemsChanged, notifyContentLiked, notifyContentDisliked, eventBus } from '@/lib/events';
-import { useActivityTracker } from '@/lib/activity-tracker';
 
 interface DirectInteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community' | 'answer';
@@ -45,7 +44,6 @@ export function DirectInteractionButtons({
   showDislike = false
 }: DirectInteractionButtonsProps) {
   const { toast } = useToast();
-  const { trackInteraction } = useActivityTracker();
   const buttonSize = size === 'sm' ? 'sm' : 'default';
   const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
   const textClass = size === 'sm' ? 'text-xs' : 'text-sm';
@@ -136,17 +134,6 @@ export function DirectInteractionButtons({
         // Update with server values
         setInternalLikes(responseData.likes);
         setInternalIsLiked(responseData.isLiked);
-        
-        // Track the like interaction
-        if (responseData.isLiked) {
-          trackInteraction('like', contentType, contentId, {
-            likes: responseData.likes
-          });
-        } else {
-          trackInteraction('unlike', contentType, contentId, {
-            likes: responseData.likes
-          });
-        }
         
         // Update parent component
         onLikeSuccess(responseData.likes, responseData.isLiked);
@@ -257,17 +244,6 @@ export function DirectInteractionButtons({
         setInternalDislikes(responseData.dislikes);
         setInternalIsDisliked(responseData.isDisliked);
         
-        // Track the dislike interaction
-        if (responseData.isDisliked) {
-          trackInteraction('dislike', contentType, contentId, {
-            dislikes: responseData.dislikes
-          });
-        } else {
-          trackInteraction('undislike', contentType, contentId, {
-            dislikes: responseData.dislikes
-          });
-        }
-        
         // Update parent component
         if (onDislikeSuccess) {
           onDislikeSuccess(responseData.dislikes, responseData.isDisliked);
@@ -353,13 +329,6 @@ export function DirectInteractionButtons({
           onSaveSuccess(responseData.isSaved);
         }
         
-        // Track the save interaction
-        if (responseData.isSaved) {
-          trackInteraction('save', contentType, contentId);
-        } else {
-          trackInteraction('unsave', contentType, contentId);
-        }
-        
         // Notify other components about saved items changes
         notifySavedItemsChanged();
         
@@ -401,11 +370,6 @@ export function DirectInteractionButtons({
       // For now, let's just copy the URL to clipboard
       const shareUrl = `${window.location.origin}/${contentType}s/${contentId}`;
       await navigator.clipboard.writeText(shareUrl);
-      
-      // Track share activity
-      trackInteraction('share', contentType, contentId, {
-        shareMethod: 'clipboard'
-      });
       
       toast({
         title: "Shared!",
