@@ -285,8 +285,8 @@ const QuestionDetail = ({ id }: QuestionDetailProps) => {
                 likes={question.upvotes || 0}
                 dislikes={question.downvotes || 0}
                 commentsCount={question.answersCount || 0}
-                isLiked={!!interactionData?.liked}
-                isDisliked={!!interactionData?.disliked}
+                isLiked={!!interactionData?.isLiked}
+                isDisliked={!!interactionData?.isDisliked}
                 isSaved={!!interactionData?.isSaved}
                 showDislike={true}
                 size="sm"
