@@ -4,19 +4,40 @@ import { checkAuthentication } from "@/lib/auth-utils";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 
+// Define the Article type
+interface Article {
+  id: number;
+  title: string;
+  content: string;
+  summary?: string;
+  coverImage?: string;
+  author: string;
+  createdAt: string;
+  views: number;
+  likes: number;
+  comments: number;
+  category?: string;
+  type?: string;
+  userId: number;
+  tags?: string[];
+}
+
 const ArticleList = () => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<any>(null);
   
-  // Fetch articles using React Query with aggressive refresh settings
-  const { data: articles = [], isLoading, refetch } = useQuery({
+  // Fetch articles using React Query with optimized refresh settings
+  const { 
+    data: articles = [] as Article[], 
+    isLoading, 
+    refetch 
+  } = useQuery<Article[]>({
     queryKey: ['/api/articles'],
-    staleTime: 0, // Always consider data stale
-    refetchOnWindowFocus: true, // Refetch when window regains focus
-    refetchInterval: 5000, // Poll for updates every 5 seconds
+    staleTime: 60000, // Consider data stale after 1 minute
+    refetchOnWindowFocus: false, // Don't refetch when window regains focus
   });
 
   useEffect(() => {
-    // Fetch user data manually
+    // Fetch user data using optimized cache method
     const fetchUser = async () => {
       try {
         const userData = await checkAuthentication();
@@ -29,15 +50,9 @@ const ArticleList = () => {
 
     fetchUser();
     
-    // Force a refetch of articles when component mounts
+    // Only refetch articles when component mounts
+    // This prevents excessive API calls that can slow down navigation
     refetch();
-    
-    // Set up an interval to refetch articles every 10 seconds
-    const interval = setInterval(() => {
-      refetch();
-    }, 10000);
-    
-    return () => clearInterval(interval);
   }, [refetch]);
 
   return (

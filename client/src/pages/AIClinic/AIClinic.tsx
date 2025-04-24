@@ -39,24 +39,36 @@ interface TestResult {
 }
 
 const AIClinic: React.FC = () => {
-  // Direct API authentication
+  // Direct API authentication with optimized check
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
   const { toast } = useToast();
   
-  // Check authentication on component mount
+  // Check authentication on component mount with optimized implementation
   useEffect(() => {
-    checkAuthentication()
-      .then(userData => {
-        if (userData) {
+    let isMounted = true;
+    
+    const checkAuth = async () => {
+      try {
+        const userData = await checkAuthentication();
+        if (isMounted) {
           setUser(userData);
+          setIsLoading(false);
         }
-        setIsLoading(false);
-      })
-      .catch(err => {
-        console.error("Authentication check failed:", err);
-        setIsLoading(false);
-      });
+      } catch (err) {
+        if (isMounted) {
+          console.error("Authentication check failed:", err);
+          setIsLoading(false);
+        }
+      }
+    };
+    
+    checkAuth();
+    
+    // Cleanup function to prevent state updates if component unmounts during auth check
+    return () => {
+      isMounted = false;
+    };
   }, []);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {

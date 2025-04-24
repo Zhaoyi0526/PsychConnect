@@ -88,14 +88,16 @@ const ArticleListWrapper = ({
     return formatDistance(new Date(dateString), new Date(), { addSuffix: true });
   };
 
-  // Get unique categories from articles
-  const categories = articles && articles.length > 0
-    ? Array.from(new Set(articles.map(article => article.category).filter(Boolean)))
+  // Get unique categories from articles - ensure articles is an array
+  const articlesArray = Array.isArray(articles) ? articles : [];
+  
+  const categories = articlesArray.length > 0
+    ? Array.from(new Set(articlesArray.map(article => article.category).filter(Boolean)))
     : [];
 
-  // Filter articles based on active tab and category filter
-  const filteredArticles = articles && articles.length > 0
-    ? articles
+  // Filter articles based on active tab and category filter - ensure articles is an array
+  const filteredArticles = articlesArray.length > 0
+    ? articlesArray
         .filter((article) => {
           if (categoryFilter && categoryFilter !== "all" && article.category !== categoryFilter) {
             return false;
