@@ -145,6 +145,7 @@ const AskQuestionWrapper = () => {
                     <FormControl>
                       <Input 
                         placeholder="What's your psychology question about?" 
+                        className="border-2 border-primary/50 focus:border-primary"
                         {...field} 
                       />
                     </FormControl>
@@ -165,7 +166,7 @@ const AskQuestionWrapper = () => {
                     <FormControl>
                       <Textarea 
                         placeholder="Provide details about your question, including background information and what you're trying to understand" 
-                        className="min-h-[200px]"
+                        className="min-h-[200px] border-2 border-primary/50 focus:border-primary"
                         {...field} 
                       />
                     </FormControl>
@@ -188,9 +189,30 @@ const AskQuestionWrapper = () => {
                         <Input 
                           placeholder="anxiety, therapy, cognitive, research, etc." 
                           value={field.value ? field.value.join(", ") : ""}
+                          className="border-2 border-primary/50 focus:border-primary"
                           onChange={(e) => {
                             const value = e.target.value;
-                            field.onChange(value ? value.split(",").map(tag => tag.trim()).filter(Boolean) : []);
+                            // Split by commas and properly handle the case when a comma is at the end
+                            field.onChange(value ? value.split(/,\s*/).map(tag => tag.trim()).filter(Boolean) : []);
+                          }}
+                          onKeyDown={(e) => {
+                            // Add support for comma key press
+                            if (e.key === ',' || e.key === 'Enter') {
+                              e.preventDefault();
+                              const currentValue = e.currentTarget.value;
+                              if (currentValue.trim()) {
+                                const currentTags = field.value || [];
+                                const newTag = currentValue.trim().endsWith(',') 
+                                  ? currentValue.slice(0, -1).trim() 
+                                  : currentValue.trim();
+                                
+                                if (newTag && !currentTags.includes(newTag)) {
+                                  const updatedTags = [...currentTags, newTag];
+                                  field.onChange(updatedTags);
+                                  e.currentTarget.value = '';
+                                }
+                              }
+                            }
                           }}
                         />
                       </FormControl>
@@ -213,7 +235,7 @@ const AskQuestionWrapper = () => {
                         defaultValue={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger className="border-2 border-primary/50 hover:border-primary">
                             <SelectValue placeholder="Select a category" />
                           </SelectTrigger>
                         </FormControl>
@@ -246,6 +268,7 @@ const AskQuestionWrapper = () => {
                       <Switch
                         checked={field.value}
                         onCheckedChange={field.onChange}
+                        className="border-2 border-primary/50 data-[state=checked]:border-primary"
                       />
                     </FormControl>
                   </FormItem>
@@ -257,6 +280,7 @@ const AskQuestionWrapper = () => {
                   type="button"
                   variant="outline"
                   onClick={() => navigate("/qa")}
+                  className="border-2 border-primary/50 hover:border-primary"
                 >
                   Cancel
                 </Button>
