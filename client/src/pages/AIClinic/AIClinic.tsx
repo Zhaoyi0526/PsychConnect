@@ -158,6 +158,9 @@ const AIClinic: React.FC = () => {
       // Refresh test results
       queryClient.invalidateQueries({ queryKey: ['/api/user/psychology-test-results'] });
       
+      // Switch to chat tab to show the insights
+      setActiveTab('chat');
+      
       setIsTyping(false);
     },
     onError: (error) => {
