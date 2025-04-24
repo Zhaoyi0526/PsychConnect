@@ -177,7 +177,7 @@ const CreateJournalWrapper = () => {
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger className="border-2 border-gray-100 focus:border-primary/30">
+                        <SelectTrigger className="border-2 border-primary/50 shadow-sm">
                           <SelectValue placeholder="Select visibility" />
                         </SelectTrigger>
                       </FormControl>
@@ -203,11 +203,15 @@ const CreateJournalWrapper = () => {
                   type="button"
                   variant="outline"
                   onClick={() => navigate("/journals")}
-                  className="border-2 border-gray-100 hover:border-primary/30"
+                  className="border-2 border-primary/50 shadow-sm hover:border-primary"
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={createJournalMutation.isPending}>
+                <Button 
+                  type="submit" 
+                  disabled={createJournalMutation.isPending}
+                  className="bg-primary shadow-md hover:shadow-lg hover:bg-primary/90"
+                >
                   {createJournalMutation.isPending ? t("journal.newJournal.submitting") : t("journal.newJournal.submitButton")}
                 </Button>
               </div>
