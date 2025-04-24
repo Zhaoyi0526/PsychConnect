@@ -204,8 +204,9 @@ async function storeTestQuestions(testId: number, questions: TestQuestion[]) {
   }
 }
 
-// If this module is run directly, execute all spiders
-if (require.main === module) {
+// Direct execution support for both ESM and CommonJS
+const isDirectlyExecuted = import.meta.url === `file://${process.argv[1]}`;
+if (isDirectlyExecuted) {
   runAllSpiders()
     .then(() => process.exit(0))
     .catch(error => {
