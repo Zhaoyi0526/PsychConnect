@@ -214,8 +214,16 @@ export default function PsychTestAdmin() {
                 Traitify API
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Traitify provides professional-grade personality tests including MBTI and Big Five assessments.
+                Traitify provides professional-grade personality tests including MBTI (93-item) and Big Five (IPIP-50) assessments.
                 You'll need both a public and a secret key to access their API.
+              </p>
+              <div className="bg-muted p-3 rounded-md mb-4 text-xs font-mono">
+                <div className="mb-2"><span className="text-blue-600">GET</span> https://api.traitify.com/v1/decks</div>
+                <div><span className="text-blue-600">GET</span> https://api.traitify.com/v1/decks/:deck_id/slides</div>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">
+                When credentials are available, the crawler will fetch questions directly from Traitify's API.
+                Otherwise, it will use standardized fallback questions from authoritative sources.
               </p>
               
               {checkingKeys ? (
@@ -257,6 +265,39 @@ export default function PsychTestAdmin() {
                   Add Traitify API Keys
                 </Button>
               )}
+            </div>
+            
+            <div className="border rounded-md p-4 mt-6">
+              <h3 className="font-medium text-base mb-2 flex items-center">
+                <Database className="h-4 w-4 mr-2" />
+                Available Test Types
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div className="bg-muted rounded p-3">
+                  <div className="font-medium text-sm">MBTI (Myers-Briggs)</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {hasTraitifyKeys ? 'Using Traitify 93-item official inventory' : 'Using standard MBTI fallback questions'}
+                  </div>
+                </div>
+                <div className="bg-muted rounded p-3">
+                  <div className="font-medium text-sm">Big Five (OCEAN)</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {hasTraitifyKeys ? 'Using Traitify IPIP-50 inventory' : 'Using IPIP-50 fallback questions'}
+                  </div>
+                </div>
+                <div className="bg-muted rounded p-3">
+                  <div className="font-medium text-sm">Anxiety Assessment</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Using GAD-7 standardized inventory
+                  </div>
+                </div>
+                <div className="bg-muted rounded p-3">
+                  <div className="font-medium text-sm">Depression Screening</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Using PHQ-9 standardized inventory
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </CardContent>
