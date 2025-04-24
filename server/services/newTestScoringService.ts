@@ -2,8 +2,12 @@
  * Psychological Test Scoring Service
  * 
  * This service provides functionality for scoring and interpreting psychological tests.
- * It uses an in-memory data structure for test definitions instead of loading from files.
+ * It can use both predefined test definitions and retrieve tests from the database.
  */
+
+import { db } from '../db';
+import { psychTests, psychTestQuestions, psychTestOptions, psychTestScales, psychTestScaleRanges } from '../../shared/schema';
+import { eq, and, inArray } from 'drizzle-orm';
 
 // Basic types for test structure
 interface TestQuestion {
@@ -359,15 +363,155 @@ const testDefinitions = {
  * @param answers Object mapping question IDs to answer values
  * @returns Object containing scores, interpretations, and test disclaimer
  */
-export const scoreTest = (testId: number, answers: Record<number, number | string>) => {
+/**
+ * Fetch test data from the database
+ */
+async function fetchTestFromDatabase(testId: number): Promise<Test | null> {
+  try {
+    // Fetch the test
+    const [testData] = await db.select().from(psychTests).where(eq(psychTests.id, testId));
+    
+    if (!testData) {
+      return null;
+    }
+    
+    // Fetch test questions
+    const questions = await db.select().from(psychTestQuestions).where(eq(psychTestQuestions.testId, testId));
+    
+    // Get all question IDs to fetch options
+    const questionIds = questions.map(q => q.id);
+    
+    // Fetch options for all questions
+    const options = await db.select().from(psychTestOptions)
+      .where(inArray(psychTestOptions.questionId, questionIds));
+    
+    // Fetch scales for this test
+    const scales = await db.select().from(psychTestScales).where(eq(psychTestScales.testId, testId));
+    
+    // Fetch scale ranges
+    const scaleIds = scales.map(s => s.id);
+    const scaleRanges = await db.select().from(psychTestScaleRanges)
+      .where(inArray(psychTestScaleRanges.scaleId, scaleIds));
+    
+    // Build the scoring key
+    const scoring: ScoringKey = {};
+    scales.forEach(scale => {
+      // Find questions associated with this scale
+      const scaleQuestions = questions.filter(q => {
+        // For Big Five, map dimension to scale name
+        if (testId === 4) {
+          const dimensionToScale: {[key: string]: string} = {
+            'openness': 'Openness',
+            'conscientiousness': 'Conscientiousness', 
+            'extraversion': 'Extraversion',
+            'agreeableness': 'Agreeableness',
+            'neuroticism': 'Neuroticism'
+          };
+          return dimensionToScale[q.dimension || ''] === scale.name;
+        }
+        
+        // For MBTI, map dimension to scale name
+        if (testId === 5) {
+          // Extract the first letter of the dimension
+          const dimensionFirstLetter = q.dimension?.split('-')[0];
+          return scale.name.includes(dimensionFirstLetter || '');
+        }
+        
+        return false;
+      });
+      
+      // Add question IDs to scoring key
+      scoring[scale.name.toLowerCase()] = scaleQuestions.map(q => q.id);
+    });
+    
+    // Build the interpretation dictionary
+    const interpretation: Interpretation = {};
+    scales.forEach(scale => {
+      const scaleName = scale.name.toLowerCase();
+      const rangesForScale = scaleRanges.filter(r => r.scaleId === scale.id);
+      
+      // For range-based scales
+      if (rangesForScale.length > 0) {
+        interpretation[scaleName] = {};
+        rangesForScale.forEach(range => {
+          const rangeKey = `${range.rangeMin}-${range.rangeMax}`;
+          (interpretation[scaleName] as InterpretationRange)[rangeKey] = range.interpretation;
+        });
+      }
+      // For level-based scales (low, medium, high)
+      else {
+        interpretation[scaleName] = {
+          'low': `You scored low on ${scale.name}.`,
+          'medium': `You scored in the middle range for ${scale.name}.`,
+          'high': `You scored high on ${scale.name}.`
+        };
+      }
+    });
+    
+    // Map questions and options to expected format
+    const formattedQuestions: TestQuestion[] = questions.map(q => {
+      const questionOptions = options.filter(o => o.questionId === q.id).map(o => ({
+        id: o.id,
+        text: o.text,
+        value: o.value
+      }));
+      
+      return {
+        id: q.id,
+        text: q.text,
+        dimension: q.dimension || undefined,
+        trait: q.dimension?.toLowerCase() || undefined,
+        reverse: q.reversed || false,
+        options: questionOptions.length > 0 ? questionOptions : undefined
+      };
+    });
+    
+    // Map options to expected format
+    const commonOptions = options.filter(o => o.questionId === null).map(o => ({
+      id: o.id,
+      text: o.text,
+      value: o.value
+    }));
+    
+    return {
+      id: testData.id,
+      title: testData.title,
+      description: testData.description || '',
+      instructions: testData.instructions || '',
+      questions: formattedQuestions,
+      options: commonOptions,
+      scoring: scoring,
+      interpretation: interpretation,
+      disclaimer: "This test provides general insights but is not a clinical assessment."
+    };
+  } catch (error) {
+    console.error('Error fetching test from database:', error);
+    return null;
+  }
+}
+
+export const scoreTest = async (testId: number, answers: Record<number, number | string>) => {
   console.log(`Scoring test with ID: ${testId}`);
   
-  // Find the test by ID
-  const test = testDefinitions.tests.find(t => t.id === testId);
+  // Try to find the test in database first
+  const dbTest = await fetchTestFromDatabase(testId);
   
-  if (!test) {
-    console.error(`Test not found: ${testId}`);
-    throw new Error(`Test with ID ${testId} not found`);
+  // If found in database, use that
+  if (dbTest) {
+    console.log(`Found test in database: ${dbTest.title}`);
+    const test = dbTest;
+    
+    // Continue with scoring logic...
+  } else {
+    // Otherwise, try to find in predefined tests
+    const test = testDefinitions.tests.find(t => t.id === testId);
+    
+    if (!test) {
+      console.error(`Test not found: ${testId}`);
+      throw new Error(`Test with ID ${testId} not found`);
+    }
+    
+    console.log(`Found test in predefined tests: ${test.title}`);
   }
 
   console.log(`Found test: ${test.title}`);
