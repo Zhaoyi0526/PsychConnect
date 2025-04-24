@@ -2074,8 +2074,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Import the new test scoring service that doesn't use __dirname
         const { scoreTest } = await import('./services/newTestScoringService');
         
-        // Process the test results and get interpretation
-        const testResults = scoreTest(parseInt(testId), parsedResponses);
+        // Process the test results and get interpretation (scoreTest is now async)
+        const testResults = await scoreTest(parseInt(testId), parsedResponses);
         
         // Extract scores and interpretations
         const scaleScores = testResults.scores;

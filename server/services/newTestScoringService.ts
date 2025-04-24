@@ -398,6 +398,10 @@ async function fetchTestFromDatabase(testId: number): Promise<Test | null> {
     scales.forEach(scale => {
       // Find questions associated with this scale
       const scaleQuestions = questions.filter(q => {
+        // Extract metadata for question type information
+        const metadata = q.metadata as any || {};
+        const dimension = metadata.dimension || '';
+        
         // For Big Five, map dimension to scale name
         if (testId === 4) {
           const dimensionToScale: {[key: string]: string} = {
@@ -407,13 +411,13 @@ async function fetchTestFromDatabase(testId: number): Promise<Test | null> {
             'agreeableness': 'Agreeableness',
             'neuroticism': 'Neuroticism'
           };
-          return dimensionToScale[q.dimension || ''] === scale.name;
+          return dimensionToScale[dimension] === scale.name;
         }
         
         // For MBTI, map dimension to scale name
         if (testId === 5) {
           // Extract the first letter of the dimension
-          const dimensionFirstLetter = q.dimension?.split('-')[0];
+          const dimensionFirstLetter = dimension?.split('-')[0];
           return scale.name.includes(dimensionFirstLetter || '');
         }
         
@@ -450,18 +454,20 @@ async function fetchTestFromDatabase(testId: number): Promise<Test | null> {
     
     // Map questions and options to expected format
     const formattedQuestions: TestQuestion[] = questions.map(q => {
+      const metadata = q.metadata as any || {};
+      
       const questionOptions = options.filter(o => o.questionId === q.id).map(o => ({
         id: o.id,
-        text: o.text,
-        value: o.value
+        text: o.optionText,
+        value: o.optionValue
       }));
       
       return {
         id: q.id,
-        text: q.text,
-        dimension: q.dimension || undefined,
-        trait: q.dimension?.toLowerCase() || undefined,
-        reverse: q.reversed || false,
+        text: q.questionText,
+        dimension: metadata.dimension || undefined,
+        trait: metadata.dimension?.toLowerCase() || undefined,
+        reverse: metadata.reversed || false,
         options: questionOptions.length > 0 ? questionOptions : undefined
       };
     });
@@ -469,8 +475,8 @@ async function fetchTestFromDatabase(testId: number): Promise<Test | null> {
     // Map options to expected format
     const commonOptions = options.filter(o => o.questionId === null).map(o => ({
       id: o.id,
-      text: o.text,
-      value: o.value
+      text: o.optionText,
+      value: o.optionValue
     }));
     
     return {
@@ -482,7 +488,12 @@ async function fetchTestFromDatabase(testId: number): Promise<Test | null> {
       options: commonOptions,
       scoring: scoring,
       interpretation: interpretation,
-      disclaimer: "This test provides general insights but is not a clinical assessment."
+      disclaimer: "This test provides general insights but is not a clinical assessment.",
+      category: testData.category,
+      psychologySchool: testData.psychologySchool || 'Mixed',
+      timeToComplete: testData.timeToComplete || 10,
+      difficulty: testData.difficulty || 'Medium',
+      tags: testData.tags || []
     };
   } catch (error) {
     console.error('Error fetching test from database:', error);
@@ -496,15 +507,16 @@ export const scoreTest = async (testId: number, answers: Record<number, number |
   // Try to find the test in database first
   const dbTest = await fetchTestFromDatabase(testId);
   
+  // Declare test variable in this scope
+  let test;
+  
   // If found in database, use that
   if (dbTest) {
     console.log(`Found test in database: ${dbTest.title}`);
-    const test = dbTest;
-    
-    // Continue with scoring logic...
+    test = dbTest;
   } else {
     // Otherwise, try to find in predefined tests
-    const test = testDefinitions.tests.find(t => t.id === testId);
+    test = testDefinitions.tests.find(t => t.id === testId);
     
     if (!test) {
       console.error(`Test not found: ${testId}`);
@@ -700,83 +712,267 @@ const interpretResults = (test: Test, scores: Record<string, number | string>) =
 /**
  * Get all available psychological tests
  */
-export const getAllTests = () => {
-  return testDefinitions.tests.map(test => ({
-    id: test.id,
-    title: test.title,
-    description: test.description,
-    category: test.category || 'Psychology',
-    timeToComplete: test.timeToComplete || 10,
-    difficulty: test.difficulty || 'Medium',
-    tags: test.tags || []
-  }));
+export const getAllTests = async () => {
+  try {
+    // Get tests from database first
+    const dbTests = await db.select().from(psychTests);
+    
+    // Start with database tests
+    const allTests = dbTests.map(test => ({
+      id: test.id,
+      title: test.title,
+      description: test.description,
+      category: test.category,
+      timeToComplete: test.timeToComplete || 10,
+      difficulty: test.difficulty || 'Medium',
+      tags: test.tags || []
+    }));
+    
+    // Add predefined tests (these should generally not be needed in production)
+    const predefinedTests = testDefinitions.tests.map(test => ({
+      id: test.id,
+      title: test.title,
+      description: test.description,
+      category: test.category || 'Psychology',
+      timeToComplete: test.timeToComplete || 10,
+      difficulty: test.difficulty || 'Medium',
+      tags: test.tags || []
+    }));
+    
+    // Combine both sources, preferring DB tests if there are ID conflicts
+    const dbTestIds = new Set(dbTests.map(t => t.id));
+    const filteredPredefinedTests = predefinedTests.filter(t => !dbTestIds.has(t.id));
+    
+    return [...allTests, ...filteredPredefinedTests];
+  } catch (error) {
+    console.error('Error fetching all tests:', error);
+    
+    // Fallback to predefined tests
+    return testDefinitions.tests.map(test => ({
+      id: test.id,
+      title: test.title,
+      description: test.description,
+      category: test.category || 'Psychology',
+      timeToComplete: test.timeToComplete || 10,
+      difficulty: test.difficulty || 'Medium',
+      tags: test.tags || []
+    }));
+  }
 };
 
 /**
  * Get a specific test by ID with all its details
  */
-export const getTestById = (testId: number) => {
-  const test = testDefinitions.tests.find(t => t.id === testId);
-  
-  if (!test) {
-    return null;
+export const getTestById = async (testId: number) => {
+  try {
+    // Try to get the test from the database first
+    const dbTest = await fetchTestFromDatabase(testId);
+    
+    if (dbTest) {
+      return {
+        id: dbTest.id,
+        title: dbTest.title,
+        description: dbTest.description,
+        instructions: dbTest.instructions || '',
+        category: dbTest.category || 'Psychology',
+        psychologySchool: dbTest.psychologySchool || 'Mixed',
+        timeToComplete: dbTest.timeToComplete || 10,
+        difficulty: dbTest.difficulty || 'Medium',
+        tags: dbTest.tags || [],
+        citation: '',
+        disclaimer: dbTest.disclaimer
+      };
+    }
+    
+    // If not in database, check predefined tests
+    const test = testDefinitions.tests.find(t => t.id === testId);
+    
+    if (!test) {
+      return null;
+    }
+    
+    return {
+      id: test.id,
+      title: test.title,
+      description: test.description,
+      instructions: test.instructions,
+      category: test.category || 'Psychology',
+      psychologySchool: test.psychologySchool || 'Mixed',
+      timeToComplete: test.timeToComplete || 10,
+      difficulty: test.difficulty || 'Medium',
+      tags: test.tags || [],
+      citation: test.citation || '',
+      disclaimer: test.disclaimer
+    };
+  } catch (error) {
+    console.error('Error fetching test by ID:', error);
+    
+    // Fallback to predefined tests
+    const test = testDefinitions.tests.find(t => t.id === testId);
+    
+    if (!test) {
+      return null;
+    }
+    
+    return {
+      id: test.id,
+      title: test.title,
+      description: test.description,
+      instructions: test.instructions,
+      category: test.category || 'Psychology',
+      psychologySchool: test.psychologySchool || 'Mixed',
+      timeToComplete: test.timeToComplete || 10,
+      difficulty: test.difficulty || 'Medium',
+      tags: test.tags || [],
+      citation: test.citation || '',
+      disclaimer: test.disclaimer
+    };
   }
-  
-  return {
-    id: test.id,
-    title: test.title,
-    description: test.description,
-    instructions: test.instructions,
-    category: test.category || 'Psychology',
-    psychologySchool: test.psychologySchool || 'Mixed',
-    timeToComplete: test.timeToComplete || 10,
-    difficulty: test.difficulty || 'Medium',
-    tags: test.tags || [],
-    citation: test.citation || '',
-    disclaimer: test.disclaimer
-  };
 };
 
 /**
  * Get questions for a specific test
  */
-export const getTestQuestions = (testId: number) => {
-  const test = testDefinitions.tests.find(t => t.id === testId);
-  
-  if (!test) {
-    return [];
+export const getTestQuestions = async (testId: number) => {
+  try {
+    // Try to get questions from the database first
+    const questions = await db.select().from(psychTestQuestions)
+      .where(eq(psychTestQuestions.testId, testId));
+      
+    if (questions.length > 0) {
+      // Format database questions to match the expected output
+      return questions.map(q => {
+        const metadata = q.metadata as any || {};
+        
+        return {
+          id: q.id,
+          text: q.questionText,
+          testId: testId,
+          type: q.questionType,
+          required: q.required || true,
+          position: q.questionOrder,
+          dimension: metadata.dimension || 'general',
+          part: metadata.part
+        };
+      });
+    }
+    
+    // If not in database, check predefined tests
+    const test = testDefinitions.tests.find(t => t.id === testId);
+    
+    if (!test) {
+      return [];
+    }
+    
+    return test.questions.map(q => ({
+      id: q.id,
+      text: q.text,
+      testId: testId,
+      type: q.options ? 'binary_choice' : 'multiple_choice',
+      required: true,
+      position: q.id,
+      dimension: q.dimension || q.trait || 'general',
+      part: q.part,
+      options: q.options
+    }));
+  } catch (error) {
+    console.error('Error fetching test questions:', error);
+    
+    // Fallback to predefined tests
+    const test = testDefinitions.tests.find(t => t.id === testId);
+    
+    if (!test) {
+      return [];
+    }
+    
+    return test.questions.map(q => ({
+      id: q.id,
+      text: q.text,
+      testId: testId,
+      type: q.options ? 'binary_choice' : 'multiple_choice',
+      required: true,
+      position: q.id,
+      dimension: q.dimension || q.trait || 'general',
+      part: q.part,
+      options: q.options
+    }));
   }
-  
-  return test.questions.map(q => ({
-    id: q.id,
-    text: q.text,
-    testId: testId,
-    type: q.options ? 'binary_choice' : 'multiple_choice',
-    required: true,
-    position: q.id,
-    dimension: q.dimension || q.trait || 'general',
-    part: q.part,
-    options: q.options
-  }));
 };
 
 /**
  * Get options for a specific test
  */
-export const getTestOptions = (testId: number) => {
-  const test = testDefinitions.tests.find(t => t.id === testId);
-  
-  if (!test) {
-    return [];
+export const getTestOptions = async (testId: number) => {
+  try {
+    // First get all questions for this test
+    const questions = await db.select().from(psychTestQuestions)
+      .where(eq(psychTestQuestions.testId, testId));
+      
+    if (questions.length > 0) {
+      // Get all question IDs
+      const questionIds = questions.map(q => q.id);
+      
+      // Get options for these questions
+      const options = await db.select().from(psychTestOptions)
+        .where(inArray(psychTestOptions.questionId, questionIds));
+      
+      // Get non-specific options (global options for the test)
+      const commonOptions = options
+        .filter(o => o.questionId === null)
+        .map(o => ({
+          id: o.id,
+          text: o.optionText,
+          value: o.optionValue
+        }));
+        
+      // Return common options if any exist
+      if (commonOptions.length > 0) {
+        return commonOptions;
+      }
+      
+      // Otherwise, return all options grouped by question
+      return options.map(o => ({
+        id: o.id,
+        text: o.optionText,
+        value: o.optionValue,
+        questionId: o.questionId
+      }));
+    }
+    
+    // If not in database, check predefined tests
+    const test = testDefinitions.tests.find(t => t.id === testId);
+    
+    if (!test) {
+      return [];
+    }
+    
+    // Handle special case for tests with separate anxiety/avoidance scales
+    if (test.optionsAvoidance) {
+      return {
+        default: test.options,
+        avoidance: test.optionsAvoidance
+      };
+    }
+    
+    return test.options;
+  } catch (error) {
+    console.error('Error fetching test options:', error);
+    
+    // Fallback to predefined tests
+    const test = testDefinitions.tests.find(t => t.id === testId);
+    
+    if (!test) {
+      return [];
+    }
+    
+    // Handle special case for tests with separate anxiety/avoidance scales
+    if (test.optionsAvoidance) {
+      return {
+        default: test.options,
+        avoidance: test.optionsAvoidance
+      };
+    }
+    
+    return test.options;
   }
-  
-  // Handle special case for tests with separate anxiety/avoidance scales
-  if (test.optionsAvoidance) {
-    return {
-      default: test.options,
-      avoidance: test.optionsAvoidance
-    };
-  }
-  
-  return test.options;
 };
