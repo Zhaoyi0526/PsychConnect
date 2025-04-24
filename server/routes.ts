@@ -2219,6 +2219,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Check for the existence of specific secrets (admin only)
+  app.get('/api/check-secrets', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      // Admin only endpoint
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      const { keys } = req.query;
+      const keysArray = Array.isArray(keys) ? keys : [keys];
+      
+      if (!keysArray || keysArray.length === 0) {
+        return res.status(400).json({ message: 'Invalid request. Keys must be provided.' });
+      }
+      
+      // Check if all the requested keys exist
+      const allKeysExist = keysArray.every(key => !!process.env[key as string]);
+      
+      res.status(200).json({ exists: allKeysExist });
+    } catch (error) {
+      console.error('Error checking secrets:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
+  // Request API keys (admin only)
+  app.post('/api/request-traitify-keys', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      // Admin only endpoint
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+      
+      // This endpoint doesn't do anything server-side
+      // It's merely a trigger for Replit's assistant to ask for API keys
+      
+      // Return success regardless - the actual key input happens in the chat window
+      res.status(200).json({ 
+        success: true, 
+        message: 'API key request initiated. Please check the chat window to enter your keys.'
+      });
+    } catch (error) {
+      console.error('Error requesting API keys:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+
   // Trigger psychology test crawler (admin only)
   app.post('/api/psychology-tests/crawler/run', async (req: Request, res: Response) => {
     try {

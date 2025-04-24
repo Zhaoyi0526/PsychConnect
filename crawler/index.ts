@@ -12,6 +12,7 @@ import * as mbtiSpider from './spiders/mbti';
 import * as bigFiveSpider from './spiders/bigFive';
 import * as anxietySpider from './spiders/anxiety';
 import * as depressionSpider from './spiders/depression';
+import * as traitifySpider from './spiders/traitify';
 import { TestQuestion } from './types';
 
 // Registry of all available spiders
@@ -19,7 +20,8 @@ const spiders = {
   mbti: mbtiSpider,
   bigFive: bigFiveSpider,
   anxiety: anxietySpider,
-  depression: depressionSpider
+  depression: depressionSpider,
+  traitify: traitifySpider
 };
 
 // Maximum concurrent spider executions
@@ -41,6 +43,32 @@ export async function runAllSpiders() {
     const batchPromises = batch.map(spider => runSpider(spider));
     const batchResults = await Promise.allSettled(batchPromises);
     results.push(...batchResults);
+  }
+  
+  // Special case for MBTI from Traitify - run as a separate test
+  if (spiders.traitify && typeof spiders.traitify.collectMbti === 'function') {
+    try {
+      console.log('Running special Traitify MBTI spider');
+      const mbtiQuestions = await spiders.traitify.collectMbti();
+      if (mbtiQuestions && mbtiQuestions.length > 0) {
+        // Store as a separate test
+        const testId = await ensureTestExists(
+          spiders.traitify.mbtiTestId, 
+          spiders.traitify.mbtiTestInfo
+        );
+        await storeTestQuestions(testId, mbtiQuestions);
+        results.push({ 
+          status: 'fulfilled', 
+          value: { testId: spiders.traitify.mbtiTestId, questionCount: mbtiQuestions.length } 
+        });
+      }
+    } catch (error) {
+      console.error('Error running Traitify MBTI spider:', error);
+      results.push({ 
+        status: 'rejected', 
+        reason: error 
+      });
+    }
   }
   
   // Report results

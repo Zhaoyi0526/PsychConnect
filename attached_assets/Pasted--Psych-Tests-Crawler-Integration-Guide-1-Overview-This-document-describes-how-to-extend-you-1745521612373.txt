@@ -1,0 +1,338 @@
+# Psych Tests Crawler Integration Guide
+
+## 1. Overview
+This document describes how to extend your existing Mindelix Replit project to support professional-grade psych‑test question crawling, storage, and display. It covers:
+
+- Crawler module architecture and implementation
+- Data storage schema updates
+- Backend API integration
+- Frontend display enhancements
+- Deployment instructions (Replit-specific)
+
+---
+
+## 2. Prerequisites
+
+1. **Node.js 16+** and **npm**
+2. **MongoDB** or existing database (you already have `MONGO_URI` configured)
+3. **Playwright** for headless browsing
+4. **node-cron** for scheduled crawls
+
+> **Note:** If you do _not_ have any commercial API keys (e.g., Traitify), the crawler spiders described in §4 will fetch all question data directly from target websites via Playwright, with no additional credentials required.
+
+Add dependencies in **`package.json`**:
+
+```json
+{
+  "dependencies": {
+    "playwright": "^1.33.0",
+    "mongoose": "^6.8.0",
+    "node-cron": "^3.0.0",
+    // ...your existing deps
+  }
+}
+```
+
+Run:
+
+```bash
+npm install playwright mongoose node-cron
+npx playwright install chromium
+```
+```
+
+---
+
+## 3. Project Structure
+
+```
+/ (root)
+├─ /crawler
+│   ├─ index.js
+│   ├─ /spiders
+│   │   ├─ mbti.js
+│   │   ├─ bigFive.js
+│   │   └─ /* other test spiders */
+├─ /models
+│   └─ TestQuestion.js       # Mongoose schema
+├─ /pages/api
+│   └─ tests
+│       ├─ [testId].js       # GET questions endpoint
+│       └─ crawl.js          # Trigger on‑demand crawl
+├─ /frontend
+│   └─ /components
+│       └─ TestRunner.jsx    # Update to lazy‑load
+├─ package.json
+└─ cron.js                  # Scheduled crawler
+```
+
+## 3.4 Official Psych Test APIs
+
+> **Note:** All public REST APIs for professional post-quiz question banks (MBTI, Big Five, DISC, RIASEC) either require commercial API keys (e.g., Traitify) or are not fully open. If you do not have API credentials, implement all test fetches via crawler spiders as described in §4.
+
+| Test Type                   | Official API Support              | Notes                                                                            |
+|-----------------------------|-----------------------------------|----------------------------------------------------------------------------------|
+| MBTI (93‑item)              | Traitify Deck Workflow (optional) | Requires `TRAITIFY_PUBLIC_KEY` & `TRAITIFY_SECRET_KEY`; else use crawler spider   |
+| Big Five (IPIP‑50)          | Traitify Deck Workflow (optional) | Requires `TRAITIFY_PUBLIC_KEY` & `TRAITIFY_SECRET_KEY`; else use crawler spider   |
+| DISC Behavioral Profile     | None public                       | Use crawler spider to scrape standardized DISC sites                             |
+| Holland RIASEC Career Test  | None public                       | Use crawler spider to scrape authoritative RIASEC resources                     |
+
+🔑 **Environment Variables**
+- `MONGO_URI` – your Mongo connection string
+- **Optional:** `TRAITIFY_PUBLIC_KEY` & `TRAITIFY_SECRET_KEY` (only if using Traitify API)
+
+---
+
+### 3.5 API Endpoint Validation (Optional)
+
+If you have Traitify credentials, validate endpoints as follows:
+```bash
+# List decks
+curl -X GET "https://api.traitify.com/v1/decks" \
+  -H "X-Traitify-Public: $TRAITIFY_PUBLIC_KEY" \
+  -H "X-Traitify-Secret: $TRAITIFY_SECRET_KEY"
+
+# Create assessment for MBTI or IPIP deck
+curl -X POST "https://api.traitify.com/v1/assessments" \
+  -H "X-Traitify-Public: $TRAITIFY_PUBLIC_KEY" \
+  -H "X-Traitify-Secret: $TRAITIFY_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"deck_id": "mbti-93"}'
+
+# Retrieve slides (questions)
+curl -X GET "https://api.traitify.com/v1/assessments/{assessment_id}/slides" \
+  -H "X-Traitify-Public: $TRAITIFY_PUBLIC_KEY" \
+  -H "X-Traitify-Secret: $TRAITIFY_SECRET_KEY"
+```
+
+If you do *not* have API keys, skip this section and rely entirely on the crawler spiders in §4, which will fetch full question sets directly from target sites via Playwright.   API Endpoint Validation API Endpoint Validation
+
+Before integrating, verify each API endpoint behaves as expected. Below are `curl` examples—you can also use Postman or RapidAPI Testing:
+
+```bash
+# Traitify: List available decks
+curl -X GET "https://api.traitify.com/v1/decks" \
+  -H "X-Traitify-Public: $TRAITIFY_PUBLIC_KEY" \
+  -H "X-Traitify-Secret: $TRAITIFY_SECRET_KEY"
+# Expect HTTP 200 and a JSON array of deck objects ([app.traitify.com](https://app.traitify.com/developer/documentation))
+
+# Traitify: Retrieve slides for MBTI deck (replace mbti-93 with your deckId)
+curl -X GET "https://api.traitify.com/v1/decks/mbti-93/slides" \
+  -H "X-Traitify-Public: $TRAITIFY_PUBLIC_KEY" \
+  -H "X-Traitify-Secret: $TRAITIFY_SECRET_KEY"
+# Expect HTTP 200 and a JSON array of question objects ([app.traitify.com](https://app.traitify.com/developer/documentation))
+
+# Sentino Big Five: Retrieve questionnaire items
+curl -X POST "https://api.sentino.org/v1/big-five" \
+  -H "Authorization: Bearer $SENTINO_API_KEY"
+# Expect HTTP 200 and JSON with question list ([sentino.org](https://sentino.org/solutions/big-5-personality-test-api/?utm_source=chatgpt.com))
+
+# DISC: (replace with your DISC provider’s test endpoint)
+curl -X GET "https://api.discprovider.com/v1/tests/disc" \
+  -H "API-Key: $DISC_API_KEY"
+# Expect HTTP 200 and JSON questionnaire
+```
+---
+/ (root)
+├─ /crawler
+│   ├─ index.js
+│   ├─ /spiders
+│   │   ├─ mbti.js
+│   │   ├─ bigFive.js
+│   │   └─ /* other test spiders */
+├─ /models
+│   └─ TestQuestion.js       # Mongoose schema
+├─ /pages/api
+│   └─ tests
+│       ├─ [testId].js       # GET questions endpoint
+│       └─ crawl.js          # Trigger on‑demand crawl
+├─ /frontend
+│   └─ /components
+│       └─ TestRunner.jsx    # Update to lazy‑load
+├─ package.json
+└─ cron.js                  # Scheduled crawler
+```
+
+---
+
+## 4. Crawler Module
+
+### 4.1 `crawler/index.js`
+
+**Pre‑Crawl Cleanup:**
+Before the first run, clear out any legacy records so you start with a fresh question set:
+
+```bash
+# In your Replit console or include in your startup script:
+mongo "$MONGO_URI" --eval 'db.TestQuestion.deleteMany({})'
+```
+
+### 4.2 `crawler/index.js`
+```js
+const spiders = require('./spiders');
+const mongoose = require('mongoose');
+const { TestQuestion } = require('../models/TestQuestion');
+
+async function runAll() {
+  await mongoose.connect(process.env.MONGO_URI);
+  for (const spider of Object.values(spiders)) {
+    const questions = await spider.collect();
+    // Upsert questions by testId
+    await TestQuestion.findOneAndUpdate(
+      { testId: spider.testId },
+      { questions, updatedAt: new Date() },
+      { upsert: true }
+    );
+    console.log(`Crawled ${spider.testId}: ${questions.length} questions`);
+  }
+  mongoose.disconnect();
+}
+
+runAll().catch(console.error);
+```
+
+### 4.2 Spider Example: `crawler/spiders/mbti.js`
+```js
+const { chromium } = require('playwright');
+
+module.exports.testId = 'mbti';
+module.exports.collect = async function collectMBTI() {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.goto('https://example‑mbti‑site.com/full‑test');
+  await page.waitForSelector('.question');
+
+  const questions = await page.$$eval('.question', els =>
+    els.map(el => {
+      const text = el.querySelector('.prompt').innerText;
+      const options = Array.from(el.querySelectorAll('.option')).map(o => o.innerText);
+      return { text, options };
+    })
+  );
+
+  await browser.close();
+  return questions; // array of {text, options}
+};
+```
+
+Repeat similar spiders for each test type in `/crawler/spiders/`.
+
+---
+
+## 5. Data Model
+
+### 5.1 Mongoose Schema: `models/TestQuestion.js`
+```js
+const mongoose = require('mongoose');
+
+const TestQuestionSchema = new mongoose.Schema({
+  testId: { type: String, unique: true, required: true },
+  questions: [
+    {
+      text: String,
+      options: [String]
+    }
+  ],
+  updatedAt: Date
+});
+
+module.exports.TestQuestion = mongoose.model('TestQuestion', TestQuestionSchema);
+```
+
+---
+
+## 6. Backend API
+
+### 6.1 `pages/api/tests/[testId].js`
+```js
+import dbConnect from '../../../utils/dbConnect';
+import { TestQuestion } from '../../../models/TestQuestion';
+
+export default async function handler(req, res) {
+  const { testId } = req.query;
+  await dbConnect();
+  const record = await TestQuestion.findOne({ testId });
+  if (!record) return res.status(404).json({ error: 'Test not found' });
+  return res.status(200).json({ questions: record.questions });
+}
+```
+
+### 6.2 Optional On‑Demand Crawl: `pages/api/tests/crawl.js`
+```js
+import { spawn } from 'child_process';
+
+export default function handler(req, res) {
+  const script = spawn('node', ['crawler/index.js']);
+  script.on('close', code => {
+    res.status(200).json({ message: 'Crawl completed', code });
+  });
+  script.stderr.on('data', data => console.error(data.toString()));
+}
+```
+
+---
+
+## 7. Frontend Display Updates
+
+In `frontend/components/TestRunner.jsx`, adjust fetching:
+
+```jsx
+useEffect(() => {
+  fetch(`/api/tests/${testId}`)
+    .then(res => res.json())
+    .then(data => setQuestions(data.questions));
+}, [testId]);
+// Use pagination or virtual scroll for >50 questions
+```
+
+Add UI for page numbers or infinite scroll to avoid rendering all at once.
+
+---
+
+## 8. Scheduled Crawls
+
+Create **`cron.js`** at project root:
+```js
+const cron = require('node-cron');
+const { exec } = require('child_process');
+
+// Every day at 2am
+cron.schedule('0 2 * * *', () => {
+  exec('node crawler/index.js', (err, stdout, stderr) => {
+    if (err) console.error(err);
+    else console.log(stdout);
+  });
+});
+```
+
+In **`package.json`**, modify **start**:
+```json
+"scripts": {
+  "start": "node cron.js & next start",
+  // ...
+}
+```
+
+---
+
+## 9. Environment Variables
+
+- `MONGO_URI` – your Mongo connection string
+- `CRAWLER_CONCURRENCY` – optional, default 3
+- `SPIDER_TIMEOUT_MS` – optional, default 30000
+
+Add to Replit Secrets.
+
+---
+
+## 10. Testing & Validation
+
+1. **Local test**: `node crawler/index.js` → verify DB entries
+2. **API test**: `curl http://localhost:3000/api/tests/mbti`
+3. **UI test**: Navigate to test page and confirm questions load
+
+
+---
+
+*End of document.*
+
