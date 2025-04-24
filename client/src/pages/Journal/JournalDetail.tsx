@@ -85,10 +85,15 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
   
   // Track page view when component mounts and journal is loaded
   useEffect(() => {
-    if (journal && id) {
-      trackPageView(`Journal: ${journal.title}`, 'journal', Number(id));
+    if (journal && id && isAuthenticated) {
+      try {
+        trackPageView(`Journal: ${journal.title}`, 'journal', Number(id));
+      } catch (error) {
+        console.warn("Unable to track page view:", error);
+        // Silently continue - don't disrupt user experience for analytics
+      }
     }
-  }, [journal, id, trackPageView]);
+  }, [journal, id, isAuthenticated, trackPageView]);
 
   // Listen for like/interaction events to force refetching of journal data
   useEffect(() => {
@@ -127,11 +132,18 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
       
       const commentData = await response.json();
       
-      // Track the comment activity
-      trackInteraction('comment', 'journal', Number(id), {
-        commentId: commentData.id,
-        commentLength: commentText.length
-      });
+      // Try to track the comment activity, but don't disrupt user experience if it fails
+      if (isAuthenticated) {
+        try {
+          trackInteraction('comment', 'journal', Number(id), {
+            commentId: commentData.id,
+            commentLength: commentText.length
+          });
+        } catch (trackingError) {
+          console.warn("Failed to track comment activity:", trackingError);
+          // Continue execution even if tracking fails
+        }
+      }
       
       // Clear comment text and refetch comments
       setCommentText("");

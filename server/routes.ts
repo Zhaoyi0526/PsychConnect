@@ -2366,8 +2366,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Record user activity
   app.post('/api/analytics/record-activity', async (req: Request, res: Response) => {
     try {
-      validateBody(insertUserActivitySchema, req.body);
-      
       if (!req.isAuthenticated()) {
         return res.status(401).json({ message: "Not authenticated" });
       }
@@ -2375,20 +2373,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.id;
       const { activityType, targetType, targetId, metadata = {} } = req.body;
       
+      // Create a complete activity data object with userId from the session
+      const activityData = {
+        userId,
+        activityType,
+        targetType,
+        targetId,
+        metadata
+      };
+      
+      // Validate the complete activity data
+      try {
+        validateBody(insertUserActivitySchema, activityData);
+      } catch (validationError) {
+        console.error('Validation error for activity data:', validationError, activityData);
+        return res.status(400).json({ 
+          message: "Invalid activity data", 
+          error: validationError instanceof Error ? validationError.message : String(validationError) 
+        });
+      }
+      
       const activity = await db.insert(userActivities)
-        .values({
-          userId,
-          activityType,
-          targetType,
-          targetId,
-          metadata
-        })
+        .values(activityData)
         .returning();
       
       res.status(201).json(activity[0]);
     } catch (error) {
       console.error('Error recording user activity:', error);
-      res.status(500).json({ message: "Error recording activity", error: error.message });
+      res.status(500).json({ 
+        message: "Error recording activity", 
+        error: error instanceof Error ? error.message : String(error) 
+      });
     }
   });
 

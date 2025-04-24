@@ -20,7 +20,10 @@ export function useActivityTracker() {
    */
   const trackActivity = async (options: ActivityOptions) => {
     try {
-      await recordActivity.mutateAsync(options);
+      // Only attempt to record activity if we're not already in a failed state
+      if (!recordActivity.isError) {
+        await recordActivity.mutateAsync(options);
+      }
     } catch (error) {
       console.error('Failed to record activity:', error);
       // Silently fail - don't disrupt user experience for analytics
