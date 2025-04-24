@@ -285,7 +285,10 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
               <p className="text-muted-foreground text-center mb-4">
                 Generate insights about this journal entry by running an analysis.
               </p>
-              <Button onClick={() => analyzeJournalMutation.mutate()}>
+              <Button 
+                onClick={() => analyzeJournalMutation.mutate()}
+                className="bg-primary shadow-md hover:shadow-lg hover:bg-primary/90"
+              >
                 Analyze Journal
               </Button>
             </div>
@@ -422,7 +425,11 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
               <p className="text-muted-foreground text-center mb-4">
                 Generate visual representations of this journal entry to see how it looks.
               </p>
-              <Button onClick={() => generateImageMutation.mutate()}>
+              <Button 
+                onClick={() => generateImageMutation.mutate()} 
+                className="border-2 border-primary/50 shadow-sm hover:border-primary"
+                variant="outline"
+              >
                 Generate Visualization
               </Button>
             </div>
@@ -464,7 +471,10 @@ const JournalAnalysis = ({}: JournalAnalysisProps) => {
               <p className="text-muted-foreground text-center mb-4">
                 Run an analysis on this journal entry to see its history here.
               </p>
-              <Button onClick={() => analyzeJournalMutation.mutate()}>
+              <Button 
+                onClick={() => analyzeJournalMutation.mutate()}
+                className="bg-primary shadow-md hover:shadow-lg hover:bg-primary/90"
+              >
                 Analyze Journal
               </Button>
             </div>
