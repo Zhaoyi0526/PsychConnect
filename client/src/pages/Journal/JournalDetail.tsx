@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { eventBus } from "@/lib/events";
 // Use direct API authentication instead of useAuth
 import { checkAuthentication } from "@/lib/auth-utils";
+import { useActivityTracker } from "@/lib/activity-tracker";
 import { Journal, Comment } from "@shared/schema";
 import {
   Calendar,
@@ -41,6 +42,7 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
   
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { trackPageView, trackInteraction } = useActivityTracker();
   
   // Use direct authentication instead of useAuth
   const [user, setUser] = useState<any>(null);
@@ -81,6 +83,13 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
     staleTime: 0 // Consider data stale immediately so we always refetch
   });
   
+  // Track page view when component mounts and journal is loaded
+  useEffect(() => {
+    if (journal && id) {
+      trackPageView(`Journal: ${journal.title}`, 'journal', Number(id));
+    }
+  }, [journal, id, trackPageView]);
+
   // Listen for like/interaction events to force refetching of journal data
   useEffect(() => {
     if (!id) return;
@@ -110,10 +119,18 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
     
     setIsSubmitting(true);
     try {
-      await apiRequest("POST", "/api/comments", {
+      const response = await apiRequest("POST", "/api/comments", {
         content: commentText,
         targetType: "journal",
         targetId: parseInt(id)
+      });
+      
+      const commentData = await response.json();
+      
+      // Track the comment activity
+      trackInteraction('comment', 'journal', Number(id), {
+        commentId: commentData.id,
+        commentLength: commentText.length
       });
       
       // Clear comment text and refetch comments

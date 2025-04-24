@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { notifySavedItemsChanged, notifyContentLiked, notifyContentDisliked, eventBus } from '@/lib/events';
+import { useActivityTracker } from '@/lib/activity-tracker';
 
 interface DirectInteractionButtonsProps {
   contentType: 'article' | 'journal' | 'question' | 'resource' | 'community' | 'answer';
@@ -44,6 +45,7 @@ export function DirectInteractionButtons({
   showDislike = false
 }: DirectInteractionButtonsProps) {
   const { toast } = useToast();
+  const { trackInteraction } = useActivityTracker();
   const buttonSize = size === 'sm' ? 'sm' : 'default';
   const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
   const textClass = size === 'sm' ? 'text-xs' : 'text-sm';
