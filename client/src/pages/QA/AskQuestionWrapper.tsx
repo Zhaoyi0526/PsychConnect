@@ -268,7 +268,7 @@ const AskQuestionWrapper = () => {
                       <Switch
                         checked={field.value}
                         onCheckedChange={field.onChange}
-                        className="border-2 border-primary/50 data-[state=checked]:border-primary"
+                        className="border-2 border-primary/50 data-[state=checked]:border-primary [&>span]:shadow-md hover:[&>span]:shadow-lg [&>span]:bg-primary/90 data-[state=checked]:[&>span]:bg-primary"
                       />
                     </FormControl>
                   </FormItem>
