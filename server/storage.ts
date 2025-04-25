@@ -195,15 +195,26 @@ export class DatabaseStorage implements IStorage {
   async getJournalById(id: number, incrementViews: boolean = false): Promise<Journal | undefined> {
     const [journal] = await db.select().from(journals).where(eq(journals.id, id));
     
-    // If journal exists and incrementViews is true, update the view count
-    if (journal && incrementViews) {
+    // If journal doesn't exist, return undefined
+    if (!journal) {
+      return undefined;
+    }
+    
+    // If incrementViews is true, update the view count directly in the database
+    if (incrementViews) {
       const currentViews = journal.views || 0;
-      await db.update(journals)
-        .set({ views: currentViews + 1 })
-        .where(eq(journals.id, id));
+      const newViews = currentViews + 1;
+      console.log(`Incrementing views for journal ${id} from ${currentViews} to ${newViews}`);
       
-      // Return the updated journal with incremented views
-      journal.views = currentViews + 1;
+      try {
+        // Update the database directly
+        await db.execute(sql`UPDATE journals SET views = ${newViews} WHERE id = ${id}`);
+        
+        // Return the updated journal with incremented views
+        journal.views = newViews;
+      } catch (error) {
+        console.error("Error incrementing view count:", error);
+      }
     }
     
     return journal;

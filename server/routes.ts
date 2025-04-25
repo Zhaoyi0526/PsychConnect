@@ -403,7 +403,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       
-      // First, get the journal without incrementing to check ownership
+      // Always set no-cache headers to prevent 304 responses
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      
+      // First, get the journal without incrementing to check if it exists and to check ownership
       const existingJournal = await storage.getJournalById(id);
       
       if (!existingJournal) {
@@ -415,13 +420,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const incrementView = req.isAuthenticated() ? 
         (req.user.id !== existingJournal.userId) : true;
       
-      // If we need to increment views, get the journal again with the increment flag
       if (incrementView) {
+        // Generate a random value to ensure the response is never cached
+        const randomValue = Math.random().toString(36).substring(7);
         console.log(`Incrementing view count for journal ${id} from ${existingJournal.views || 0} to ${(existingJournal.views || 0) + 1}`);
+        
+        // Get the journal with increment flag set to true
         const updatedJournal = await storage.getJournalById(id, true);
-        // Force new response (no 304) by setting Cache-Control header
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        return res.status(200).json(updatedJournal);
+        
+        // Add a non-conflicting property to ensure the response is unique
+        return res.status(200).json({
+          ...updatedJournal,
+          _cache_buster: randomValue
+        });
       }
       
       res.status(200).json(existingJournal);
