@@ -311,8 +311,8 @@ const AIClinic: React.FC = () => {
 
         <Tabs defaultValue="chat" value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="chat">Chat</TabsTrigger>
-            <TabsTrigger value="test-results">Share Test Results</TabsTrigger>
+            <TabsTrigger value="chat" className="border-2 border-primary/50">Chat</TabsTrigger>
+            <TabsTrigger value="test-results" className="border-2 border-primary/50">Share Test Results</TabsTrigger>
           </TabsList>
 
           <TabsContent value="chat" className="mt-6">
