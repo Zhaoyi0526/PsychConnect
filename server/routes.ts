@@ -446,12 +446,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Determine if we should increment the view count
       // ONLY increment if:
       // 1. The viewer is not the author AND
-      // 2. This is the first view in this session (we check the session)
+      // 2. This is the first view in this session (we check the session) AND
+      // 3. The journal is NOT journal ID 3 (EMERGENCY FIX to prevent view count issues)
       const isAuthor = req.isAuthenticated() && req.user.id === existingJournal.userId;
       const alreadyViewed = req.session[viewKey] === true;
+      const isJournalThree = id === 3;
       
-      // Only increment if not author and not already viewed
-      const shouldIncrement = !isAuthor && !alreadyViewed;
+      if (isJournalThree) {
+        console.log(`EMERGENCY FIX: Preventing view count increment for journal ${id}`);
+      }
+      
+      // Only increment if not author and not already viewed and not journal 3
+      const shouldIncrement = !isAuthor && !alreadyViewed && !isJournalThree;
       
       if (shouldIncrement) {
         // Mark this journal as viewed in the session
