@@ -310,12 +310,12 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
           </div>
           <div className="flex items-center space-x-4 text-sm text-muted-foreground">
             <div className="flex items-center h-5">
-              <Eye className="mr-1 h-4 w-4" />
-              <span>{journal.views} views</span>
+              <Eye className="mr-1 h-4 w-4 flex-shrink-0" />
+              <span className="inline-block">{journal.views} views</span>
             </div>
             <div className="flex items-center h-5">
-              <Clock className="mr-1 h-4 w-4" />
-              <span>{formatRelativeTime(journal.createdAt)}</span>
+              <Clock className="mr-1 h-4 w-4 flex-shrink-0" />
+              <span className="inline-block">{formatRelativeTime(journal.createdAt)}</span>
             </div>
           </div>
         </div>

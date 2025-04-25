@@ -403,18 +403,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       
-      // Determine if we should increment the view count
-      // Only increment if the viewer is not the author
-      const incrementView = req.isAuthenticated() ? 
-        (req.user.id !== (await storage.getJournalById(id))?.userId) : true;
+      // First, get the journal without incrementing to check ownership
+      const existingJournal = await storage.getJournalById(id);
       
-      const journal = await storage.getJournalById(id, incrementView);
-      
-      if (!journal) {
+      if (!existingJournal) {
         return res.status(404).json({ message: 'Journal not found' });
       }
       
-      res.status(200).json(journal);
+      // Determine if we should increment the view count
+      // Only increment if the viewer is not the author
+      const incrementView = req.isAuthenticated() ? 
+        (req.user.id !== existingJournal.userId) : true;
+      
+      // If we need to increment views, get the journal again with the increment flag
+      if (incrementView) {
+        console.log(`Incrementing view count for journal ${id} from ${existingJournal.views || 0} to ${(existingJournal.views || 0) + 1}`);
+        const updatedJournal = await storage.getJournalById(id, true);
+        // Force new response (no 304) by setting Cache-Control header
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        return res.status(200).json(updatedJournal);
+      }
+      
+      res.status(200).json(existingJournal);
     } catch (error) {
       console.error('Error fetching journal:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
