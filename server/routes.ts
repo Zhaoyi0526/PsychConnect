@@ -100,6 +100,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Clean up saved items that reference non-existent content
+  app.post('/api/user/interactions/cleanup', async (req: Request, res: Response) => {
+    try {
+      // Require authentication
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      
+      const userId = req.user.id;
+      
+      // Get all saved interactions for this user
+      const savedInteractions = await storage.getUserInteractionsByType(userId, 'save');
+      
+      // Track which ones were removed
+      const removedInteractions: number[] = [];
+      
+      // For each saved interaction, check if the content exists
+      for (const interaction of savedInteractions) {
+        let contentExists = false;
+        
+        // Check if the content exists based on its type
+        switch (interaction.contentType) {
+          case 'article':
+            const article = await storage.getArticleById(interaction.contentId);
+            contentExists = !!article;
+            break;
+          case 'journal':
+            const journal = await storage.getJournalById(interaction.contentId);
+            contentExists = !!journal;
+            break;
+          case 'question':
+            const question = await storage.getQuestionById(interaction.contentId);
+            contentExists = !!question;
+            break;
+          case 'resource':
+            const resource = await storage.getResourceById(interaction.contentId);
+            contentExists = !!resource;
+            break;
+          case 'community':
+            const community = await storage.getCommunityById(interaction.contentId);
+            contentExists = !!community;
+            break;
+        }
+        
+        // If content doesn't exist, delete the interaction
+        if (!contentExists) {
+          await storage.deleteInteraction(
+            userId, 
+            interaction.contentType, 
+            interaction.contentId, 
+            'save'
+          );
+          removedInteractions.push(interaction.id);
+        }
+      }
+      
+      // Return the results
+      res.status(200).json({ 
+        message: `Successfully cleaned up ${removedInteractions.length} saved interactions for deleted content`,
+        removedCount: removedInteractions.length,
+        removedIds: removedInteractions
+      });
+    } catch (error) {
+      console.error('Error cleaning up saved interactions:', error);
+      res.status(500).json({ message: 'An unexpected error occurred' });
+    }
+  });
+  
   app.get('/api/user/interactions/:contentType/:contentId', async (req: Request, res: Response) => {
     try {
       // Require authentication

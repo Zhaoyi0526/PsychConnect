@@ -116,7 +116,41 @@ const ProfilePage = () => {
   
   // Fetch content data related to the user
   const fetchRelatedData = (userData: any) => {
-    // Fetch user's communities from API (fallback to mock data if API call fails)
+    // First clean up any stale saved items that reference deleted content
+    if (isOwnProfile) {
+      fetch('/api/user/interactions/cleanup', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      })
+        .then(res => {
+          if (!res.ok) {
+            if (res.status === 401) {
+              throw new Error('Authentication required');
+            }
+            throw new Error('Failed to clean up saved items');
+          }
+          return res.json();
+        })
+        .then(data => {
+          console.log("Saved items cleanup:", data.message);
+          // After cleanup, proceed with fetching the regular data
+          fetchAllData(userData);
+        })
+        .catch(err => {
+          console.error("Error cleaning up saved items:", err);
+          // Continue with fetching even if cleanup fails
+          fetchAllData(userData);
+        });
+    } else {
+      // If not own profile, skip cleanup
+      fetchAllData(userData);
+    }
+  };
+  
+  // Main data fetching function
+  const fetchAllData = (userData: any) => {
+    // Fetch user's communities from API
     fetch('/api/communities')
       .then(res => res.json())
       .then(data => {
