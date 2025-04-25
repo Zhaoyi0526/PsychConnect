@@ -417,11 +417,11 @@ const JournalListWrapper = () => {
             </div>
           ) : (
             <div className="text-center py-10">
-              <p className="text-muted-foreground mb-4">{t("journal.noJournalsYet")}</p>
+              <p className="text-muted-foreground mb-4">No Journals Yet</p>
               <Button asChild>
                 <Link to="/journals/create">
                   <Plus className="mr-2 h-4 w-4" />
-                  {t("journal.createFirstButton")}
+                  Create First Journal
                 </Link>
               </Button>
             </div>
