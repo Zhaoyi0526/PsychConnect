@@ -258,10 +258,84 @@ const ProfilePage = () => {
         }
         return res.json();
       })
-      .then(data => {
+      .then(async (data) => {
         if (Array.isArray(data)) {
           setSavedItems(data);
           console.log("Saved items loaded:", data.length);
+          
+          // Get content details for all saved items
+          const savedJournals = data.filter(item => item.contentType === 'journal');
+          const savedQuestions = data.filter(item => item.contentType === 'question');
+          const savedArticles = data.filter(item => item.contentType === 'article');
+          
+          // Fetch full content for saved journals
+          if (savedJournals.length > 0) {
+            const journalIds = savedJournals.map(item => item.contentId);
+            const journalDetailsPromises = journalIds.map(id => 
+              fetch(`/api/journals/${id}`).then(r => r.ok ? r.json() : null)
+            );
+            
+            try {
+              const journalDetails = await Promise.all(journalDetailsPromises);
+              const validJournals = journalDetails.filter(j => j !== null);
+              console.log("Fetched saved journal details:", validJournals.length);
+              
+              // Update journals state with additional saved journals
+              setJournals(prevJournals => {
+                const existingIds = new Set(prevJournals.map(j => j.id));
+                const newJournals = validJournals.filter(j => !existingIds.has(j.id));
+                return [...prevJournals, ...newJournals];
+              });
+            } catch (error) {
+              console.error("Error fetching saved journal details:", error);
+            }
+          }
+          
+          // Fetch full content for saved questions
+          if (savedQuestions.length > 0) {
+            const questionIds = savedQuestions.map(item => item.contentId);
+            const questionDetailsPromises = questionIds.map(id => 
+              fetch(`/api/questions/${id}`).then(r => r.ok ? r.json() : null)
+            );
+            
+            try {
+              const questionDetails = await Promise.all(questionDetailsPromises);
+              const validQuestions = questionDetails.filter(q => q !== null);
+              console.log("Fetched saved question details:", validQuestions.length);
+              
+              // Update questions state with additional saved questions
+              setQuestions(prevQuestions => {
+                const existingIds = new Set(prevQuestions.map(q => q.id));
+                const newQuestions = validQuestions.filter(q => !existingIds.has(q.id));
+                return [...prevQuestions, ...newQuestions];
+              });
+            } catch (error) {
+              console.error("Error fetching saved question details:", error);
+            }
+          }
+          
+          // Fetch full content for saved articles
+          if (savedArticles.length > 0) {
+            const articleIds = savedArticles.map(item => item.contentId);
+            const articleDetailsPromises = articleIds.map(id => 
+              fetch(`/api/articles/${id}`).then(r => r.ok ? r.json() : null)
+            );
+            
+            try {
+              const articleDetails = await Promise.all(articleDetailsPromises);
+              const validArticles = articleDetails.filter(a => a !== null);
+              console.log("Fetched saved article details:", validArticles.length);
+              
+              // Update articles state with additional saved articles
+              setArticles(prevArticles => {
+                const existingIds = new Set(prevArticles.map(a => a.id));
+                const newArticles = validArticles.filter(a => !existingIds.has(a.id));
+                return [...prevArticles, ...newArticles];
+              });
+            } catch (error) {
+              console.error("Error fetching saved article details:", error);
+            }
+          }
         } else {
           console.warn("Invalid saved items data format:", data);
           setSavedItems([]);
