@@ -116,7 +116,7 @@ const ProfilePage = () => {
   
   // Fetch content data related to the user
   const fetchRelatedData = (userData: any) => {
-    // First clean up any stale saved items that reference deleted content
+    // First clean up any stale saved items
     if (isOwnProfile) {
       fetch('/api/user/interactions/cleanup', {
         method: 'POST',
@@ -125,31 +125,24 @@ const ProfilePage = () => {
       })
         .then(res => {
           if (!res.ok) {
-            if (res.status === 401) {
-              throw new Error('Authentication required');
-            }
             throw new Error('Failed to clean up saved items');
           }
           return res.json();
         })
         .then(data => {
           console.log("Saved items cleanup:", data.message);
-          // After cleanup, proceed with fetching the regular data
-          fetchAllData(userData);
+          fetchData();
         })
         .catch(err => {
           console.error("Error cleaning up saved items:", err);
-          // Continue with fetching even if cleanup fails
-          fetchAllData(userData);
+          fetchData();
         });
     } else {
-      // If not own profile, skip cleanup
-      fetchAllData(userData);
+      fetchData();
     }
-  };
-  
-  // Main data fetching function
-  const fetchAllData = (userData: any) => {
+
+    // Main data fetching function
+    function fetchData() {
     // Fetch user's communities from API
     fetch('/api/communities')
       .then(res => res.json())
@@ -278,6 +271,7 @@ const ProfilePage = () => {
         console.error("Error fetching saved items:", err.message);
         setSavedItems([]);
       });
+    }
   };
 
   // Show loading indicator while auth is being checked
