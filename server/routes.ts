@@ -175,6 +175,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Get total like count for a specific content item
+  app.get('/api/content/:contentType/:contentId/likes-count', async (req: Request, res: Response) => {
+    try {
+      const { contentType, contentId } = req.params;
+      const contentIdNum = parseInt(contentId);
+      
+      // Fetch the total count of likes for this content
+      const interactions = await db.select({ count: sql`count(*)` })
+        .from(userInteractions)
+        .where(and(
+          eq(userInteractions.contentType, contentType),
+          eq(userInteractions.contentId, contentIdNum),
+          eq(userInteractions.interactionType, 'like')
+        ));
+      
+      const likesCount = parseInt(interactions[0].count.toString());
+      console.log(`Like count for ${contentType}/${contentId}: ${likesCount}`);
+      
+      res.status(200).json({ count: likesCount });
+    } catch (error) {
+      console.error('Error fetching content like count:', error);
+      res.status(500).json({ message: 'An unexpected error occurred', count: 0 });
+    }
+  });
+  
   // Like endpoint
   app.post('/api/like', async (req: Request, res: Response) => {
     try {

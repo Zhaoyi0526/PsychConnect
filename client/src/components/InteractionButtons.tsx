@@ -75,21 +75,34 @@ export function InteractionButtons({
   useEffect(() => {
     console.log(`InteractionButtons for ${contentType}/${contentId} - likes updated to:`, likes);
     
+    // First, fetch the actual like count from the server
+    const fetchLikeCount = async () => {
+      try {
+        // Make a direct API request to get the actual count of likes for this content
+        const response = await fetch(`/api/content/${contentType}/${contentId}/likes-count`);
+        if (response.ok) {
+          const data = await response.json();
+          console.log(`Fetched server like count for ${contentType}/${contentId}:`, data.count);
+          // Always use the server's count as the source of truth
+          setLikeCount(data.count);
+        } else {
+          // If we can't get the server count, fall back to props
+          setLikeCount(likes);
+        }
+      } catch (error) {
+        console.error(`Error fetching like count for ${contentType}/${contentId}:`, error);
+        setLikeCount(likes);
+      }
+    };
+    
     // If we have server data about the user's interactions, use that
     if (interactionQuery.data) {
       console.log(`InteractionButtons for ${contentType}/${contentId} - interaction data:`, interactionQuery.data);
       setIsLiked(interactionQuery.data.isLiked);
       setIsSaved(interactionQuery.data.isSaved);
       
-      // If the server says this content is liked, but the like count is 0,
-      // we should display 1 to maintain consistency with the isLiked state
-      if (interactionQuery.data.isLiked && likes === 0) {
-        console.log(`Correcting likes count for ${contentType}/${contentId}: server says isLiked=true but count=0, setting to 1`);
-        setLikeCount(1);
-      } else {
-        // Otherwise use the provided likes value
-        setLikeCount(likes);
-      }
+      // Fetch the actual like count to ensure accuracy
+      fetchLikeCount();
     } else {
       // Otherwise fall back to props
       setIsLiked(initialIsLiked);
