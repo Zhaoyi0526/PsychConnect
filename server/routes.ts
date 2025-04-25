@@ -402,7 +402,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/journals/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
-      const journal = await storage.getJournalById(id);
+      
+      // Determine if we should increment the view count
+      // Only increment if the viewer is not the author
+      const incrementView = req.isAuthenticated() ? 
+        (req.user.id !== (await storage.getJournalById(id))?.userId) : true;
+      
+      const journal = await storage.getJournalById(id, incrementView);
       
       if (!journal) {
         return res.status(404).json({ message: 'Journal not found' });
@@ -410,6 +416,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(200).json(journal);
     } catch (error) {
+      console.error('Error fetching journal:', error);
       res.status(500).json({ message: 'An unexpected error occurred' });
     }
   });
