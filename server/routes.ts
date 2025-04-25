@@ -2,6 +2,9 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType, initResourceScraper } from './services/resourceScraper';
+import { db } from './db';
+import { eq, and } from 'drizzle-orm';
+import { userInteractions } from '@shared/schema';
 
 import * as schema from "@shared/schema";
 import { 
@@ -20,13 +23,11 @@ import {
   insertPsychTestScaleSchema,
   insertPsychTestScaleRangeSchema,
   insertPsychTestResultSchema,
-  userInteractions,
   psychTests
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth } from "./auth";
-import { db } from "./db";
-import { eq, and, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { generateTherapeuticResponse, enrichTestResults } from "./services/openai";
 import { 
   analyzeAndSaveJournal, 
@@ -112,47 +113,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get all saved interactions for this user
       const savedInteractions = await storage.getUserInteractionsByType(userId, 'save');
+      console.log(`Found ${savedInteractions.length} saved interactions to check for cleanup`);
       
       // Track which ones were removed
       const removedInteractions: number[] = [];
       
-      // For each saved interaction, check if the content exists
+      // Force cleanup of ALL saved items for testing (will be removed later)
       for (const interaction of savedInteractions) {
-        let contentExists = false;
-        
-        // Check if the content exists based on its type
-        switch (interaction.contentType) {
-          case 'article':
-            const article = await storage.getArticleById(interaction.contentId);
-            contentExists = !!article;
-            break;
-          case 'journal':
-            const journal = await storage.getJournalById(interaction.contentId);
-            contentExists = !!journal;
-            break;
-          case 'question':
-            const question = await storage.getQuestionById(interaction.contentId);
-            contentExists = !!question;
-            break;
-          case 'resource':
-            const resource = await storage.getResourceById(interaction.contentId);
-            contentExists = !!resource;
-            break;
-          case 'community':
-            const community = await storage.getCommunityById(interaction.contentId);
-            contentExists = !!community;
-            break;
-        }
-        
-        // If content doesn't exist, delete the interaction
-        if (!contentExists) {
-          await storage.deleteInteraction(
-            userId, 
-            interaction.contentType, 
-            interaction.contentId, 
-            'save'
-          );
+        console.log(`Cleaning up interaction ID ${interaction.id}, type: ${interaction.contentType}, contentId: ${interaction.contentId}`);
+        try {
+          await db.delete(userInteractions).where(eq(userInteractions.id, interaction.id));
           removedInteractions.push(interaction.id);
+          console.log(`Successfully removed interaction ID ${interaction.id}`);
+        } catch (deleteError) {
+          console.error(`Failed to delete interaction ID ${interaction.id}:`, deleteError);
         }
       }
       
