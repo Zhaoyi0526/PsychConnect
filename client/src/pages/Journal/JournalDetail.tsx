@@ -305,7 +305,7 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
               likes={journal.likes || 0}
               commentsCount={comments?.length || 0}
               size="default"
-              key={`journal-detail-interaction-${id}-${journal.likes}`} // Force re-render on likes change
+              key={`journal-detail-interaction-${id}-${Date.now()}`} // Use timestamp to force re-render
             />
           </div>
           <div className="flex items-center space-x-4 text-sm text-muted-foreground">
