@@ -74,11 +74,13 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
       });
   }, []);
 
-  // Fetch journal details
+  // Fetch journal details with a longer stale time to prevent excessive refetching
   const { data: journal, isLoading: isLoadingJournal, refetch: refetchJournal } = useQuery<Journal>({
     queryKey: [`/api/journals/${id}`],
-    refetchOnMount: true, // Make sure we get the latest data when navigating to this page
-    staleTime: 0 // Consider data stale immediately so we always refetch
+    refetchOnMount: 'always', // Always refetch initial data on mount
+    staleTime: 10000, // Consider data fresh for 10 seconds
+    cacheTime: 60000, // Keep in cache for 1 minute
+    refetchInterval: false // Don't automatically refetch
   });
   
   // Listen for like/interaction events to force refetching of journal data

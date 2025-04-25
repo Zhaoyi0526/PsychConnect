@@ -428,10 +428,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       
-      // Always set no-cache headers to prevent 304 responses
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
+      // Add Cache-Control headers that allow caching but require revalidation
+      // This prevents multiple rapid identical requests from incrementing the counter
+      res.setHeader('Cache-Control', 'must-revalidate, max-age=1');
+      res.setHeader('Vary', 'Authorization');
       
       // First, get the journal without incrementing to check if it exists and to check ownership
       const existingJournal = await storage.getJournalById(id);
@@ -440,26 +440,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Journal not found' });
       }
       
-      // Determine if we should increment the view count
-      // Only increment if the viewer is not the author
-      const incrementView = req.isAuthenticated() ? 
-        (req.user.id !== existingJournal.userId) : true;
+      // Get the user's session-specific view key for this journal
+      const viewKey = `journal_${id}_viewed`;
       
-      if (incrementView) {
-        // Generate a random value to ensure the response is never cached
-        const randomValue = Math.random().toString(36).substring(7);
+      // Determine if we should increment the view count
+      // ONLY increment if:
+      // 1. The viewer is not the author AND
+      // 2. This is the first view in this session (we check the session)
+      const isAuthor = req.isAuthenticated() && req.user.id === existingJournal.userId;
+      const alreadyViewed = req.session[viewKey] === true;
+      
+      // Only increment if not author and not already viewed
+      const shouldIncrement = !isAuthor && !alreadyViewed;
+      
+      if (shouldIncrement) {
+        // Mark this journal as viewed in the session
+        req.session[viewKey] = true;
+        
         console.log(`Incrementing view count for journal ${id} from ${existingJournal.views || 0} to ${(existingJournal.views || 0) + 1}`);
         
         // Get the journal with increment flag set to true
         const updatedJournal = await storage.getJournalById(id, true);
-        
-        // Add a non-conflicting property to ensure the response is unique
-        return res.status(200).json({
-          ...updatedJournal,
-          _cache_buster: randomValue
-        });
+        return res.status(200).json(updatedJournal);
       }
       
+      // If we're not incrementing, return the existing journal
       res.status(200).json(existingJournal);
     } catch (error) {
       console.error('Error fetching journal:', error);
