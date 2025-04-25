@@ -192,8 +192,20 @@ export class DatabaseStorage implements IStorage {
       .offset(offset);
   }
 
-  async getJournalById(id: number): Promise<Journal | undefined> {
+  async getJournalById(id: number, incrementViews: boolean = false): Promise<Journal | undefined> {
     const [journal] = await db.select().from(journals).where(eq(journals.id, id));
+    
+    // If journal exists and incrementViews is true, update the view count
+    if (journal && incrementViews) {
+      const currentViews = journal.views || 0;
+      await db.update(journals)
+        .set({ views: currentViews + 1 })
+        .where(eq(journals.id, id));
+      
+      // Return the updated journal with incremented views
+      journal.views = currentViews + 1;
+    }
+    
     return journal;
   }
 

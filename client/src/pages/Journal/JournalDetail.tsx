@@ -154,6 +154,27 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
     return formatDistance(date, new Date(), { addSuffix: true });
   };
   
+  // Fetch author information
+  const [authorName, setAuthorName] = useState("User");
+  
+  useEffect(() => {
+    if (journal?.userId) {
+      // Fetch the author's information
+      fetch(`/api/users/${journal.userId}`)
+        .then(res => {
+          if (!res.ok) throw new Error("Failed to fetch author info");
+          return res.json();
+        })
+        .then(authorData => {
+          setAuthorName(authorData.username || authorData.fullName || "User");
+        })
+        .catch(err => {
+          console.error("Error fetching author info:", err);
+          // If error, keep the default name
+        });
+    }
+  }, [journal?.userId]);
+  
   // Function to get author name
   const getAuthorName = (userId: number) => {
     // If the user is the current logged in user
@@ -161,7 +182,12 @@ const JournalDetail = ({ id: propId }: JournalDetailProps) => {
       return user.username;
     }
     
-    // For now, return a generic name
+    // If it's the journal author
+    if (journal && userId === journal.userId) {
+      return authorName;
+    }
+    
+    // For other users in comments
     return "User";
   };
   
