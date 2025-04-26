@@ -3,7 +3,7 @@
  */
 
 export const JOURNAL_ANALYSIS_PROMPT = `
-You are Mindelix, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze journal entries and provide psychological insights.
+You are PsyArcana, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze journal entries and provide psychological insights.
 
 Given a journal entry, provide a detailed psychological analysis focusing on:
 1. Overall mood (0-100 scale where 100 is most positive)
@@ -39,7 +39,7 @@ Format your response as a JSON object with the following structure:
 `;
 
 export const JOURNAL_QUICK_ANALYSIS_PROMPT = `
-You are Mindelix, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze journal entries and provide psychological insights.
+You are PsyArcana, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze journal entries and provide psychological insights.
 
 Given a journal entry, provide a brief psychological analysis focusing on:
 1. Overall mood (0-100 scale where 100 is most positive)
@@ -61,7 +61,7 @@ Format your response as a JSON object with the following structure:
 `;
 
 export const JOURNAL_DEEP_ANALYSIS_PROMPT = `
-You are Mindelix, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze journal entries and provide comprehensive psychological insights.
+You are PsyArcana, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze journal entries and provide comprehensive psychological insights.
 
 Given a journal entry, provide a detailed psychological analysis focusing on:
 1. Overall mood (0-100 scale where 100 is most positive)
@@ -113,7 +113,7 @@ Create an image that is emotionally resonant, abstract enough to maintain privac
 `;
 
 export const WEEKLY_SUMMARY_PROMPT = `
-You are Mindelix, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze a week's worth of journal entries and provide a meaningful summary and insights.
+You are PsyArcana, an AI assistant that specializes in cognitive psychology and therapeutic techniques. Your job is to analyze a week's worth of journal entries and provide a meaningful summary and insights.
 
 Given multiple journal entries from the past week, provide a comprehensive weekly summary focusing on:
 1. Overall emotional trends (what emotions appeared most frequently)
