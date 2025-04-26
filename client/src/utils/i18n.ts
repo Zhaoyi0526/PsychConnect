@@ -19,8 +19,8 @@ i18n
         translation: {
           locale: 'en-US',
           header: {
-            title: 'Mindelix',
-            shortTitle: 'Mindelix',
+            title: 'PsyArcana',
+            shortTitle: 'PsyArcana',
             userMenu: {
               profile: 'Profile',
               settings: 'Settings',
