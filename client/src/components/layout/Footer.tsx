@@ -21,16 +21,7 @@ const Footer = () => {
     { label: t("footer.content.journals"), href: "/journals" },
     { label: t("footer.content.questions"), href: "/qa" },
     { label: t("footer.content.articles"), href: "/articles" },
-    { label: t("footer.content.communities"), href: "/communities" },
     { label: t("footer.content.resources"), href: "/resources" },
-  ];
-
-  const communityLinks: FooterLink[] = [
-    { label: t("footer.community.members"), href: "/members" },
-    { label: t("footer.community.guidelines"), href: "/guidelines" },
-    { label: t("footer.community.certification"), href: "/certification" },
-    { label: t("footer.community.events"), href: "/events" },
-    { label: t("footer.community.support"), href: "/support" },
   ];
 
   const aboutLinks: FooterLink[] = [
@@ -44,7 +35,7 @@ const Footer = () => {
   return (
     <footer className="bg-card dark:bg-card border-t border-border pt-10 pb-6">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           <div className="lg:col-span-2">
             <div className="flex items-center mb-6">
               {/* Desktop/Large Logo */}
@@ -115,21 +106,6 @@ const Footer = () => {
             </h3>
             <ul className="space-y-2">
               {contentLinks.map((link, index) => (
-                <li key={index}>
-                  <Link to={link.href} className="text-muted-foreground hover:text-primary">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          
-          <div>
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
-              {t("footer.communityTitle")}
-            </h3>
-            <ul className="space-y-2">
-              {communityLinks.map((link, index) => (
                 <li key={index}>
                   <Link to={link.href} className="text-muted-foreground hover:text-primary">
                     {link.label}
