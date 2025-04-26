@@ -19,8 +19,8 @@ i18n
         translation: {
           locale: 'en-US',
           header: {
-            title: 'Mindelix',
-            shortTitle: 'Mindelix',
+            title: 'PsyArcana',
+            shortTitle: 'PsyArcana',
             userMenu: {
               profile: 'Profile',
               settings: 'Settings',
@@ -52,8 +52,8 @@ i18n
             registering: 'Registering...',
             welcomeBack: 'Welcome Back',
             accountAccess: 'Enter your credentials to access your account',
-            welcomeToPlatform: 'Welcome to Mindelix',
-            platformDescription: 'Join our Mindelix community of psychology enthusiasts, researchers and practitioners',
+            welcomeToPlatform: 'Welcome to PsyArcana',
+            platformDescription: 'Join our PsyArcana community of psychology enthusiasts, researchers and practitioners',
             feature1Title: 'Journal Your Journey',
             feature1Description: 'Document your academic and professional growth',
             feature2Title: 'Community Discussions',
@@ -67,7 +67,7 @@ i18n
             goToHomepage: 'Go to Homepage'
           },
           footer: {
-            title: 'Mindelix',
+            title: 'PsyArcana',
             description: 'Connecting psychology students, researchers, and practitioners worldwide to share knowledge and promote professional growth.',
             contentTitle: 'CONTENT',
             communityTitle: 'COMMUNITY',

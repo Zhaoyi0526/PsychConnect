@@ -201,7 +201,7 @@ const AuthPage = () => {
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <MagicCard className="max-w-md w-full">
           <MagicCardContent className="text-center space-y-6">
-            <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-32 w-auto mx-auto" />
+            <img src="/logos/website-logo.png" alt="PsyArcana Logo" className="h-32 w-auto mx-auto" />
             <MagicCardTitle className="mb-2">{t("auth.loginSuccessful")}</MagicCardTitle>
             <p>{t("auth.redirectingMessage")}</p>
             <Button 
@@ -233,7 +233,7 @@ const AuthPage = () => {
           <MagicCardContent className="space-y-8">
             <div className="text-center">
               <div className="flex justify-center">
-                <img src="/Mindelix_Logo.png" alt="Mindelix Logo" className="h-28 w-auto" />
+                <img src="/logos/website-logo.png" alt="PsyArcana Logo" className="h-28 w-auto" />
               </div>
               <MagicCardTitle as="h2" className="mt-4 text-3xl font-heading font-extrabold">
                 {mode === "login" ? t("auth.welcomeBack") : t("auth.welcomeToPlatform")}
@@ -399,7 +399,7 @@ const AuthPage = () => {
       <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-primary/10 to-secondary/10 flex-col items-center justify-center p-12 text-center">
         <div className="max-w-md">
           <h1 className="text-4xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            Welcome to Mindelix
+            Welcome to PsyArcana
           </h1>
           <p className="text-lg mb-8 text-muted-foreground">
             Your community for psychological knowledge, growth, and connection
