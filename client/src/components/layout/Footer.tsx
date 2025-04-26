@@ -42,19 +42,19 @@ const Footer = () => {
               <img 
                 src="/logos/website-logo.png" 
                 alt="PsyArcana Logo" 
-                className="hidden lg:block h-20 w-auto" 
+                className="hidden lg:block h-28 w-auto" 
               />
               {/* Tablet Logo */}
               <img 
                 src="/logos/tablet-logo.png" 
                 alt="PsyArcana Logo" 
-                className="hidden md:block lg:hidden h-16 w-auto" 
+                className="hidden md:block lg:hidden h-24 w-auto" 
               />
               {/* Mobile Logo */}
               <img 
                 src="/logos/mobile-logo.png" 
                 alt="PsyArcana Logo" 
-                className="block md:hidden h-14 w-auto" 
+                className="block md:hidden h-20 w-auto" 
               />
             </div>
             <p className="text-muted-foreground mb-4">
