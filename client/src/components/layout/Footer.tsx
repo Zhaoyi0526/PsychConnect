@@ -41,19 +41,19 @@ const Footer = () => {
               {/* Desktop/Large Logo */}
               <img 
                 src="/logos/website-logo.png" 
-                alt="Mindelix Logo" 
+                alt="PsyArcana Logo" 
                 className="hidden lg:block h-20 w-auto" 
               />
               {/* Tablet Logo */}
               <img 
                 src="/logos/tablet-logo.png" 
-                alt="Mindelix Logo" 
+                alt="PsyArcana Logo" 
                 className="hidden md:block lg:hidden h-16 w-auto" 
               />
               {/* Mobile Logo */}
               <img 
                 src="/logos/mobile-logo.png" 
-                alt="Mindelix Logo" 
+                alt="PsyArcana Logo" 
                 className="block md:hidden h-14 w-auto" 
               />
             </div>
