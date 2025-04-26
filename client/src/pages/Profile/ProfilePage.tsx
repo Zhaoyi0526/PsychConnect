@@ -33,13 +33,7 @@ import {
 // Instead of using useAuth, we'll implement direct API authentication
 import { checkAuthentication } from "@/lib/auth-utils";
 
-interface Community {
-  id: number;
-  name: string;
-  description?: string;
-  memberCount: number;
-  imageUrl?: string;
-}
+
 
 interface Journal {
   id: number;
@@ -77,7 +71,6 @@ const ProfilePage = () => {
   const [isOwnProfile, setIsOwnProfile] = useState(false);
   
   // Content states
-  const [communities, setCommunities] = useState<Community[]>([]);
   const [journals, setJournals] = useState<Journal[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [articles, setArticles] = useState<Article[]>([]);
@@ -143,28 +136,6 @@ const ProfilePage = () => {
 
     // Main data fetching function
     function fetchData() {
-    // Fetch user's communities from API
-    fetch('/api/communities')
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          // Map API data to Community interface
-          const communitiesData = data.slice(0, 3).map((community: any) => ({
-            id: community.id,
-            name: community.name,
-            description: community.description,
-            memberCount: community.membersCount || 0,
-            imageUrl: community.image || undefined,
-          }));
-          setCommunities(communitiesData);
-        } else {
-          setCommunities([]);
-        }
-      })
-      .catch(err => {
-        console.error("Error fetching communities:", err);
-        setCommunities([]);
-      });
       
     // Fetch user's questions
     fetch('/api/questions')
@@ -476,55 +447,7 @@ const ProfilePage = () => {
             </CardContent>
           </Card>
           
-          {/* Communities Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                Communities
-              </CardTitle>
-              <CardDescription>
-                Communities you are a member of
-              </CardDescription>
-            </CardHeader>
-            
-            <CardContent>
-              <div className="space-y-4">
-                {communities.map((community) => (
-                  <div key={community.id} className="flex items-start gap-3">
-                    <Avatar className="h-10 w-10">
-                      {community.imageUrl ? (
-                        <AvatarImage src={community.imageUrl} />
-                      ) : (
-                        <AvatarImage src="" />
-                      )}
-                      <AvatarFallback>
-                        {community.name.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h4 className="font-medium">
-                        <Link to={`/communities/${community.id}`} className="hover:text-primary">
-                          {community.name}
-                        </Link>
-                      </h4>
-                      <p className="text-sm text-muted-foreground">
-                        {community.memberCount.toLocaleString()} members
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-            
-            <CardFooter>
-              <Button variant="outline" className="w-full" asChild>
-                <Link to="/communities">
-                  Explore Communities
-                </Link>
-              </Button>
-            </CardFooter>
-          </Card>
+
         </div>
         
         {/* Main Content */}
