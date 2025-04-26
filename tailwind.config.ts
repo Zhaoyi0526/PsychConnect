@@ -18,7 +18,7 @@ export default {
         'grid-pattern': "linear-gradient(to right, #2C967810 1px, transparent 1px), linear-gradient(to bottom, #2C967810 1px, transparent 1px)",
       },
       colors: {
-        // Mindelix teal theme colors
+        // PsyArcana teal theme colors
         background: "#F5F4F7",    // Page & sidebar background
         foreground: "#FFFFFF",    // Cards & panels background
         text:       "#1A1A1D",    // Body copy & headings
