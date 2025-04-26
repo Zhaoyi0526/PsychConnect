@@ -23,7 +23,6 @@ import {
   BookOpen, 
   MessageSquare, 
   FileText,
-  Users,
   Bookmark,
   Settings,
   Award,
