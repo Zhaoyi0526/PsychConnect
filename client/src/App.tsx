@@ -14,9 +14,7 @@ import QuestionDetail from "./pages/QA/QuestionDetail";
 import ArticleList from "./pages/Articles/ArticleList";
 import ArticleDetail from "./pages/Articles/ArticleDetail";
 import CreateArticle from "./pages/Articles/CreateArticle";
-import CommunityList from "./pages/Community/CommunityList";
-import CommunityDetail from "./pages/Community/CommunityDetail";
-import CreateCommunity from "./pages/Community/CreateCommunity";
+
 import ResourceList from "./pages/Resources/ResourceList";
 import ResourceDetail from "./pages/Resources/ResourceDetail";
 import PsychTestList from "./pages/PsychTests/PsychTestList";
@@ -79,15 +77,7 @@ const ArticleDetailWrapper = () => {
   );
 };
 
-const CommunityDetailWrapper = () => {
-  const [, params] = useRoute<{ id: string }>("/communities/:id");
-  const id = params?.id || "1";
-  return (
-    <ErrorBoundary>
-      <CommunityDetail id={id} />
-    </ErrorBoundary>
-  );
-};
+
 
 const ResourceDetailWrapper = () => {
   const [, params] = useRoute<{ id: string }>("/resources/:id");
@@ -206,22 +196,7 @@ function App() {
               </MainLayout>
             </Route>
             
-            {/* Community routes */}
-            <Route path="/communities">
-              <MainLayout>
-                <CommunityList />
-              </MainLayout>
-            </Route>
-            <Route path="/communities/create">
-              <MainLayout>
-                <ProtectedRoute path="/communities/create" component={CreateCommunity} />
-              </MainLayout>
-            </Route>
-            <Route path="/communities/:id">
-              <MainLayout>
-                <CommunityDetailWrapper />
-              </MainLayout>
-            </Route>
+
             
             {/* Resource routes */}
             <Route path="/resources">

@@ -4,7 +4,6 @@ import HeroSection from "@/components/home/HeroSection";
 import FeaturesGrid from "@/components/home/FeaturesGrid";
 import LatestArticles from "@/components/home/LatestArticles";
 import HotQuestions from "@/components/home/HotQuestions";
-import ActiveCommunities from "@/components/home/ActiveCommunities";
 import RecommendedResources from "@/components/home/RecommendedResources";
 import JoinCTA from "@/components/home/JoinCTA";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -29,10 +28,6 @@ const HomeWrapper = () => {
         <div className="space-y-8">
           <ErrorBoundary>
             <HotQuestions />
-          </ErrorBoundary>
-          
-          <ErrorBoundary>
-            <ActiveCommunities />
           </ErrorBoundary>
           
           <ErrorBoundary>

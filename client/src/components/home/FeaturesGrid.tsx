@@ -3,7 +3,6 @@ import { Link } from "wouter";
 import {
   BookOpen,
   HelpCircle,
-  Users,
   FileText,
   BookMarked,
   BadgeCheck,
@@ -37,13 +36,7 @@ const FeaturesGrid = () => {
       linkText: t("features.qa.link"),
       linkHref: "/qa",
     },
-    {
-      icon: <Users className="h-6 w-6" />,
-      title: t("features.community.title"),
-      description: t("features.community.description"),
-      linkText: t("features.community.link"),
-      linkHref: "/communities",
-    },
+
     {
       icon: <FileText className="h-6 w-6" />,
       title: t("features.articles.title"),
