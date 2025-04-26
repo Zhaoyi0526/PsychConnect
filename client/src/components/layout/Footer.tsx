@@ -38,22 +38,22 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           <div className="lg:col-span-2">
             <div className="flex items-center mb-6">
-              {/* Logo (all sizes) */}
+              {/* Desktop/Large Logo */}
               <img 
-                src="/assets/logo.png" 
-                alt="PsyArcana Logo" 
+                src="/logos/website-logo.png" 
+                alt="Mindelix Logo" 
                 className="hidden lg:block h-20 w-auto" 
               />
               {/* Tablet Logo */}
               <img 
-                src="/assets/logo.png" 
-                alt="PsyArcana Logo" 
+                src="/logos/tablet-logo.png" 
+                alt="Mindelix Logo" 
                 className="hidden md:block lg:hidden h-16 w-auto" 
               />
               {/* Mobile Logo */}
               <img 
-                src="/assets/logo.png" 
-                alt="PsyArcana Logo" 
+                src="/logos/mobile-logo.png" 
+                alt="Mindelix Logo" 
                 className="block md:hidden h-14 w-auto" 
               />
             </div>

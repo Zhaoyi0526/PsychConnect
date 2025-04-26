@@ -19,8 +19,8 @@ i18n
         translation: {
           locale: 'en-US',
           header: {
-            title: 'PsyArcana',
-            shortTitle: 'PsyArcana',
+            title: 'Mindelix',
+            shortTitle: 'Mindelix',
             userMenu: {
               profile: 'Profile',
               settings: 'Settings',
@@ -52,8 +52,8 @@ i18n
             registering: 'Registering...',
             welcomeBack: 'Welcome Back',
             accountAccess: 'Enter your credentials to access your account',
-            welcomeToPlatform: 'Welcome to PsyArcana',
-            platformDescription: 'Join our PsyArcana community of psychology enthusiasts, researchers and practitioners',
+            welcomeToPlatform: 'Welcome to Mindelix',
+            platformDescription: 'Join our Mindelix community of psychology enthusiasts, researchers and practitioners',
             feature1Title: 'Journal Your Journey',
             feature1Description: 'Document your academic and professional growth',
             feature2Title: 'Community Discussions',
@@ -67,7 +67,7 @@ i18n
             goToHomepage: 'Go to Homepage'
           },
           footer: {
-            title: 'PsyArcana',
+            title: 'Mindelix',
             description: 'Connecting psychology students, researchers, and practitioners worldwide to share knowledge and promote professional growth.',
             contentTitle: 'CONTENT',
             communityTitle: 'COMMUNITY',
@@ -93,7 +93,7 @@ i18n
               privacy: 'Privacy Policy',
               terms: 'Terms of Service'
             },
-            copyright: 'PsyArcana. All rights reserved.',
+            copyright: 'Mindelix. All rights reserved.',
             language: 'Language'
           },
           sidebar: {
@@ -103,7 +103,7 @@ i18n
             loggedInAs: 'Logged in as'
           },
           hero: {
-            title: 'Welcome to PsyArcana',
+            title: 'Welcome to Mindelix',
             subtitle: 'Record academic growth, share professional insights, and connect with a community of psychology enthusiasts',
             joinButton: 'Join Us',
             learnMoreButton: 'Learn More'
@@ -166,7 +166,7 @@ i18n
             noResources: 'No resources found. Check back soon!'
           },
           joinCTA: {
-            title: 'Join Our PsyArcana Community',
+            title: 'Join Our Mindelix Community',
             description: 'Connect with psychology learners, researchers, and practitioners worldwide to share knowledge and enhance professional growth',
             registerButton: 'Register Now',
             learnMoreButton: 'Learn About Membership'

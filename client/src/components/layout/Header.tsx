@@ -132,22 +132,22 @@ const Header = () => {
           {/* Logo - Responsive with different logos for different screen sizes */}
           <div className="flex items-center pl-0">
             <Link to="/">
-              {/* Main Logo (across all sizes) */}
+              {/* Desktop/Large Logo */}
               <img 
-                src="/assets/logo.png" 
-                alt="PsyArcana Logo" 
+                src="/logos/website-logo.png" 
+                alt="Mindelix Logo" 
                 className="hidden lg:block h-24 w-auto" 
               />
               {/* Tablet Logo */}
               <img 
-                src="/assets/logo.png" 
-                alt="PsyArcana Logo" 
+                src="/logos/tablet-logo.png" 
+                alt="Mindelix Logo" 
                 className="hidden md:block lg:hidden h-20 w-auto" 
               />
               {/* Mobile Logo */}
               <img 
-                src="/assets/logo.png" 
-                alt="PsyArcana Logo" 
+                src="/logos/mobile-logo.png" 
+                alt="Mindelix Logo" 
                 className="block md:hidden h-16 w-auto" 
               />
             </Link>
