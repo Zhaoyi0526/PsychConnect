@@ -1,0 +1,56 @@
+# Option A: Disable Click-Link Tracking
+
+**Purpose:** Modify the existing SendGrid integration in your PsyArcana Replit project to disable click-tracking, so confirmation links remain on your own domain (HTTPS) and avoid SSL errors.
+
+---
+
+## 1. Context
+
+Your current mailer sends messages with default SendGrid click-tracking enabled, which rewrites links to `url####.psyarcana.com` (no SSL). Disabling click-tracking preserves your original `https://psyarcana.com/confirm?token=…` links.
+
+## 2. Modify your Mailer Utility
+
+1. **Open** the file where you call `sgMail.send(...)`, typically `utils/mailer.js`.
+2. **Locate** the `msg` object you pass to `sgMail.send(msg)`.
+3. **Add** a `tracking_settings` block to disable click tracking:
+
+   ```diff
+   const msg = {
+     to,
+     from: process.env.EMAIL_FROM,
+     subject: 'Confirm Your PsyArcana Account',
+     html: `
+       <p>Hi ${firstName || 'there'},</p>
+       <p>Welcome! Please <a href="${confirmUrl}">confirm your email</a>.</p>
+       <p>If you did not sign up, ignore this email.</p>
+     `,
++    tracking_settings: {
++      click_tracking: { enable: false, enable_text: false },
++      open_tracking: { enable: true }
++    }
+   };
+   ```
+
+4. **Save** `mailer.js`.
+
+## 3. Redeploy on Replit
+
+1. **Commit** your change in the Replit code editor.
+2. **Restart** or **re-deploy** your Replit container to pick up the updated code.
+
+## 4. Verify End-to-End
+
+1. **Register** a new test user through your app.
+2. **Check** the received email: the confirmation link should read `https://psyarcana.com/confirm?token=…` (no `url####.psyarcana.com` subdomain).
+3. **Click** the link—it should open securely (green padlock) on your domain.
+4. **Confirm** the account in your database (`isConfirmed = true`).
+
+## 5. Clean-Up & Monitoring
+
+- **Remove** any existing CNAME records for `url####.psyarcana.com` if you won’t use link branding.  
+- **Monitor** your logs to ensure no SSL errors or missing link rewrites.  
+
+---
+
+This update ensures your confirmation workflow uses only your own `psyarcana.com` URLs and prevents the Chrome SSL warning. Let me know if you need further adjustments or validation steps!
+

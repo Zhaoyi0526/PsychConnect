@@ -43,7 +43,11 @@ export async function sendConfirmationEmail(to: string, token: string, firstName
             <p>If you did not sign up for an account, you can safely ignore this email.</p>
           </div>
         </div>
-      `
+      `,
+      tracking_settings: {
+        click_tracking: { enable: false, enable_text: false },
+        open_tracking: { enable: true }
+      }
     };
 
     // Send mail
