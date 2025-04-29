@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, CheckCircle, XCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import { queryClient } from "@/lib/queryClient";
 
 enum ConfirmationStatus {
   LOADING = 'loading',
@@ -15,8 +18,16 @@ const ConfirmEmailPage = () => {
   const [location, navigate] = useLocation();
   const [status, setStatus] = useState<ConfirmationStatus>(ConfirmationStatus.LOADING);
   const [message, setMessage] = useState<string>('Verifying your email...');
+  const { toast } = useToast();
+  const { user } = useAuth();
   
   useEffect(() => {
+    // If user is already logged in and their email is verified, redirect to home
+    if (user && user.isConfirmed) {
+      navigate('/');
+      return;
+    }
+
     const verifyEmail = async () => {
       try {
         // Get token from URL
@@ -36,6 +47,21 @@ const ConfirmEmailPage = () => {
         if (response.ok) {
           setStatus(ConfirmationStatus.SUCCESS);
           setMessage(data.message || 'Your email has been verified successfully!');
+          
+          // If the server sent user data, update the auth state by invalidating the user query
+          if (data.user) {
+            queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+
+            // Auto-redirect to home after a short delay
+            setTimeout(() => {
+              toast({
+                title: 'Welcome to PsyArcana!',
+                description: 'You have been automatically logged in.',
+                variant: 'default',
+              });
+              navigate('/');
+            }, 2000);
+          }
         } else {
           setStatus(ConfirmationStatus.ERROR);
           setMessage(data.message || 'Failed to verify your email. The link may be expired.');
@@ -48,7 +74,7 @@ const ConfirmEmailPage = () => {
     };
     
     verifyEmail();
-  }, []);
+  }, [navigate, toast, user]);
   
   const renderContent = () => {
     switch (status) {
@@ -67,9 +93,9 @@ const ConfirmEmailPage = () => {
               <AlertTitle className="text-green-800 ml-2">Success!</AlertTitle>
               <AlertDescription className="text-green-700 ml-2">{message}</AlertDescription>
             </Alert>
-            <div className="flex flex-col space-y-2 sm:flex-row sm:space-x-2 sm:space-y-0 justify-center mt-4">
-              <Button onClick={() => navigate('/auth')}>Sign In</Button>
-              <Button variant="outline" onClick={() => navigate('/')}>Go to Homepage</Button>
+            <div className="flex flex-col items-center justify-center py-2">
+              <p className="text-center text-muted-foreground mb-4">You're being redirected to the homepage...</p>
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
             </div>
           </div>
         );

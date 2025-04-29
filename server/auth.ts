@@ -115,17 +115,14 @@ export function setupAuth(app: Express) {
         // Continue with registration even if email sending fails
       }
 
-      // Log the user in
-      req.login(user, (err) => {
-        if (err) return next(err);
+      // Return registration success without logging in the user
+      // The user will only be logged in after email verification
+      const { password, confirmationToken, confirmationExpires, ...safeUser } = user;
         
-        // Remove sensitive fields from response
-        const { password, confirmationToken, confirmationExpires, ...safeUser } = user;
-        
-        res.status(201).json({
-          ...safeUser,
-          emailVerificationSent: true
-        });
+      res.status(201).json({
+        ...safeUser,
+        emailVerificationSent: true,
+        requiresEmailVerification: true
       });
     } catch (error) {
       console.error('Registration error:', error);
@@ -138,6 +135,15 @@ export function setupAuth(app: Express) {
       if (err) return next(err);
       if (!user) {
         return res.status(401).json({ message: "Invalid username or password" });
+      }
+      
+      // Check if the user has verified their email
+      if (!user.isConfirmed) {
+        return res.status(403).json({ 
+          message: "Please verify your email before logging in",
+          emailVerificationRequired: true,
+          email: user.email
+        });
       }
       
       req.login(user, (err) => {
@@ -215,12 +221,24 @@ export function setupAuth(app: Express) {
       // If the user is already logged in, update their session
       if (req.isAuthenticated() && req.user?.id === user.id) {
         req.user.isConfirmed = true;
+      } else {
+        // Otherwise, log the user in automatically
+        req.login(user, (err) => {
+          if (err) {
+            console.error("Auto-login after email confirmation failed:", err);
+            // Continue despite login failure - user can still manually log in
+          }
+        });
       }
       
-      // Respond with success message
+      // Remove sensitive fields from response
+      const { password, confirmationToken, confirmationExpires, ...safeUser } = user;
+      
+      // Respond with success message and user data
       return res.status(200).json({ 
         message: "Email confirmed successfully",
-        emailVerified: true
+        emailVerified: true,
+        user: safeUser
       });
     } catch (error) {
       console.error("Confirmation error:", error);
