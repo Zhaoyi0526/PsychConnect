@@ -78,8 +78,12 @@ const AuthPage = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       })
-      .then(res => {
-        if (!res.ok) throw new Error('Registration failed');
+      .then(async res => {
+        if (!res.ok) {
+          // Parse the error message from the response
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Registration failed');
+        }
         return res.json();
       })
       .then(() => {
