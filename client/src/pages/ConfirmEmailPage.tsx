@@ -7,13 +7,8 @@ import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { queryClient } from "@/lib/queryClient";
-// Import the User type from schema
-import { User } from "@shared/schema";
-
-// Use a custom interface that extends the User type
-interface AuthUser extends User {
-  emailVerified?: boolean;
-}
+// Import the AuthUser interface from our auth hook
+import { AuthUser } from "@/hooks/use-auth";
 
 enum ConfirmationStatus {
   LOADING = 'loading',
