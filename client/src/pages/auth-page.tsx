@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { insertUserSchema } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Mail, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -158,6 +160,9 @@ const AuthPage = () => {
       // Remove confirmPassword as it's not needed in the API call
       const { confirmPassword, ...userData } = data;
       
+      // Set flag to indicate we just registered (for email verification notification)
+      sessionStorage.setItem('justRegistered', 'true');
+      
       // Use the register mutation from the auth context
       registerMutation.mutate(userData);
       
@@ -197,16 +202,39 @@ const AuthPage = () => {
 
   // Show special component if user is logged in but hasn't redirected yet
   if (user) {
+    // Check if email is verified - show notification if not
+    const emailVerified = user.isConfirmed === true;
+    // Check if we just completed registration
+    const justRegistered = sessionStorage.getItem('justRegistered') === 'true';
+    
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <MagicCard className="max-w-md w-full">
           <MagicCardContent className="text-center space-y-6">
-            <img src="/logos/website-logo.png" alt="PsyArcana Logo" className="h-40 w-auto mx-auto" />
+            <img src="/logos/PsyArcana_LOGO_Hori.png" alt="PsyArcana Logo" className="h-40 w-auto mx-auto" />
             <MagicCardTitle className="mb-2">{t("auth.loginSuccessful")}</MagicCardTitle>
             <p>{t("auth.redirectingMessage")}</p>
+            
+            {/* Show verification alert if email is not verified */}
+            {!emailVerified && (
+              <Alert className="bg-blue-50 border-blue-200 text-left">
+                <Mail className="h-5 w-5 text-blue-600" />
+                <AlertTitle className="text-blue-800 ml-2 flex items-center">
+                  Email Verification Required
+                </AlertTitle>
+                <AlertDescription className="text-blue-700 ml-2">
+                  Please check your email inbox and click the verification link to activate your account.
+                  {justRegistered && " We just sent you a verification email."}
+                </AlertDescription>
+              </Alert>
+            )}
+            
             <Button 
               className="w-full" 
               onClick={() => {
+                // Clear the just registered flag
+                sessionStorage.removeItem('justRegistered');
+                
                 const redirectPath = sessionStorage.getItem('redirectAfterLogin');
                 if (redirectPath) {
                   sessionStorage.removeItem('redirectAfterLogin');
