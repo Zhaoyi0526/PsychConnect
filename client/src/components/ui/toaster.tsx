@@ -18,7 +18,7 @@ export function Toaster() {
           <Toast key={id} className={description ? "p-6" : "py-3 px-6"} {...props}>
             <div className={description ? "grid gap-1" : ""}>
               {title && <ToastTitle>{title}</ToastTitle>}
-              {description && (
+              {description && typeof description === 'string' && (
                 <ToastDescription>{description}</ToastDescription>
               )}
             </div>
