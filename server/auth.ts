@@ -1,11 +1,12 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { Express } from "express";
+import { Express, Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
+import { sendConfirmationEmail } from "./utils/mailer";
 
 declare global {
   namespace Express {
@@ -26,6 +27,17 @@ async function comparePasswords(supplied: string, stored: string) {
   const hashedBuf = Buffer.from(hashed, "hex");
   const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
   return timingSafeEqual(hashedBuf, suppliedBuf);
+}
+
+/**
+ * Generate a confirmation token and expiration time
+ * @returns Object with token and expiration date
+ */
+function generateConfirmationToken() {
+  const token = randomBytes(32).toString('hex');
+  const expiresIn = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+  const expiresAt = new Date(Date.now() + expiresIn);
+  return { token, expiresAt };
 }
 
 export function setupAuth(app: Express) {
@@ -81,17 +93,42 @@ export function setupAuth(app: Express) {
       if (existingEmail) {
         return res.status(400).json({ message: "Email already in use" });
       }
+      
+      // Generate confirmation token
+      const { token, expiresAt } = generateConfirmationToken();
 
+      // Create user with confirmation token
       const user = await storage.createUser({
         ...req.body,
         password: await hashPassword(req.body.password),
+        confirmationToken: token,
+        confirmationExpires: expiresAt,
+        isConfirmed: false
       });
+      
+      // Send confirmation email
+      try {
+        await sendConfirmationEmail(user.email, token, user.fullName);
+        console.log(`Confirmation email sent to ${user.email}`);
+      } catch (emailError) {
+        console.error('Failed to send confirmation email:', emailError);
+        // Continue with registration even if email sending fails
+      }
 
+      // Log the user in
       req.login(user, (err) => {
         if (err) return next(err);
-        res.status(201).json(user);
+        
+        // Remove sensitive fields from response
+        const { password, confirmationToken, confirmationExpires, ...safeUser } = user;
+        
+        res.status(201).json({
+          ...safeUser,
+          emailVerificationSent: true
+        });
       });
     } catch (error) {
+      console.error('Registration error:', error);
       next(error);
     }
   });
@@ -102,9 +139,17 @@ export function setupAuth(app: Express) {
       if (!user) {
         return res.status(401).json({ message: "Invalid username or password" });
       }
+      
       req.login(user, (err) => {
         if (err) return next(err);
-        return res.status(200).json(user);
+        
+        // Remove sensitive fields from response
+        const { password, confirmationToken, confirmationExpires, ...safeUser } = user;
+        
+        return res.status(200).json({
+          ...safeUser,
+          emailVerified: user.isConfirmed
+        });
       });
     })(req, res, next);
   });
@@ -120,7 +165,14 @@ export function setupAuth(app: Express) {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Not authenticated" });
     }
-    res.json(req.user);
+    
+    // Remove sensitive fields from response
+    const { password, confirmationToken, confirmationExpires, ...safeUser } = req.user;
+    
+    res.json({
+      ...safeUser,
+      emailVerified: req.user.isConfirmed
+    });
   });
   
   // Get user by ID (public info only)

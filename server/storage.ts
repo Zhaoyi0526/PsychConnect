@@ -36,8 +36,10 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByConfirmationToken(token: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
+  confirmUserEmail(token: string): Promise<User | undefined>;
   
   // Journal operations
   getJournals(limit?: number, offset?: number): Promise<Journal[]>;
@@ -167,6 +169,20 @@ export class DatabaseStorage implements IStorage {
     const [user] = await db.select().from(users).where(eq(users.email, email));
     return user;
   }
+  
+  async getUserByConfirmationToken(token: string): Promise<User | undefined> {
+    // Find user by token and ensure it's not expired
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          eq(users.confirmationToken, token),
+          sql`${users.confirmationExpires} > NOW()`
+        )
+      );
+    return user;
+  }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
@@ -176,10 +192,32 @@ export class DatabaseStorage implements IStorage {
   async updateUser(id: number, userData: Partial<InsertUser>): Promise<User | undefined> {
     const [updatedUser] = await db
       .update(users)
-      .set({ ...userData, updatedAt: new Date() })
+      .set(userData)
       .where(eq(users.id, id))
       .returning();
     return updatedUser;
+  }
+  
+  async confirmUserEmail(token: string): Promise<User | undefined> {
+    // Get user by token first
+    const user = await this.getUserByConfirmationToken(token);
+    
+    if (!user) {
+      return undefined;
+    }
+    
+    // Update user to confirmed and clear token
+    const [confirmedUser] = await db
+      .update(users)
+      .set({
+        isConfirmed: true,
+        confirmationToken: null,
+        confirmationExpires: null
+      })
+      .where(eq(users.id, user.id))
+      .returning();
+    
+    return confirmedUser;
   }
 
   // Journal operations
