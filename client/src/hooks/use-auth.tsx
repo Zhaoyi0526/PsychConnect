@@ -6,6 +6,11 @@ import {
 } from "@tanstack/react-query";
 import { InsertUser, User } from "@shared/schema";
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
+
+// Extended User type with API response fields
+export interface AuthUser extends User {
+  emailVerified?: boolean;
+}
 import { useToast } from "@/hooks/use-toast";
 
 type AuthContextType = {
