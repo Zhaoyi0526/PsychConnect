@@ -7,6 +7,14 @@ import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { queryClient } from "@/lib/queryClient";
+import { User } from "@shared/schema";
+
+// Type augmentation to handle the emailVerified field returned by the API
+declare module "@shared/schema" {
+  interface User {
+    emailVerified?: boolean;
+  }
+}
 
 enum ConfirmationStatus {
   LOADING = 'loading',
@@ -23,7 +31,7 @@ const ConfirmEmailPage = () => {
   
   useEffect(() => {
     // If user is already logged in and their email is verified, redirect to home
-    if (user && user.isConfirmed) {
+    if (user && (user.isConfirmed || user.emailVerified)) {
       navigate('/');
       return;
     }
