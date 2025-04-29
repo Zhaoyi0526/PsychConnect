@@ -4,6 +4,7 @@ import NotFound from "@/pages/not-found";
 import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import AuthPage from "./pages/auth-page";
+import ConfirmEmailPage from "./pages/ConfirmEmailPage";
 import JournalList from "./pages/Journal/JournalList";
 import CreateJournal from "./pages/Journal/CreateJournal";
 import JournalDetail from "./pages/Journal/JournalDetail";
@@ -126,10 +127,17 @@ function App() {
       <LanguageProvider>
         <>
           <Switch>
-            {/* Auth route with special wrapper */}
+            {/* Auth routes with special wrapper */}
             <Route path="/auth">
               <ErrorBoundary fallback={<div className="p-8">Authentication service is not available. Please try again later.</div>}>
                 <AuthPage />
+              </ErrorBoundary>
+            </Route>
+            
+            {/* Email confirmation route */}
+            <Route path="/confirm-email">
+              <ErrorBoundary fallback={<div className="p-8">Email verification service is not available. Please try again later.</div>}>
+                <ConfirmEmailPage />
               </ErrorBoundary>
             </Route>
             

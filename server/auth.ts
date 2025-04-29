@@ -189,11 +189,42 @@ export function setupAuth(app: Express) {
       }
       
       // Return public user info only (exclude password and other sensitive fields)
-      const { password, ...publicUserInfo } = user;
+      const { password, confirmationToken, confirmationExpires, ...publicUserInfo } = user;
       res.status(200).json(publicUserInfo);
     } catch (error) {
       console.error("Error getting user by ID:", error);
       res.status(500).json({ message: "An unexpected error occurred" });
+    }
+  });
+  
+  // Email confirmation endpoint
+  app.get("/api/confirm", async (req, res) => {
+    try {
+      const { token } = req.query;
+      
+      if (!token || typeof token !== 'string') {
+        return res.status(400).json({ message: "Invalid confirmation token" });
+      }
+      
+      const user = await storage.confirmUserEmail(token);
+      
+      if (!user) {
+        return res.status(400).json({ message: "Token is invalid or expired" });
+      }
+      
+      // If the user is already logged in, update their session
+      if (req.isAuthenticated() && req.user?.id === user.id) {
+        req.user.isConfirmed = true;
+      }
+      
+      // Respond with success message
+      return res.status(200).json({ 
+        message: "Email confirmed successfully",
+        emailVerified: true
+      });
+    } catch (error) {
+      console.error("Confirmation error:", error);
+      return res.status(500).json({ message: "An error occurred during confirmation" });
     }
   });
 }
