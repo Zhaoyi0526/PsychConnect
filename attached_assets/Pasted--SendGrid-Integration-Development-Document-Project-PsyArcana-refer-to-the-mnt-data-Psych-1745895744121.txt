@@ -1,0 +1,192 @@
+# SendGrid Integration Development Document
+
+**Project:** PsyArcana (refer to the `/mnt/data/PsychConnect (1).zip` structure)
+
+**Purpose:** Implement email confirmation for new user registrations using SendGrid in your Replit environment.
+
+---
+
+## 1. Prerequisites
+
+- Domain `psyarcana.com` DNS authenticated with SendGrid (Steps 1–4 already completed).
+- SendGrid API Key created with **Mail Send** permissions.
+- A Replit project containing your web app (Node.js/Express) codebase.
+- Database in place to store users and confirmation tokens (e.g., MongoDB, PostgreSQL).
+
+## 2. Environment Configuration
+
+1. **Add Secrets in Replit:**
+   - In Replit sidebar, open **Secrets** (🔒) panel.
+   - Add key `SENDGRID_API_KEY` with your SendGrid API key.
+   - Add key `EMAIL_FROM` with value `no-reply@psyarcana.com`.
+   - (Optional) Add `FRONTEND_URL` pointing to your public URL, e.g. `https://psyarcana.com`.
+
+2. **Local `.env` (if used):**
+   ```env
+   SENDGRID_API_KEY=your_sendgrid_api_key_here
+   EMAIL_FROM=no-reply@psyarcana.com
+   FRONTEND_URL=https://psyarcana.com
+   ```
+
+> **Note:** Replit Secrets are injected into `process.env` at runtime.
+
+## 3. Dependencies
+
+In the Replit console (shell), install the SendGrid mail library:
+
+```bash
+npm install @sendgrid/mail
+```
+
+If your project uses **Yarn**:
+
+```bash
+yarn add @sendgrid/mail
+```
+
+## 4. Create a Mailer Utility
+
+1. **File:** `utils/mailer.js` (create if missing)
+2. **Contents:**
+
+```js
+// utils/mailer.js
+const sgMail = require('@sendgrid/mail');
+
+// Initialize SendGrid
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+/**
+ * Send a confirmation email to a new user.
+ * @param {string} to - Recipient email address.
+ * @param {string} token - Confirmation token.
+ * @param {string} firstName - (Optional) User's first name for personalization.
+ */
+async function sendConfirmationEmail(to, token, firstName = '') {
+  const confirmUrl = `${process.env.FRONTEND_URL}/confirm?token=${token}`;
+  const msg = {
+    to,
+    from: process.env.EMAIL_FROM,
+    subject: 'Confirm Your PsyArcana Account',
+    html: `
+      <p>Hi ${firstName || 'there'},</p>
+      <p>Welcome to PsyArcana! Please <a href="${confirmUrl}">click here to confirm your email address</a>.</p>
+      <p>If you did not sign up, please ignore this email.</p>
+    `
+  };
+
+  // Send mail
+  await sgMail.send(msg);
+}
+
+module.exports = { sendConfirmationEmail };
+```
+
+> **Tip:** To use a SendGrid Dynamic Template, replace `subject` and `html` with `templateId` and `dynamic_template_data` fields as per your template.
+
+## 5. Update Registration Flow
+
+In your registration controller or route (e.g., `routes/auth.js` or `controllers/authController.js`):
+
+1. **Generate** a unique confirmation token when creating the user (e.g., UUID, JWT, or random string stored in DB with expiration).
+2. **Store** the token alongside the user record (e.g., in a `confirmationToken` field).
+3. **Invoke** the mailer utility.
+
+```js
+// Example: routes/auth.js
+const express = require('express');
+const router = express.Router();
+const { sendConfirmationEmail } = require('../utils/mailer');
+const User = require('../models/User'); // Your user model
+const crypto = require('crypto');
+
+router.post('/register', async (req, res) => {
+  try {
+    const { email, password, firstName } = req.body;
+    // 1. Create user record (hashed password, etc.)
+    const newUser = new User({ email, password, firstName });
+
+    // 2. Generate confirmation token
+    const token = crypto.randomBytes(32).toString('hex');
+    newUser.confirmationToken = token;
+    newUser.confirmationExpires = Date.now() + 24*60*60*1000; // 24 hrs
+
+    await newUser.save();
+
+    // 3. Send confirmation email
+    await sendConfirmationEmail(email, token, firstName);
+
+    res.status(201).json({ message: 'Registration successful. Please check your email to confirm.' });
+  } catch (error) {
+    console.error('Registration Error:', error);
+    res.status(500).json({ error: 'Server error during registration.' });
+  }
+});
+
+module.exports = router;
+```
+
+> **Be sure** your `User` schema/model includes `confirmationToken` and `confirmationExpires` fields.
+
+## 6. Implement Email Confirmation Endpoint
+
+Create a route to handle the confirmation link click (e.g., `GET /confirm`):
+
+```js
+// routes/confirm.js
+const express = require('express');
+const router = express.Router();
+const User = require('../models/User');
+
+router.get('/confirm', async (req, res) => {
+  try {
+    const { token } = req.query;
+    // Find user by token and ensure not expired
+    const user = await User.findOne({
+      confirmationToken: token,
+      confirmationExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+      return res.status(400).send('Token is invalid or expired.');
+    }
+
+    // Confirm user
+    user.isConfirmed = true;
+    user.confirmationToken = undefined;
+    user.confirmationExpires = undefined;
+    await user.save();
+
+    // Redirect to login or success page
+    res.redirect(`${process.env.FRONTEND_URL}/confirmation-success`);
+  } catch (error) {
+    console.error('Confirmation Error:', error);
+    res.status(500).send('Server error.');
+  }
+});
+
+module.exports = router;
+```
+
+- **Update** your main `app.js` or `server.js` to mount this new route:
+  ```js
+  const confirmRoutes = require('./routes/confirm');
+  app.use('/', confirmRoutes);
+  ```
+
+## 7. Testing End-to-End
+
+1. **Register** a new user via the UI or API client.  
+2. **Check** your email inbox (and spam) for the confirmation message.  
+3. **Click** the confirmation link; verify redirection to success page.  
+4. **Verify** in the database that `isConfirmed` is now `true` and token fields cleared.
+
+## 8. Monitoring & Error Handling
+
+- **Log** email send failures (e.g., wrap `sendConfirmationEmail` in try/catch).  
+- **Expose** metrics or alerts in Replit logs for recurring failures.  
+- **Consider** adding retry logic or fallback notifications.
+
+---
+
+With this document, your Replit team can implement the remaining steps to fully enable user confirmation emails via SendGrid. Let me know if you need clarifications or adjustments!

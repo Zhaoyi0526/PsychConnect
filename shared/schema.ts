@@ -13,6 +13,9 @@ export const users = pgTable("users", {
   bio: text("bio"),
   role: text("role").default("user"), // "user", "moderator", "admin", "expert"
   preferences: json("preferences").default({}),
+  isConfirmed: boolean("is_confirmed").default(false),
+  confirmationToken: text("confirmation_token"),
+  confirmationExpires: timestamp("confirmation_expires"),
   createdAt: timestamp("created_at").defaultNow()
 });
 
