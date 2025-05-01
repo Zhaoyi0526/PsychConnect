@@ -7,6 +7,14 @@ import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
 import { sendConfirmationEmail } from "./utils/mailer";
+import {
+  storePendingUser,
+  getPendingUserByToken,
+  getPendingUserByEmail,
+  getPendingUserByUsername,
+  removePendingUser,
+  refreshPendingUserToken
+} from "./pendingUsers";
 
 declare global {
   namespace Express {
@@ -89,43 +97,43 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
+      // Check for existing users in both database and pending registrations
       const existingUser = await storage.getUserByUsername(req.body.username);
-      if (existingUser) {
+      const pendingUser = getPendingUserByUsername(req.body.username);
+      
+      if (existingUser || pendingUser) {
         return res.status(400).json({ message: "Username already exists" });
       }
 
       const existingEmail = await storage.getUserByEmail(req.body.email);
-      if (existingEmail) {
+      const pendingEmail = getPendingUserByEmail(req.body.email);
+      
+      if (existingEmail || pendingEmail) {
         return res.status(400).json({ message: "Email already in use" });
       }
       
-      // Generate confirmation token
-      const { token, expiresAt } = generateConfirmationToken();
-
-      // Create user with confirmation token
-      const user = await storage.createUser({
+      // Hash the password
+      const hashedPassword = await hashPassword(req.body.password);
+      
+      // Store user in pendingUsers (not in database yet) and get verification token
+      const { token, expiresAt } = storePendingUser({
         ...req.body,
-        password: await hashPassword(req.body.password),
-        confirmationToken: token,
-        confirmationExpires: expiresAt,
-        isConfirmed: false
+        password: hashedPassword,
       });
       
       // Send confirmation email
       try {
-        await sendConfirmationEmail(user.email, token, user.fullName);
-        console.log(`Confirmation email sent to ${user.email}`);
+        await sendConfirmationEmail(req.body.email, token, req.body.fullName || '');
+        console.log(`Confirmation email sent to ${req.body.email}`);
       } catch (emailError) {
         console.error('Failed to send confirmation email:', emailError);
         // Continue with registration even if email sending fails
       }
 
-      // Return registration success without logging in the user
-      // The user will only be logged in after email verification
-      const { password, confirmationToken, confirmationExpires, ...safeUser } = user;
-        
+      // Return registration success without user details
       res.status(201).json({
-        ...safeUser,
+        username: req.body.username,
+        email: req.body.email,
         emailVerificationSent: true,
         requiresEmailVerification: true
       });
@@ -217,18 +225,56 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Invalid confirmation token" });
       }
       
-      const user = await storage.confirmUserEmail(token);
+      // First check if this is a token for a pending user (not yet in database)
+      const pendingUser = getPendingUserByToken(token);
       
-      if (!user) {
+      if (pendingUser) {
+        // Create the user in the actual database
+        const user = await storage.createUser({
+          username: pendingUser.username,
+          email: pendingUser.email,
+          password: pendingUser.password,
+          fullName: pendingUser.fullName,
+          role: 'user',
+          isConfirmed: true, // They're confirming now, so mark as confirmed
+          // No need for confirmation token/expires anymore
+        });
+        
+        // Remove the pending user from memory
+        removePendingUser(pendingUser);
+        
+        // Log the user in automatically
+        req.login(user, (err) => {
+          if (err) {
+            console.error("Auto-login after email confirmation failed:", err);
+            // Continue despite login failure - user can still manually log in
+          }
+        });
+        
+        // Remove sensitive fields from response
+        const { password, ...safeUser } = user;
+        
+        // Respond with success message and user data
+        return res.status(200).json({ 
+          message: "Email confirmed successfully",
+          emailVerified: true,
+          user: safeUser
+        });
+      }
+      
+      // If not found in pending users, try the old flow (for backward compatibility)
+      const existingUser = await storage.confirmUserEmail(token);
+      
+      if (!existingUser) {
         return res.status(400).json({ message: "Token is invalid or expired" });
       }
       
       // If the user is already logged in, update their session
-      if (req.isAuthenticated() && req.user?.id === user.id) {
+      if (req.isAuthenticated() && req.user?.id === existingUser.id) {
         req.user.isConfirmed = true;
       } else {
         // Otherwise, log the user in automatically
-        req.login(user, (err) => {
+        req.login(existingUser, (err) => {
           if (err) {
             console.error("Auto-login after email confirmation failed:", err);
             // Continue despite login failure - user can still manually log in
@@ -237,7 +283,7 @@ export function setupAuth(app: Express) {
       }
       
       // Remove sensitive fields from response
-      const { password, confirmationToken, confirmationExpires, ...safeUser } = user;
+      const { password, confirmationToken, confirmationExpires, ...safeUser } = existingUser;
       
       // Respond with success message and user data
       return res.status(200).json({ 
@@ -260,7 +306,24 @@ export function setupAuth(app: Express) {
         return res.status(400).json({ message: "Email is required" });
       }
       
-      // Get user by email
+      // First check in pending users (not in database yet)
+      const pendingUser = getPendingUserByEmail(email);
+      
+      if (pendingUser) {
+        // Refresh token for pending user
+        const tokenInfo = refreshPendingUserToken(email);
+        
+        if (!tokenInfo) {
+          throw new Error("Failed to refresh pending user token");
+        }
+        
+        // Send new confirmation email
+        await sendConfirmationEmail(email, tokenInfo.token, pendingUser.fullName || '');
+        
+        return res.status(200).json({ message: "Verification email has been resent" });
+      }
+      
+      // If not in pending users, try the database (backward compatibility)
       const user = await storage.getUserByEmail(email);
       
       if (!user) {
