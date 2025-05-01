@@ -1,0 +1,87 @@
+# Replit Debug & Fix: Custom Domain “ERR_CONNECTION_CLOSED” Issue
+
+**Context:** Users report that `https://psyarcana.com/confirm?...` resolves to Replit (76.76.21.21) but immediately closes the connection (ERR_CONNECTION_CLOSED). This indicates Replit’s proxy is not routing traffic to the app for this host.
+
+---
+
+## Objective
+Provide a clear, step‑by‑step debugging and configuration checklist for Replit engineers to bind the custom domain `psyarcana.com` correctly, provision SSL, and ensure the Express (or equivalent) server is reachable on the expected port and interface.
+
+---
+
+## 1. Verify DNS Resolution
+
+1. From Replit’s shell or an external terminal, run:
+   ```bash
+   dig psyarcana.com +short @dns1.namecheaphosting.com
+   ```
+2. Confirm it returns **76.76.21.21**.  
+   - If not, re‑check Namecheap’s BasicDNS settings and A‑record for `@`.
+
+---
+
+## 2. Confirm Custom Domain Binding in Replit
+
+1. In the Replit IDE sidebar, click **🔧 Tools → Custom Domains**.  
+2. Ensure `psyarcana.com` is listed with status **Pending** or **Verified**.
+3. If **Pending**, click **Verify** and follow the on-screen DNS record instructions (add TXT or CNAME to Namecheap).  
+4. Wait until Replit displays a green **Verified** badge.
+
+---
+
+## 3. Check SSL Certificate Provisioning
+
+1. After domain verification, Replit auto‑requests an SSL cert via Let’s Encrypt.  
+2. In **Custom Domains**, ensure status transitions to **Secure** within 5–15 minutes.  
+3. If it stalls >30 min, contact Replit support with the domain name and request a manual certificate re‑issue.
+
+---
+
+## 4. Validate Server Binding & Port Configuration
+
+1. Open your server entry point (e.g., `server.js` or `app.js`).  
+2. Confirm you’re binding to `0.0.0.0` and using `process.env.PORT`:  
+   ```js
+   const port = process.env.PORT || 3000;
+   app.listen(port, '0.0.0.0', () =>
+     console.log(`Listening on port ${port}`)
+   );
+   ```
+3. Redeploy/restart the Repl and watch the console logs for the `Listening on port …` message.
+
+---
+
+## 5. Examine Replit Console & Proxy Logs
+
+1. In the **Console** tab, search for any errors on startup or binding failures.  
+2. In **Logs** (if available), filter by `psyarcana.com` or by socket/proxy errors.  
+3. Note any `ECONNREFUSED`, `EADDRNOTAVAIL`, or related errors indicating the host or port was unreachable.
+
+---
+
+## 6. Force Rebuild & Cache Clear
+
+1. In **Shell**, run:
+   ```bash
+   rm -rf .replit.nix && mv .replit backup_replit && repl reload
+   ```
+2. Alternatively, click **Repl → Restart Repl** in the IDE menu.  
+3. This ensures no stale configuration is blocking the custom‑domain proxy.
+
+---
+
+## 7. End‑to‑End Test
+
+1. After SSL shows **Secure**, open a private/incognito window and navigate to:
+   ```
+   https://psyarcana.com/confirm?token=TEST
+   ```
+2. Confirm that the Express route responds (even if it returns a 400 for an invalid token).  
+3. If you see your server’s 400/200 HTML or JSON response, the fix is complete.
+
+---
+
+**Outcome:** Following these debug steps will ensure that Replit’s proxy recognizes and serves `psyarcana.com` traffic, SSL is provisioned, and your Node.js server is reachable—eliminating the `ERR_CONNECTION_CLOSED` error.  
+
+Let me know if further support or clarification is needed!
+
