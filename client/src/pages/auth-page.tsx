@@ -164,18 +164,32 @@ const AuthPage = () => {
       // Remove confirmPassword as it's not needed in the API call
       const { confirmPassword, ...userData } = data;
       
-      // Set flag to indicate we just registered (for email verification notification)
-      sessionStorage.setItem('justRegistered', 'true');
+      // Store registration data temporarily for use in the waiting page
+      sessionStorage.setItem('registrationEmail', userData.email);
+      sessionStorage.setItem('registrationUsername', userData.username);
       
-      // Use the register mutation from the auth context
-      registerMutation.mutate(userData);
+      // Use a customized version of the register function that won't auto-redirect
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(userData)
+      });
       
-      // The register mutation in useAuth already handles toast notifications
-      // and redirects, so we don't need to do it here
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Registration failed');
+      }
+      
+      // On successful registration, redirect to the waiting page
+      window.location.href = '/email-verification-waiting';
+      
     } catch (error) {
       console.error("Registration error:", error);
-      // Toast notifications are already handled in the registerMutation
-    } finally {
+      toast({
+        title: "Registration failed",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive",
+      });
       setIsSubmitting(false);
     }
   };

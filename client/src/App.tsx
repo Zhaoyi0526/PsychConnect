@@ -5,6 +5,7 @@ import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import AuthPage from "./pages/auth-page";
 import ConfirmEmailPage from "./pages/ConfirmEmailPage";
+import EmailVerificationWaiting from "./pages/EmailVerificationWaiting";
 import JournalList from "./pages/Journal/JournalList";
 import CreateJournal from "./pages/Journal/CreateJournal";
 import JournalDetail from "./pages/Journal/JournalDetail";
@@ -138,6 +139,20 @@ function App() {
             <Route path="/confirm-email">
               <ErrorBoundary fallback={<div className="p-8">Email verification service is not available. Please try again later.</div>}>
                 <ConfirmEmailPage />
+              </ErrorBoundary>
+            </Route>
+            
+            {/* Email verification waiting page */}
+            <Route path="/email-verification-waiting">
+              <ErrorBoundary fallback={<div className="p-8">Email verification waiting service is not available. Please try again later.</div>}>
+                {
+                  // Use the stored email and username from registration
+                  () => {
+                    const email = sessionStorage.getItem('registrationEmail') || '';
+                    const username = sessionStorage.getItem('registrationUsername') || '';
+                    return <EmailVerificationWaiting email={email} username={username} />;
+                  }
+                }
               </ErrorBoundary>
             </Route>
             
