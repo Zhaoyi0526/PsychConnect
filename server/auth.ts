@@ -54,8 +54,19 @@ export function setupAuth(app: Express) {
   if (process.env.NODE_ENV === 'development') {
     app.get('/api/debug/pending-users', (req, res) => {
       try {
+        try {
+          // This is a workaround to check if the function is defined
+          const functionExists = typeof getAllPendingUsers === 'function';
+          console.log(`DEBUG: getAllPendingUsers function exists: ${functionExists}`);
+        } catch (e) {
+          console.log('DEBUG: Error checking function:', e);
+        }
+        
         // Get all pending users directly
+        console.log('DEBUG: About to call getAllPendingUsers()');
         const pendingUsers = getAllPendingUsers();
+        console.log(`DEBUG: Got pendingUsers, count: ${pendingUsers.length}`);
+        
         const allPendingUsers = pendingUsers.map(user => ({
           username: user.username,
           email: user.email,
@@ -63,10 +74,13 @@ export function setupAuth(app: Express) {
           expiresAt: user.expiresAt
         }));
         
-        res.json(allPendingUsers);
+        res.json({ 
+          count: allPendingUsers.length,
+          users: allPendingUsers 
+        });
       } catch (error) {
         console.error('Debug endpoint error:', error);
-        res.status(500).json({ error: 'Internal Server Error' });
+        res.status(500).json({ error: 'Internal Server Error', message: String(error) });
       }
     });
   }
@@ -142,6 +156,9 @@ export function setupAuth(app: Express) {
         ...req.body,
         password: hashedPassword,
       });
+      
+      // Debug log
+      console.log('DEBUG: Pending users after registration:', getAllPendingUsers().length);
       
       // Send confirmation email
       try {

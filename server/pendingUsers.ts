@@ -51,6 +51,11 @@ export function storePendingUser(userData: Omit<InsertUser, 'confirmationToken' 
   pendingUsersByEmail.set(userData.email.toLowerCase(), pendingUser);
   pendingUsersByUsername.set(userData.username.toLowerCase(), pendingUser);
   
+  // Debug logs
+  console.log(`DEBUG: Stored pending user ${userData.username}`);
+  console.log(`DEBUG: Current pending users count: ${pendingUsersByToken.size}`);
+  console.log(`DEBUG: Current email maps count: ${pendingUsersByEmail.size}`);
+  
   return { token, expiresAt };
 }
 
