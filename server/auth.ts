@@ -49,6 +49,34 @@ function generateConfirmationToken() {
 }
 
 export function setupAuth(app: Express) {
+  // TEMPORARY DEBUG ENDPOINT - REMOVE IN PRODUCTION
+  if (process.env.NODE_ENV === 'development') {
+    app.get('/api/debug/pending-users', (req, res) => {
+      try {
+        const allPendingUsers = [];
+        
+        // Get all pending users by email using our imported functions
+        const emails = ['tester1@example.com', 'tester2@example.com']; // Testing
+        for (const email of emails) {
+          const user = getPendingUserByEmail(email);
+          if (user) {
+            allPendingUsers.push({
+              username: user.username,
+              email: user.email,
+              token: user.token,
+              expiresAt: user.expiresAt
+            });
+          }
+        }
+        
+        res.json(allPendingUsers);
+      } catch (error) {
+        console.error('Debug endpoint error:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+      }
+    });
+  }
+  
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "mindelix-secret-key",
     resave: false,
