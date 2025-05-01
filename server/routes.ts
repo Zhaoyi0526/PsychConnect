@@ -2619,33 +2619,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // and possibly run an initial update if we're in development mode
   initResourceScraper();
 
-  // Handle email confirmation endpoint with direct HTML response
+  // Handle email confirmation endpoint with simple redirect
   app.get('/confirm-email', async (req: Request, res: Response) => {
     try {
       const token = req.query.token as string;
       
       if (!token) {
-        return res.status(400).send(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta http-equiv="refresh" content="3;url=${process.env.FRONTEND_URL || ''}" />
-              <title>Verification Failed</title>
-              <style>
-                body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
-                h1 { color: #e53e3e; }
-                .container { max-width: 600px; margin: 0 auto; }
-              </style>
-            </head>
-            <body>
-              <div class="container">
-                <h1>Verification Failed</h1>
-                <p>The verification link is invalid. Missing token parameter.</p>
-                <p>Redirecting to homepage...</p>
-              </div>
-            </body>
-          </html>
-        `);
+        return res.status(400).send('Token missing');
       }
 
       // First check if this is a token for a pending user (not yet in database)
@@ -2673,75 +2653,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (success) {
-        // Return a simple HTML page with auto-redirect
-        return res.send(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta http-equiv="refresh" content="3;url=${process.env.FRONTEND_URL || ''}/?confirmed=true" />
-              <title>Email Confirmed</title>
-              <style>
-                body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
-                h1 { color: #2C9678; }
-                .container { max-width: 600px; margin: 0 auto; }
-              </style>
-            </head>
-            <body>
-              <div class="container">
-                <h1>Email Confirmed!</h1>
-                <p>Your email has been verified successfully.</p>
-                <p>Redirecting to PsyArcana...</p>
-              </div>
-            </body>
-          </html>
-        `);
+        // Redirect with success flag as per the dev guide
+        return res.redirect(`${process.env.FRONTEND_URL || ''}/?confirmed=true`);
       } else {
         // Token invalid or expired
-        return res.status(400).send(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta http-equiv="refresh" content="5;url=${process.env.FRONTEND_URL || ''}" />
-              <title>Verification Failed</title>
-              <style>
-                body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
-                h1 { color: #e53e3e; }
-                .container { max-width: 600px; margin: 0 auto; }
-              </style>
-            </head>
-            <body>
-              <div class="container">
-                <h1>Verification Failed</h1>
-                <p>The verification link is invalid or has expired.</p>
-                <p>Redirecting to homepage...</p>
-              </div>
-            </body>
-          </html>
-        `);
+        return res.status(400).send('Invalid or expired token');
       }
     } catch (error) {
       console.error('Email confirmation error:', error);
-      return res.status(500).send(`
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <meta http-equiv="refresh" content="5;url=${process.env.FRONTEND_URL || ''}" />
-            <title>Verification Error</title>
-            <style>
-              body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
-              h1 { color: #e53e3e; }
-              .container { max-width: 600px; margin: 0 auto; }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <h1>Verification Error</h1>
-              <p>An unexpected error occurred during email verification.</p>
-              <p>Redirecting to homepage...</p>
-            </div>
-          </body>
-        </html>
-      `);
+      return res.status(500).send('An error occurred during email confirmation');
     }
   });
 

@@ -1,0 +1,95 @@
+# Dev Guide: Fix 404 on `/confirm-email` Endpoint
+
+**Objective:** Ensure the Express server handles the `/confirm-email` path to verify user tokens and redirect to the home page with a success indicator.
+
+---
+
+## 1. Update Confirmation Link in Mailer
+
+**File:** `utils/mailer.js`
+
+1. Locate the code that constructs the confirmation URL:  
+   ```js
+   // Before:
+   const confirmUrl = `${process.env.FRONTEND_URL}/confirm?token=${token}`;
+   ```
+2. Change the path from `/confirm` to `/confirm-email`:  
+   ```js
+   // After:
+   const confirmUrl = `${process.env.FRONTEND_URL}/confirm-email?token=${token}`;
+   ```
+3. Save the file.
+
+---
+
+## 2. Add `/confirm-email` Route Handler
+
+**File:** `routes/confirm.js` (or `routes/auth.js`)
+
+1. If you don’t have a `routes/confirm.js` file, create it.  
+2. Add the following code (or modify existing handler):
+   ```js
+   const express = require('express');
+   const router = express.Router();
+   const User = require('../models/User');
+
+   router.get('/confirm-email', async (req, res) => {
+     const { token } = req.query;
+     if (!token) return res.status(400).send('Token missing');
+
+     // 1. Find user by token and check expiration
+     const user = await User.findOne({
+       confirmationToken: token,
+       confirmationExpires: { $gt: Date.now() }
+     });
+     if (!user) {
+       return res.status(400).send('Invalid or expired token');
+     }
+
+     // 2. Mark as confirmed
+     user.isConfirmed = true;
+     user.confirmationToken = undefined;
+     user.confirmationExpires = undefined;
+     await user.save();
+
+     // 3. Redirect with success flag
+     return res.redirect(`${process.env.FRONTEND_URL}/?confirmed=true`);
+   });
+
+   module.exports = router;
+   ```
+3. Save the file.
+
+---
+
+## 3. Mount the Route at Root
+
+**File:** `server.js` (or `app.js`)
+
+1. Import the new router at the top:
+   ```js
+   const confirmRoutes = require('./routes/confirm');
+   ```
+2. Ensure you mount it **without** a prefix so that `/confirm-email` maps correctly:
+   ```js
+   app.use('/', confirmRoutes);
+   ```
+3. If you mount under a prefix (e.g. `/auth`), then update the confirmation URL in the mailer accordingly.
+4. Save the file.
+
+---
+
+## 4. Restart & Test
+
+1. In Replit, commit your changes and restart the Repl (or click **Run**).  
+2. From a browser or Postman, visit:
+   ```
+   https://psyarcana.com/confirm-email?token=TEST123
+   ```
+   You should get either a 400 (for invalid token) or a 302 redirect to `/?confirmed=true`.
+3. Verify in the database that a valid token leads to `isConfirmed=true` on the User record.
+
+---
+
+**Result:** The 404 error will be resolved, and users clicking the confirmation email link will be processed and redirected back to the home page with a success flag.
+
