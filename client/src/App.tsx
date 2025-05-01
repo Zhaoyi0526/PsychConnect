@@ -132,10 +132,8 @@ const PsychTestResultsWrapper = () => {
 
 function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <>
-          <Switch>
+    <>
+      <Switch>
             {/* Auth routes with special wrapper */}
             <Route path="/auth">
               <ErrorBoundary fallback={<div className="p-8">Authentication service is not available. Please try again later.</div>}>
@@ -291,8 +289,6 @@ function App() {
           </Switch>
           <Toaster />
         </>
-      </LanguageProvider>
-    </ThemeProvider>
   );
 }
 
