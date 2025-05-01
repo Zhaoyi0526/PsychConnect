@@ -5,7 +5,7 @@ import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import AuthPage from "./pages/auth-page";
 import ConfirmEmailPage from "./pages/ConfirmEmailPage";
-import EmailVerificationWaiting from "./pages/EmailVerificationWaiting";
+import EmailVerificationWaitingWithAuth from "./pages/EmailVerificationWaiting";
 import JournalList from "./pages/Journal/JournalList";
 import CreateJournal from "./pages/Journal/CreateJournal";
 import JournalDetail from "./pages/Journal/JournalDetail";
@@ -39,7 +39,7 @@ function VerificationWaitingWrapper() {
   const email = typeof window !== 'undefined' ? sessionStorage.getItem('registrationEmail') || '' : '';
   const username = typeof window !== 'undefined' ? sessionStorage.getItem('registrationUsername') || '' : '';
   
-  return <EmailVerificationWaiting email={email} username={username} />;
+  return <EmailVerificationWaitingWithAuth email={email} username={username} />;
 }
 
 const JournalDetailWrapper = () => {
@@ -151,6 +151,7 @@ function App() {
         {/* Email verification waiting page */}
         <Route path="/email-verification-waiting">
           <ErrorBoundary fallback={<div className="p-8">Email verification waiting service is not available. Please try again later.</div>}>
+            {/* No need for protected route as this is for unverified users, but we still need auth context */}
             <VerificationWaitingWrapper />
           </ErrorBoundary>
         </Route>

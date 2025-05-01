@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, Mail, CheckCircle, Copy, RefreshCw, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, AuthProvider } from "@/hooks/use-auth";
 import { queryClient } from "@/lib/queryClient";
 
 enum VerificationStatus {
@@ -256,4 +256,13 @@ const EmailVerificationWaiting = ({ email, username }: EmailVerificationWaitingP
   );
 };
 
-export default EmailVerificationWaiting;
+// Create a wrapper component that includes the AuthProvider
+const EmailVerificationWaitingWithAuth = (props: EmailVerificationWaitingProps) => {
+  return (
+    <AuthProvider>
+      <EmailVerificationWaiting {...props} />
+    </AuthProvider>
+  );
+};
+
+export default EmailVerificationWaitingWithAuth;
