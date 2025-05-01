@@ -5,7 +5,7 @@ import MainLayout from "./components/layout/MainLayout";
 import Home from "./pages/Home";
 import AuthPage from "./pages/auth-page";
 import ConfirmEmailPage from "./pages/ConfirmEmailPage";
-import EmailVerificationWaitingWithAuth from "./pages/EmailVerificationWaiting";
+import EmailVerificationWaiting from "./pages/EmailVerificationWaiting";
 import JournalList from "./pages/Journal/JournalList";
 import CreateJournal from "./pages/Journal/CreateJournal";
 import JournalDetail from "./pages/Journal/JournalDetail";
@@ -39,7 +39,7 @@ function VerificationWaitingWrapper() {
   const email = typeof window !== 'undefined' ? sessionStorage.getItem('registrationEmail') || '' : '';
   const username = typeof window !== 'undefined' ? sessionStorage.getItem('registrationUsername') || '' : '';
   
-  return <EmailVerificationWaitingWithAuth email={email} username={username} />;
+  return <EmailVerificationWaiting email={email} username={username} />;
 }
 
 const JournalDetailWrapper = () => {
