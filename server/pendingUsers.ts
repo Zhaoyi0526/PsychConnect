@@ -17,6 +17,11 @@ const pendingUsersByToken: Map<string, PendingUser> = new Map();
 const pendingUsersByEmail: Map<string, PendingUser> = new Map();
 const pendingUsersByUsername: Map<string, PendingUser> = new Map();
 
+// For debugging only - do not use in production
+export function getAllPendingUsers(): PendingUser[] {
+  return Array.from(pendingUsersByToken.values());
+}
+
 // Generate a secure verification token
 export function generateVerificationToken(): { token: string; expiresAt: Date } {
   const token = randomBytes(32).toString('hex');

@@ -13,7 +13,8 @@ import {
   getPendingUserByEmail,
   getPendingUserByUsername,
   removePendingUser,
-  refreshPendingUserToken
+  refreshPendingUserToken,
+  getAllPendingUsers
 } from "./pendingUsers";
 
 declare global {
@@ -53,21 +54,14 @@ export function setupAuth(app: Express) {
   if (process.env.NODE_ENV === 'development') {
     app.get('/api/debug/pending-users', (req, res) => {
       try {
-        const allPendingUsers = [];
-        
-        // Get all pending users by email using our imported functions
-        const emails = ['tester1@example.com', 'tester2@example.com']; // Testing
-        for (const email of emails) {
-          const user = getPendingUserByEmail(email);
-          if (user) {
-            allPendingUsers.push({
-              username: user.username,
-              email: user.email,
-              token: user.token,
-              expiresAt: user.expiresAt
-            });
-          }
-        }
+        // Get all pending users directly
+        const pendingUsers = getAllPendingUsers();
+        const allPendingUsers = pendingUsers.map(user => ({
+          username: user.username,
+          email: user.email,
+          token: user.token,
+          expiresAt: user.expiresAt
+        }));
         
         res.json(allPendingUsers);
       } catch (error) {
