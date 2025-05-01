@@ -40,6 +40,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
   confirmUserEmail(token: string): Promise<User | undefined>;
+  updateUserConfirmationToken(userId: number, token: string, expiresAt: Date): Promise<User | undefined>;
   
   // Journal operations
   getJournals(limit?: number, offset?: number): Promise<Journal[]>;
@@ -218,6 +219,21 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return confirmedUser;
+  }
+  
+  async updateUserConfirmationToken(userId: number, token: string, expiresAt: Date): Promise<User | undefined> {
+    // Update user with new confirmation token
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        confirmationToken: token,
+        confirmationExpires: expiresAt,
+        isConfirmed: false
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    return updatedUser;
   }
 
   // Journal operations

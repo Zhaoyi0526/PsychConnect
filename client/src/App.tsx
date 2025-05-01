@@ -34,6 +34,19 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider } from "./context/LanguageContext";
 
 // Route parameter wrappers
+const VerificationWaitingWrapper = () => {
+  return (
+    <>
+      {typeof window !== 'undefined' && (
+        <EmailVerificationWaiting 
+          email={sessionStorage.getItem('registrationEmail') || ''} 
+          username={sessionStorage.getItem('registrationUsername') || ''} 
+        />
+      )}
+    </>
+  );
+};
+
 const JournalDetailWrapper = () => {
   const [, params] = useRoute<{ id: string }>("/journals/:id");
   const id = params?.id || "1";
@@ -145,14 +158,7 @@ function App() {
             {/* Email verification waiting page */}
             <Route path="/email-verification-waiting">
               <ErrorBoundary fallback={<div className="p-8">Email verification waiting service is not available. Please try again later.</div>}>
-                {
-                  // Use the stored email and username from registration
-                  () => {
-                    const email = sessionStorage.getItem('registrationEmail') || '';
-                    const username = sessionStorage.getItem('registrationUsername') || '';
-                    return <EmailVerificationWaiting email={email} username={username} />;
-                  }
-                }
+                <VerificationWaitingWrapper />
               </ErrorBoundary>
             </Route>
             

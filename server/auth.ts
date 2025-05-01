@@ -250,4 +250,50 @@ export function setupAuth(app: Express) {
       return res.status(500).json({ message: "An error occurred during confirmation" });
     }
   });
+  
+  // Endpoint to resend verification email
+  app.post("/api/resend-verification", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      // Get user by email
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user) {
+        // For security reasons, don't reveal if the email exists or not
+        return res.status(200).json({ message: "If your email is registered, a verification link has been sent" });
+      }
+      
+      // Check if already verified
+      if (user.isConfirmed) {
+        return res.status(400).json({ message: "Email is already verified" });
+      }
+      
+      // Generate new confirmation token
+      const { token, expiresAt } = generateConfirmationToken();
+      
+      // Update user with new token
+      const updatedUser = await storage.updateUserConfirmationToken(user.id, token, expiresAt);
+      
+      if (!updatedUser) {
+        throw new Error("Failed to update user confirmation token");
+      }
+      
+      // Send new confirmation email
+      const emailSent = await sendConfirmationEmail(user.email, token, user.fullName || '');
+      
+      if (!emailSent) {
+        throw new Error("Failed to send confirmation email");
+      }
+      
+      return res.status(200).json({ message: "Verification email has been resent" });
+    } catch (error) {
+      console.error("Resend verification error:", error);
+      return res.status(500).json({ message: "An error occurred while resending the verification email" });
+    }
+  });
 }
