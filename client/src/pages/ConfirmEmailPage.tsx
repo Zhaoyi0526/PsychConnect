@@ -24,59 +24,55 @@ const ConfirmEmailPage = () => {
   const { user } = useAuth();
   
   useEffect(() => {
+    // Check if the user was redirected after successful confirmation
+    const urlParams = new URLSearchParams(window.location.search);
+    const confirmed = urlParams.get('confirmed') === 'true';
+    
+    if (confirmed) {
+      setStatus(ConfirmationStatus.SUCCESS);
+      setMessage('Your email has been verified successfully!');
+      
+      // Auto-redirect to home or login after a short delay
+      setTimeout(() => {
+        toast({
+          title: 'Email Verified!',
+          description: 'You can now log in to your PsyArcana account.',
+          variant: 'default',
+        });
+        // Redirect to auth page for login
+        navigate('/auth');
+      }, 2000);
+      return;
+    }
+    
     // If user is already logged in and their email is verified, redirect to home
     if (user && (user.isConfirmed || (user as AuthUser).emailVerified)) {
       navigate('/');
       return;
     }
 
-    const verifyEmail = async () => {
-      try {
-        // Get token from URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
-        
-        if (!token) {
+    // If there's a token in the URL, this is a direct access to the confirmation page
+    // instead of being redirected from the confirmation endpoint
+    const token = urlParams.get('token');
+    if (token) {
+      // Just show a message that the confirmation process is happening
+      setStatus(ConfirmationStatus.LOADING);
+      setMessage('Processing your email verification...');
+      
+      // The server should handle the token and redirect back to this page with ?confirmed=true
+      // If we're still here after a few seconds, show an error
+      setTimeout(() => {
+        if (status === ConfirmationStatus.LOADING) {
           setStatus(ConfirmationStatus.ERROR);
-          setMessage('Invalid verification link. Token is missing.');
-          return;
+          setMessage('Verification process is taking longer than expected. Please try logging in or contact support if you continue to have issues.');
         }
-        
-        // Call the API to verify the email
-        const response = await fetch(`/api/confirm?token=${token}`);
-        const data = await response.json();
-        
-        if (response.ok) {
-          setStatus(ConfirmationStatus.SUCCESS);
-          setMessage(data.message || 'Your email has been verified successfully!');
-          
-          // If the server sent user data, update the auth state by invalidating the user query
-          if (data.user) {
-            queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-
-            // Auto-redirect to home after a short delay
-            setTimeout(() => {
-              toast({
-                title: 'Welcome to PsyArcana!',
-                description: 'You have been automatically logged in.',
-                variant: 'default',
-              });
-              navigate('/');
-            }, 2000);
-          }
-        } else {
-          setStatus(ConfirmationStatus.ERROR);
-          setMessage(data.message || 'Failed to verify your email. The link may be expired.');
-        }
-      } catch (error) {
-        console.error('Email verification error:', error);
-        setStatus(ConfirmationStatus.ERROR);
-        setMessage('An unexpected error occurred while verifying your email.');
-      }
-    };
-    
-    verifyEmail();
-  }, [navigate, toast, user]);
+      }, 5000);
+    } else if (!confirmed) {
+      // No token and not confirmed - invalid access to this page
+      setStatus(ConfirmationStatus.ERROR);
+      setMessage('Invalid access to verification page. If you received a verification email, please click the link in the email.');
+    }
+  }, [navigate, toast, user, status]);
   
   const renderContent = () => {
     switch (status) {
@@ -96,7 +92,7 @@ const ConfirmEmailPage = () => {
               <AlertDescription className="text-green-700 ml-2">{message}</AlertDescription>
             </Alert>
             <div className="flex flex-col items-center justify-center py-2">
-              <p className="text-center text-muted-foreground mb-4">You're being redirected to the homepage...</p>
+              <p className="text-center text-muted-foreground mb-4">You're being redirected to sign in...</p>
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
             </div>
           </div>

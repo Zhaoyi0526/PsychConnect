@@ -2,6 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { fetchTopResourceTopics, getResourceTopicById, getResourceTopicsByType, initResourceScraper } from './services/resourceScraper';
+import { getPendingUserByToken, removePendingUser } from './pendingUsers';
 import { db } from './db';
 import { eq, and, inArray } from 'drizzle-orm';
 import { userInteractions, users } from '@shared/schema';
