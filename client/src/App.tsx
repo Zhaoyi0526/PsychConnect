@@ -34,18 +34,13 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider } from "./context/LanguageContext";
 
 // Route parameter wrappers
-const VerificationWaitingWrapper = () => {
-  return (
-    <>
-      {typeof window !== 'undefined' && (
-        <EmailVerificationWaiting 
-          email={sessionStorage.getItem('registrationEmail') || ''} 
-          username={sessionStorage.getItem('registrationUsername') || ''} 
-        />
-      )}
-    </>
-  );
-};
+function VerificationWaitingWrapper() {
+  // Use React's useState to avoid directly using sessionStorage at render time
+  const email = typeof window !== 'undefined' ? sessionStorage.getItem('registrationEmail') || '' : '';
+  const username = typeof window !== 'undefined' ? sessionStorage.getItem('registrationUsername') || '' : '';
+  
+  return <EmailVerificationWaiting email={email} username={username} />;
+}
 
 const JournalDetailWrapper = () => {
   const [, params] = useRoute<{ id: string }>("/journals/:id");

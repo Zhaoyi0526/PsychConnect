@@ -18,7 +18,7 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'https://psyarcana.com';
  */
 export async function sendConfirmationEmail(to: string, token: string, firstName: string = ''): Promise<boolean> {
   try {
-    const confirmUrl = `${FRONTEND_URL}/confirm?token=${token}`;
+    const confirmUrl = `${FRONTEND_URL}/confirm-email?token=${token}`;
     const msg = {
       to,
       from: EMAIL_FROM,
