@@ -134,161 +134,159 @@ function App() {
   return (
     <>
       <Switch>
-            {/* Auth routes with special wrapper */}
-            <Route path="/auth">
-              <ErrorBoundary fallback={<div className="p-8">Authentication service is not available. Please try again later.</div>}>
-                <AuthPage />
-              </ErrorBoundary>
-            </Route>
-            
-            {/* Email confirmation route */}
-            <Route path="/confirm-email">
-              <ErrorBoundary fallback={<div className="p-8">Email verification service is not available. Please try again later.</div>}>
-                <ConfirmEmailPage />
-              </ErrorBoundary>
-            </Route>
-            
-            {/* Email verification waiting page */}
-            <Route path="/email-verification-waiting">
-              <ErrorBoundary fallback={<div className="p-8">Email verification waiting service is not available. Please try again later.</div>}>
-                <VerificationWaitingWrapper />
-              </ErrorBoundary>
-            </Route>
-            
-            {/* Main routes with layout */}
-            <Route path="/">
-              <MainLayout>
-                <Home />
-              </MainLayout>
-            </Route>
-          
-            {/* Journal routes */}
-            <Route path="/journals">
-              <MainLayout>
-                <JournalList />
-              </MainLayout>
-            </Route>
-            <Route path="/journals/create">
-              <MainLayout>
-                <ProtectedRoute path="/journals/create" component={CreateJournal} />
-              </MainLayout>
-            </Route>
-            <Route path="/journals/:id/analyze">
-              <MainLayout>
-                <JournalAnalysisWrapper />
-              </MainLayout>
-            </Route>
-            <Route path="/journals/:id">
-              <MainLayout>
-                <JournalDetailWrapper />
-              </MainLayout>
-            </Route>
-            
-            {/* QA routes */}
-            <Route path="/qa">
-              <MainLayout>
-                <QuestionList />
-              </MainLayout>
-            </Route>
-            <Route path="/qa/ask">
-              <MainLayout>
-                <ProtectedRoute path="/qa/ask" component={AskQuestion} />
-              </MainLayout>
-            </Route>
-            <Route path="/qa/:id">
-              <MainLayout>
-                <QuestionDetailWrapper />
-              </MainLayout>
-            </Route>
-            
-            {/* Article routes */}
-            <Route path="/articles">
-              <MainLayout>
-                <ArticleList />
-              </MainLayout>
-            </Route>
-            <Route path="/articles/create">
-              <MainLayout>
-                <ProtectedRoute path="/articles/create" component={CreateArticle} />
-              </MainLayout>
-            </Route>
-            <Route path="/articles/:id">
-              <MainLayout>
-                <ArticleDetailWrapper />
-              </MainLayout>
-            </Route>
-            
-
-            
-            {/* Resource routes */}
-            <Route path="/resources">
-              <MainLayout>
-                <ResourceList />
-              </MainLayout>
-            </Route>
-            <Route path="/resources/:id">
-              <MainLayout>
-                <ResourceDetailWrapper />
-              </MainLayout>
-            </Route>
-            
-            {/* Profile routes */}
-            <Route path="/profile/:username">
-              <MainLayout>
-                <UserProfileWrapper />
-              </MainLayout>
-            </Route>
-            
-            {/* Psychology Tests routes */}
-            <Route path="/psychology-tests">
-              <MainLayout>
-                <PsychTestList />
-              </MainLayout>
-            </Route>
-            <Route path="/psychology-tests/admin">
-              <MainLayout>
-                <ProtectedRoute path="/psychology-tests/admin" component={PsychTestAdmin} />
-              </MainLayout>
-            </Route>
-            <Route path="/psychology-tests/:id">
-              <MainLayout>
-                <PsychTestDetailWrapper />
-              </MainLayout>
-            </Route>
-            <Route path="/psychology-test-results/:id">
-              <MainLayout>
-                <PsychTestResultsWrapper />
-              </MainLayout>
-            </Route>
-            <Route path="/user/psychology-test-results">
-              <MainLayout>
-                <ProtectedRoute path="/user/psychology-test-results" component={UserTestResults} />
-              </MainLayout>
-            </Route>
-            
-            {/* AI Clinic route */}
-            <Route path="/ai-clinic">
-              <MainLayout>
-                <ProtectedRoute path="/ai-clinic" component={() => <AIClinic />} />
-              </MainLayout>
-            </Route>
-            
-            {/* Settings route */}
-            <Route path="/settings">
-              <MainLayout>
-                <ProtectedRoute path="/settings" component={SettingsPage} />
-              </MainLayout>
-            </Route>
-            
-            {/* Fallback to 404 */}
-            <Route path="*">
-              <MainLayout>
-                <NotFound />
-              </MainLayout>
-            </Route>
-          </Switch>
-          <Toaster />
-        </>
+        {/* Auth routes with special wrapper */}
+        <Route path="/auth">
+          <ErrorBoundary fallback={<div className="p-8">Authentication service is not available. Please try again later.</div>}>
+            <AuthPage />
+          </ErrorBoundary>
+        </Route>
+        
+        {/* Email confirmation route */}
+        <Route path="/confirm-email">
+          <ErrorBoundary fallback={<div className="p-8">Email verification service is not available. Please try again later.</div>}>
+            <ConfirmEmailPage />
+          </ErrorBoundary>
+        </Route>
+        
+        {/* Email verification waiting page */}
+        <Route path="/email-verification-waiting">
+          <ErrorBoundary fallback={<div className="p-8">Email verification waiting service is not available. Please try again later.</div>}>
+            <VerificationWaitingWrapper />
+          </ErrorBoundary>
+        </Route>
+        
+        {/* Main routes with layout */}
+        <Route path="/">
+          <MainLayout>
+            <Home />
+          </MainLayout>
+        </Route>
+      
+        {/* Journal routes */}
+        <Route path="/journals">
+          <MainLayout>
+            <JournalList />
+          </MainLayout>
+        </Route>
+        <Route path="/journals/create">
+          <MainLayout>
+            <ProtectedRoute path="/journals/create" component={CreateJournal} />
+          </MainLayout>
+        </Route>
+        <Route path="/journals/:id/analyze">
+          <MainLayout>
+            <JournalAnalysisWrapper />
+          </MainLayout>
+        </Route>
+        <Route path="/journals/:id">
+          <MainLayout>
+            <JournalDetailWrapper />
+          </MainLayout>
+        </Route>
+        
+        {/* QA routes */}
+        <Route path="/qa">
+          <MainLayout>
+            <QuestionList />
+          </MainLayout>
+        </Route>
+        <Route path="/qa/ask">
+          <MainLayout>
+            <ProtectedRoute path="/qa/ask" component={AskQuestion} />
+          </MainLayout>
+        </Route>
+        <Route path="/qa/:id">
+          <MainLayout>
+            <QuestionDetailWrapper />
+          </MainLayout>
+        </Route>
+        
+        {/* Article routes */}
+        <Route path="/articles">
+          <MainLayout>
+            <ArticleList />
+          </MainLayout>
+        </Route>
+        <Route path="/articles/create">
+          <MainLayout>
+            <ProtectedRoute path="/articles/create" component={CreateArticle} />
+          </MainLayout>
+        </Route>
+        <Route path="/articles/:id">
+          <MainLayout>
+            <ArticleDetailWrapper />
+          </MainLayout>
+        </Route>
+        
+        {/* Resource routes */}
+        <Route path="/resources">
+          <MainLayout>
+            <ResourceList />
+          </MainLayout>
+        </Route>
+        <Route path="/resources/:id">
+          <MainLayout>
+            <ResourceDetailWrapper />
+          </MainLayout>
+        </Route>
+        
+        {/* Profile routes */}
+        <Route path="/profile/:username">
+          <MainLayout>
+            <UserProfileWrapper />
+          </MainLayout>
+        </Route>
+        
+        {/* Psychology Tests routes */}
+        <Route path="/psychology-tests">
+          <MainLayout>
+            <PsychTestList />
+          </MainLayout>
+        </Route>
+        <Route path="/psychology-tests/admin">
+          <MainLayout>
+            <ProtectedRoute path="/psychology-tests/admin" component={PsychTestAdmin} />
+          </MainLayout>
+        </Route>
+        <Route path="/psychology-tests/:id">
+          <MainLayout>
+            <PsychTestDetailWrapper />
+          </MainLayout>
+        </Route>
+        <Route path="/psychology-test-results/:id">
+          <MainLayout>
+            <PsychTestResultsWrapper />
+          </MainLayout>
+        </Route>
+        <Route path="/user/psychology-test-results">
+          <MainLayout>
+            <ProtectedRoute path="/user/psychology-test-results" component={UserTestResults} />
+          </MainLayout>
+        </Route>
+        
+        {/* AI Clinic route */}
+        <Route path="/ai-clinic">
+          <MainLayout>
+            <ProtectedRoute path="/ai-clinic" component={() => <AIClinic />} />
+          </MainLayout>
+        </Route>
+        
+        {/* Settings route */}
+        <Route path="/settings">
+          <MainLayout>
+            <ProtectedRoute path="/settings" component={SettingsPage} />
+          </MainLayout>
+        </Route>
+        
+        {/* Fallback to 404 */}
+        <Route path="*">
+          <MainLayout>
+            <NotFound />
+          </MainLayout>
+        </Route>
+      </Switch>
+      <Toaster />
+    </>
   );
 }
 
