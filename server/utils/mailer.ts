@@ -18,8 +18,8 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'https://psyarcana.com';
  */
 export async function sendConfirmationEmail(to: string, token: string, firstName: string = ''): Promise<boolean> {
   try {
-    // Use the server's endpoint directly instead of the frontend route
-  const confirmUrl = `${FRONTEND_URL.replace(/\/$/, '')}/confirm-email?token=${token}`;
+    // Don't use full URL, just the path - this will make it relative to wherever it's hosted
+  const confirmUrl = `/confirm-email?token=${token}`;
     const msg = {
       to,
       from: EMAIL_FROM,
