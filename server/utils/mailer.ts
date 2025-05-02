@@ -18,8 +18,12 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'https://psyarcana.com';
  */
 export async function sendConfirmationEmail(to: string, token: string, firstName: string = ''): Promise<boolean> {
   try {
-    // Don't use full URL, just the path - this will make it relative to wherever it's hosted
-  const confirmUrl = `/confirm-email?token=${token}`;
+    // We need to use a COMPLETE URL for the email verification link to work in email clients
+  // Try multiple Replit environment variables to get the correct domain
+  let domain = process.env.REPLIT_DEV_DOMAIN || process.env.REPLIT_DOMAINS || 'psyarcana.replit.app';
+  const BASE_URL = `https://${domain}`;
+  const confirmUrl = `${BASE_URL}/confirm-email?token=${token}`;
+  console.log('Generated confirmation URL:', confirmUrl); // Log the URL for debugging
     const msg = {
       to,
       from: EMAIL_FROM,
