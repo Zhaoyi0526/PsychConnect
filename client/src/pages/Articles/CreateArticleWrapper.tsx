@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -222,40 +222,81 @@ const CreateArticleWrapper = () => {
                 <FormField
                   control={form.control}
                   name="tags"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tags</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input 
-                            placeholder="psychology, cognitive, therapy, etc." 
-                            value={field.value ? field.value.join(", ") : ""}
-                            // No need for custom border styles since we updated the Input component globally
-                            onChange={(e) => {
-                              const value = e.target.value;
-                              // Parse tags from input
-                              field.onChange(value.split(',').map(tag => tag.trim()).filter(Boolean));
-                            }}
-                            onKeyDown={(e) => {
-                              // Handle Enter key as a comma
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                const input = e.currentTarget;
-                                input.value = input.value + (input.value.endsWith(',') ? '' : ',') + ' ';
-                                // Manually trigger change event
-                                const event = new Event('input', { bubbles: true });
-                                input.dispatchEvent(event);
-                              }
-                            }}
-                          />
+                  render={({ field }) => {
+                    // Local state for the input field
+                    const [currentTag, setCurrentTag] = useState("");
+                    
+                    // Function to add a tag
+                    const addTag = () => {
+                      if (currentTag.trim()) {
+                        const updatedTags = [...(field.value || []), currentTag.trim()];
+                        field.onChange(updatedTags);
+                        setCurrentTag("");
+                      }
+                    };
+                    
+                    // Function to remove a tag
+                    const removeTag = (index: number) => {
+                      const updatedTags = [...field.value];
+                      updatedTags.splice(index, 1);
+                      field.onChange(updatedTags);
+                    };
+                    
+                    return (
+                      <FormItem>
+                        <FormLabel>Tags</FormLabel>
+                        <div className="space-y-2">
+                          {/* Display existing tags */}
+                          <div className="flex flex-wrap gap-2">
+                            {field.value?.map((tag, index) => (
+                              <div 
+                                key={index} 
+                                className="flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full"
+                              >
+                                <span>{tag}</span>
+                                <button 
+                                  type="button" 
+                                  onClick={() => removeTag(index)}
+                                  className="text-primary hover:text-primary/80"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          {/* Input for new tags */}
+                          <div className="flex gap-2">
+                            <FormControl>
+                              <Input
+                                placeholder="Add a tag and press Enter"
+                                value={currentTag}
+                                onChange={(e) => setCurrentTag(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ',') {
+                                    e.preventDefault();
+                                    addTag();
+                                  }
+                                }}
+                              />
+                            </FormControl>
+                            <Button 
+                              type="button" 
+                              onClick={addTag}
+                              variant="outline"
+                              className="shrink-0"
+                            >
+                              Add
+                            </Button>
+                          </div>
                         </div>
-                      </FormControl>
-                      <FormDescription>
-                        Enter tags separated by commas or press Enter after each tag
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                        <FormDescription>
+                          Type a tag and press Enter, or use comma to separate tags
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
                 
                 <FormField
