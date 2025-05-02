@@ -226,17 +226,32 @@ const CreateArticleWrapper = () => {
                     <FormItem>
                       <FormLabel>Tags</FormLabel>
                       <FormControl>
-                        <Input 
-                          placeholder="psychology, cognitive, therapy, etc." 
-                          value={field.value ? field.value.join(", ") : ""}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            field.onChange(value ? value.split(",").map(tag => tag.trim()).filter(Boolean) : []);
-                          }}
-                        />
+                        <div className="relative">
+                          <Input 
+                            placeholder="psychology, cognitive, therapy, etc." 
+                            value={field.value ? field.value.join(", ") : ""}
+                            // No need for custom border styles since we updated the Input component globally
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              // Parse tags from input
+                              field.onChange(value.split(',').map(tag => tag.trim()).filter(Boolean));
+                            }}
+                            onKeyDown={(e) => {
+                              // Handle Enter key as a comma
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                const input = e.currentTarget;
+                                input.value = input.value + (input.value.endsWith(',') ? '' : ',') + ' ';
+                                // Manually trigger change event
+                                const event = new Event('input', { bubbles: true });
+                                input.dispatchEvent(event);
+                              }
+                            }}
+                          />
+                        </div>
                       </FormControl>
                       <FormDescription>
-                        Enter tags separated by commas
+                        Enter tags separated by commas or press Enter after each tag
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
