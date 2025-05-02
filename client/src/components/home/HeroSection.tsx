@@ -14,18 +14,7 @@ const HeroSection = () => {
         <p className="text-lg mb-6 text-primary-foreground bg-primary/80 px-4 py-2 rounded-md">
           {t("hero.subtitle")}
         </p>
-        <div className="flex flex-wrap gap-4">
-          <Button asChild size="lg">
-            <Link to="/register">
-              {t("hero.joinButton")}
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link to="/about">
-              {t("hero.learnMoreButton")}
-            </Link>
-          </Button>
-        </div>
+        {/* Buttons removed to avoid 404 pages */}
       </div>
     </section>
   );

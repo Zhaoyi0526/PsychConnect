@@ -36,9 +36,7 @@ const HomeWrapper = () => {
         </div>
       </div>
       
-      <ErrorBoundary>
-        <JoinCTA />
-      </ErrorBoundary>
+      {/* Community JoinCTA removed */}
     </>
   );
 };
