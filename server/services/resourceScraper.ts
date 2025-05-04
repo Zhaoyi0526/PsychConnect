@@ -4,7 +4,7 @@ import axios from 'axios';
 import { db } from '../db';
 import { resourceTopics, type ResourceTopic } from '@shared/schema';
 import OpenAI from 'openai';
-import { eq } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 
 const parser = new Parser();
 // Initialize OpenAI - the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
@@ -91,7 +91,11 @@ export async function scrapeSources(): Promise<RawFeedItem[]> {
   }
   
   // Filter duplicates by link
-  const unique = [...new Map(rawItems.map(item => [item.link, item])).values()];
+  const uniqueMap = new Map<string, RawFeedItem>();
+  rawItems.forEach(item => {
+    if (item.link) uniqueMap.set(item.link, item);
+  });
+  const unique = Array.from(uniqueMap.values());
   console.log(`After filtering duplicates, found ${unique.length} unique items`);
   return unique;
 }
@@ -159,24 +163,28 @@ export async function processItems(items: RawFeedItem[]) {
           });
           
           if (response.choices && response.choices[0]?.message?.content) {
-            const result = JSON.parse(response.choices[0].message.content);
-            
-            // Update the processed item with AI-enhanced data
-            enriched[i] = {
-              ...item,
-              summary: result.summary || item.summary,
-              typeTag: result.typeTag || item.typeTag
-            };
-            
-            console.log(`Successfully enriched resource ${i+1}/${top10.length}: ${item.title}`);
+            try {
+              const result = JSON.parse(response.choices[0].message.content);
+              
+              // Update the processed item with AI-enhanced data
+              enriched[i] = {
+                ...item,
+                summary: result.summary || item.summary,
+                typeTag: result.typeTag || item.typeTag
+              };
+              
+              console.log(`Successfully enriched resource ${i+1}/${top10.length}: ${item.title}`);
+            } catch (parseError: any) {
+              console.warn(`Failed to parse OpenAI response for item ${i+1}: ${parseError?.message || 'JSON parse error'}`);
+            }
           }
           
           // Add a small delay between requests to avoid rate limits
           if (i < top10.length - 1) {
             await new Promise(resolve => setTimeout(resolve, 500));
           }
-        } catch (aiError) {
-          console.warn(`Could not enrich item ${i+1} with OpenAI:`, aiError.message);
+        } catch (aiError: any) {
+          console.warn(`Could not enrich item ${i+1} with OpenAI:`, aiError?.message || 'Unknown error');
           // Keep the original processed item
         }
       }
@@ -296,11 +304,12 @@ export async function updateResources() {
 
 // Schedule weekly update (Monday at midnight)
 export function scheduleUpdates() {
-  const schedule = process.env.CRON_SCHEDULE || '0 0 * * 1'; // Default: Monday at midnight
+  // Set cron schedule to run at 8:00 AM every Monday
+  const schedule = process.env.CRON_SCHEDULE || '0 8 * * 1'; // 8:00 AM on Mondays
   console.log(`Scheduling resource updates with cron pattern: ${schedule}`);
   
   cron.schedule(schedule, () => {
-    console.log('Running scheduled resource update...');
+    console.log('Running scheduled resource update at 8:00 AM...');
     updateResources().catch(error => {
       console.error('Scheduled update failed:', error);
     });
@@ -312,15 +321,39 @@ export function initResourceScraper() {
   // Schedule updates
   scheduleUpdates();
   
-  // Run immediately on startup if in development or if forced
-  if (process.env.NODE_ENV === 'development' || process.env.FORCE_RESOURCE_UPDATE === 'true') {
-    console.log('Development environment detected, running initial resource update...');
-    setTimeout(() => {
-      updateResources().catch(error => {
-        console.error('Initial update failed:', error);
-      });
-    }, 5000); // Slight delay to allow server to start
-  }
+  // Get the current time
+  const now = new Date();
+  const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+  const currentHour = now.getHours();
+  
+  // Check if it's been more than a week since last update
+  db.select().from(resourceTopics).limit(10)
+    .then(results => {
+      const shouldRunUpdate = (
+        // Run if no resources exist
+        results.length === 0 ||
+        // Run if the most recent resource is older than 7 days
+        (results.length > 0 && 
+         results[0].fetchedAt && 
+         new Date(results[0].fetchedAt as Date).getTime() < (Date.now() - 7 * 24 * 60 * 60 * 1000)) ||
+        // Run if explicitly forced via environment variable
+        process.env.FORCE_RESOURCE_UPDATE === 'true'
+      );
+      
+      if (shouldRunUpdate) {
+        console.log('Resources are outdated or missing, running immediate update...');
+        setTimeout(() => {
+          updateResources().catch(error => {
+            console.error('Initial update failed:', error);
+          });
+        }, 5000); // Slight delay to allow server to start
+      } else {
+        console.log('Resources are up to date. Next update scheduled for Monday at 8:00 AM');
+      }
+    })
+    .catch(error => {
+      console.error('Error checking resource freshness:', error);
+    });
   
   return { updateResources, scheduleUpdates };
 }

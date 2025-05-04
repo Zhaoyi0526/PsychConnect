@@ -47,6 +47,15 @@ app.use((req, res, next) => {
   } catch (error) {
     console.error('Error initializing psychology test crawler scheduler:', error);
   }
+  
+  // Initialize resource scraper scheduler
+  try {
+    const { initResourceScraper } = await import('./services/resourceScraper');
+    initResourceScraper();
+    log('Resource scraper scheduler initialized - will update resources every Monday at 8:00 AM');
+  } catch (error) {
+    console.error('Error initializing resource scraper:', error);
+  }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
