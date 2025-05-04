@@ -1183,6 +1183,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Endpoint to manually refresh resources - admin only
+  app.post('/api/resources/refresh', async (req: Request, res: Response) => {
+    try {
+      // Check if user is authenticated and has admin role
+      if (!req.isAuthenticated() || req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Unauthorized access' });
+      }
+      
+      // Import the updateResources function from the resourceScraper
+      const { updateResources } = await import('./services/resourceScraper');
+      
+      // Run the update manually
+      console.log('Manual resource refresh requested by admin');
+      const updatedResources = await updateResources();
+      
+      res.status(200).json({
+        message: 'Resources refreshed successfully',
+        count: updatedResources.length,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Error refreshing resources:', error);
+      res.status(500).json({ message: 'Failed to refresh resources' });
+    }
+  });
+  
   app.get('/api/resources/:id', async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
